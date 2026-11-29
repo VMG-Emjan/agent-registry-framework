@@ -1,0 +1,35 @@
+{
+  "reference": "https://www.instagram.com/p/DGTjB4auOaD/",
+  "style": "B texture + active-word gök mavisi glow",
+  "variant": "sky-blue",
+  "preview": {
+    "start": 0.0,
+    "duration": 34.5,
+    "fps": 30,
+    "size": [
+      540,
+      960
+    ]
+  },
+  "glow": {
+    "color": "#37C2FF",
+    "coreColor": "#5CDEFF",
+    "opacity": 0.48,
+    "coreStrength": 0.72,
+    "radiusAt1080": 18.0,
+    "attackFrames": 2,
+    "releaseFrames": 2
+  },
+  "strokeRatio": 0.1,
+  "layout": {
+    "engine": "shared-baseline-real-bounds-v1",
+    "wordGapRatio": 0.14,
+    "lineGapRatio": 0.08,
+    "collisionCount": 0,
+    "minimumWordGapAt1080": 26.0,
+    "minimumLineGapAt1080": 8.0
+  },
+  "texture": "%USERPROFILE%\\Desktop\\Veri Analizi\\video-kurgu-output\\1-unshaped-senaryo-kurgusu\\İngilizce\\Türkçe\\font deneme\\texture-selected.png",
+  "source": "%USERPROFILE%\\Desktop\\Veri Analizi\\video-kurgu-output\\1-unshaped-senaryo-kurgusu\\İngilizce\\Türkçe\\Türkçe SFX.mp4",
+  "framesRendered": 1035
+}

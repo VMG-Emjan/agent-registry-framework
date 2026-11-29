@@ -1,0 +1,76 @@
+{
+  "id": "unshaped-minecraft-v1",
+  "version": 1,
+  "scope": "Unshaped Türkçe sosyal medya caption işleri; kullanıcı başka bir stil istemedikçe",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "font": {
+    "file": "Minecraft-TR.ttf",
+    "postScriptName": "Minecraft-TR",
+    "preserveTurkishCharacters": true
+  },
+  "texture": {
+    "enabled": true,
+    "file": "texture-selected.png",
+    "size": [1024, 1024],
+    "mode": "alpha-matte-precomp",
+    "scale": 1.0
+  },
+  "outline": {
+    "color": "#000000",
+    "ratioToFontSize": 0.1,
+    "drawOrder": "behind-fill"
+  },
+  "activeWord": {
+    "enabled": true,
+    "coreColor": "#5CDEFF",
+    "glowColor": "#37C2FF",
+    "coreStrength": 0.72,
+    "glowOpacity": 0.48,
+    "glowRadiusAt1080": 18,
+    "attackFrames": 2,
+    "releaseFrames": 2,
+    "geometricScale": 1.0,
+    "note": "Gerçek scale animasyonu uygulanmaz; dış parlama hafif büyüme hissi bırakır."
+  },
+  "layout": {
+    "engine": "shared-baseline-real-bounds-v1",
+    "alignment": "shared-baseline",
+    "wordGapRatio": 0.14,
+    "lineGapRatio": 0.08,
+    "strokeIncludedInBounds": true,
+    "centerUsingUnionBounds": true,
+    "fitToZoneWidth": true,
+    "manualWordPositioning": false,
+    "maximumAllowedCollisions": 0
+  },
+  "timing": {
+    "clock": "final-video",
+    "wordTimesRequiredForHighlight": true,
+    "captionOpacityFollowsLayerBounds": true,
+    "fadeFrames": 2,
+    "maximumCaptionOverlapSeconds": 0.03
+  },
+  "previewGate": {
+    "requiredBeforeFinal": true,
+    "previewWidth": 540,
+    "previewHeight": 960,
+    "fullDurationPreferred": true,
+    "layoutReportRequired": true,
+    "userApprovalRequired": true
+  },
+  "references": {
+    "positioningVideo": "%USERPROFILE%\\Desktop\\Veri Analizi\\Agent Dosyaları\\agents\\video-kurgu-agent\\materials\\ExampleStudio\\project\\Sosyal Medya\\1- Unshaped Hazır\\Türkçe\\1- Türkçe.mp4",
+    "approvedPreview": "approved-preview.mp4",
+    "approvedContactSheet": "approved-contact-sheet.png",
+    "approvedPreviewSettings": "approved-preview-settings.json",
+    "approvedProblemScenes": "approved-problem-scenes-vs-reference.png",
+    "approvedLayoutReport": "approved-layout-report.json",
+    "approvedLayoutPlan": "approved-layout-plan.json",
+    "validatorSelfTestReport": "validator-self-test-report.json",
+    "approvedPreviewRenderer": "approved-preview-renderer.py"
+  }
+}

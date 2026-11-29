@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Example Studio — Yetenekler ve Pazarlanabilir Portföy</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #1a1d24; line-height: 1.55; font-size: 11pt;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .cover {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+    color: #fff; padding: 60px 46px; height: 250mm;
+    page-break-after: always; display: flex;
+    flex-direction: column; justify-content: center;
+  }
+  .cover .kicker { letter-spacing: 4px; font-size: 11pt; text-transform: uppercase; color: #93c5fd; margin-bottom: 16px; }
+  .cover h1 { font-size: 38pt; margin: 0 0 16px; line-height: 1.1; font-weight: 800; }
+  .cover .tagline { font-size: 15pt; color: #dbeafe; font-weight: 300; max-width: 620px; }
+  .cover .meta { margin-top: 46px; font-size: 10pt; color: #bfdbfe; }
+  h2 {
+    font-size: 17pt; color: #1e3a8a; border-bottom: 3px solid #2563eb;
+    padding-bottom: 6px; margin: 30px 0 14px; page-break-after: avoid;
+  }
+  h3 { font-size: 12.5pt; color: #0f172a; margin: 0 0 4px; page-break-after: avoid; }
+  .sub { color: #2563eb; font-size: 9pt; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 5px; }
+  p { margin: 6px 0; }
+  .lead { font-size: 12pt; color: #334155; }
+  blockquote {
+    border-left: 4px solid #2563eb; background: #f1f5f9; margin: 14px 0;
+    padding: 12px 18px; color: #334155; font-style: italic; border-radius: 4px;
+    page-break-inside: avoid;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 10pt; page-break-inside: avoid; }
+  th { background: #1e3a8a; color: #fff; text-align: left; padding: 9px 12px; }
+  td { border-bottom: 1px solid #e2e8f0; padding: 8px 12px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .portfolio { page-break-before: always; page-break-inside: avoid; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
+  .card {
+    border: 1px solid #e2e8f0; border-left: 4px solid #2563eb; border-radius: 6px;
+    padding: 11px 14px; background: #fff; page-break-inside: avoid;
+  }
+  .card h3 { font-size: 11.5pt; }
+  .card p { font-size: 9.5pt; margin: 4px 0; color: #334155; }
+  .tags { margin-top: 7px; }
+  .tag {
+    display: inline-block; background: #dbeafe; color: #1e40af; font-size: 8.5pt;
+    padding: 3px 10px; border-radius: 12px; margin: 2px 4px 2px 0; font-weight: 600;
+  }
+  .taglines { padding-left: 0; list-style: none; }
+  .taglines li { margin: 8px 0; font-size: 12pt; color: #1e3a8a; font-weight: 600; }
+  .warn {
+    background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #dc2626;
+    border-radius: 6px; padding: 12px 16px; margin: 16px 0; font-size: 10pt; color: #7f1d1d;
+    page-break-inside: avoid;
+  }
+  footer { margin-top: 36px; border-top: 1px solid #e2e8f0; padding-top: 12px; font-size: 8.5pt; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Yetenekler ve Portföy</div>
+  <h1>Example Studio</h1>
+  <div class="tagline">Yazılım, yapay zeka ve oyun geliştirme stüdyosu — arayüzden altyapıya. Otomasyonu satmıyoruz; çalışır halde teslim ediyoruz.</div>
+  <div class="meta">Pazarlanabilir İçerik ve Hizmet Konumlandırması &nbsp;·&nbsp; example.com</div>
+</div>
+
+<h2>Biz Kimiz</h2>
+<p class="lead">Example Studio; yazılım, yapay zeka ve oyun geliştirme alanlarında çalışan teknik bir stüdyodur. Web platformları, mobil ve masaüstü uygulamalar, oyun sistemleri, yapay zeka otomasyonları, makine öğrenmesi hatları ve veri/analitik panelleri geliştirerek işletmelerin dijital operasyonlarını ölçülebilir, otomatik ve sürdürülebilir hale getiririz.</p>
+<blockquote>"Teknik kurucular tarafından inşa edildi — template ajansı değil. Teknoloji, satış sunumuna göre değil, sisteme göre seçilir."</blockquote>
+
+<h2>Ne Yapıyoruz</h2>
+<table>
+  <tr><th>Alan</th><th>Kapsam</th></tr>
+  <tr><td><strong>Web ve Web Uygulamaları</strong></td><td>Kurumsal site, SaaS platform, admin panel, rezervasyon sistemi, CMS tabanlı siteler</td></tr>
+  <tr><td><strong>Mobil</strong></td><td>iOS/Android, React Native, kimlik doğrulamalı akışlar, medya işleme</td></tr>
+  <tr><td><strong>Masaüstü</strong></td><td>İç araçlar, cross-platform uygulamalar, otomasyon yardımcıları</td></tr>
+  <tr><td><strong>AI Otomasyon</strong></td><td>n8n workflow, CRM/e-posta otomasyonu, destek akışları, döküman işleme, görsel üretim</td></tr>
+  <tr><td><strong>AI/ML Mühendisliği</strong></td><td>Python pipeline, PyTorch/TensorFlow, LLM entegrasyonu, RAG, computer vision, GPU altyapı</td></tr>
+  <tr><td><strong>Analitik ve Aksiyon Takibi</strong></td><td>GA4 kurulumu, event tracking, Looker Studio panelleri, heatmap</td></tr>
+  <tr><td><strong>Oyun Geliştirme</strong></td><td>Unity oyunları, multiplayer sistemler, gameplay prototipleme</td></tr>
+</table>
+
+<div class="portfolio">
+<h2>Portföy ve Vaka Çalışmaları</h2>
+<div class="grid">
+
+<div class="card">
+  <div class="sub">YAPAY ZEKA AGENT ORKESTRASYONU</div>
+  <h3>1. Otonom Agent Operasyon Çatısı</h3>
+  <p>No-code, markdown tabanlı çok-agent'lı sistem — ölçülebilir KPI'larla çalışan, build adımı olmayan 5 agent. Agent'lar ortak hafızayı okur, bir skill seçer, çalıştırır ve sonucu otonom olarak loglar.</p>
+  <div class="tags"><span class="tag">Çok-agent</span><span class="tag">Kendi kendine çalışan akışlar</span><span class="tag">KPI denetimli operasyon</span></div>
+</div>
+
+<div class="card">
+  <div class="sub">ÜRÜN VE BÜYÜME ANALİTİĞİ</div>
+  <h3>2. Gerçek Zamanlı Web Davranış Analitiği</h3>
+  <p>Tıklama akışından canlı panele — ziyaretçi davranışını karara dönüştüren özel takip: tıklama koordinatları, reklam görüntüleme/tıklama, bölüm süreleri, scroll derinliği, sekme görünürlüğü ve yükleme performansı.</p>
+  <div class="tags"><span class="tag">Tıklama ve scroll heatmap</span><span class="tag">Reklam CTR</span><span class="tag">Oturum analitiği</span></div>
+</div>
+
+<div class="card">
+  <div class="sub">VERİ VE LEAD MÜHENDİSLİĞİ</div>
+  <h3>3. Lead İstihbaratı ve Veri Zenginleştirme Motoru</h3>
+  <p>Apollo'dan Excel'e otomasyon — şirket keşfi, website ve LinkedIn tespiti, iletişim toplama (telefon/e-posta) ve ölçekli AI-uygunluk tespiti; temiz tablolara aktarım.</p>
+  <div class="tags"><span class="tag">Prospect tarama</span><span class="tag">Zenginleştirme</span><span class="tag">Export pipeline</span></div>
+</div>
+
+<div class="card">
+  <div class="sub">WORKFLOW ENTEGRASYONU</div>
+  <h3>4. n8n ile İş Akışı Otomasyonu</h3>
+  <p>Kendi kendine çalışan faturalama, takip ve medya pipeline'ları — Stripe REST, CRM ve webhook entegrasyonları; ağır işler için Docker tabanlı runner'lar.</p>
+  <div class="tags"><span class="tag">Fatura ve tahsilat takibi</span><span class="tag">Docker runner</span><span class="tag">Webhook orkestrasyon</span></div>
+</div>
+
+<div class="card">
+  <div class="sub">İÇERİK OPERASYONU</div>
+  <h3>5. Otomatik Video Üretim Pipeline'ı</h3>
+  <p>FFmpeg tabanlı kurgu ve AI kalite skorlama — yüksek hacimde kısa video üretimi; yayından önce kalite eşiğinde denetlenir.</p>
+  <div class="tags"><span class="tag">Toplu render</span><span class="tag">Kalite kapıları</span><span class="tag">İçerik otomasyonu</span></div>
+</div>
+
+<div class="card">
+  <div class="sub">OTOMASYON ÜRÜNLERİ</div>
+  <h3>6. Tekrarlanabilir Skill ve Playbook Sistemleri</h3>
+  <p>Paketlenmiş, versiyonlanmış otomasyonlar — talep üzerine çalışan tekrarlanabilir içerik ve veri operasyonları; güvenli yedekleme ve doğrulama yerleşik.</p>
+  <div class="tags"><span class="tag">Toplu işleme</span><span class="tag">Medya eşlik akışları</span><span class="tag">Versiyonlu playbook</span></div>
+</div>
+
+</div>
+</div>
+
+<h2>Hizmet Blokları</h2>
+<table>
+  <tr><th>Hizmet</th><th>Tek cümlelik vaat</th></tr>
+  <tr><td><strong>AI Agent ve Otomasyon</strong></td><td>Sadece demo değil, operasyonunuzu çalıştıran agent'lar kurarız.</td></tr>
+  <tr><td><strong>Davranış Analitiği</strong></td><td>Kullanıcının ne yaptığını net görün — ve aksiyona dönüştürün.</td></tr>
+  <tr><td><strong>Veri ve Lead Motorları</strong></td><td>Ham listeleri nitelikli, zenginleştirilmiş pipeline'lara çeviririz.</td></tr>
+  <tr><td><strong>İçerik Otomasyonu</strong></td><td>Ölçekte, kalite denetimli medya ve içerik.</td></tr>
+  <tr><td><strong>Workflow Entegrasyonu</strong></td><td>Stripe, CRM, n8n — sizsiz çalışacak şekilde bağlanır.</td></tr>
+</table>
+
+<h2>Hero ve Sloganlar</h2>
+<ul class="taglines">
+  <li>"Otomasyonu satmıyoruz. Çalışır halde teslim ediyoruz."</li>
+  <li>"Tıklama akışından otonom agent'lara — kendi kendine çalışan sistemler."</li>
+  <li>"Teknik kurucular tarafından inşa edildi. Kendi sistemimizde kanıtlandı."</li>
+  <li>"Ölçülebilir AI operasyonu — her workflow'un bir KPI'sı var."</li>
+</ul>
+
+<h2>Bunu Nasıl Kanıtlıyoruz</h2>
+<blockquote>"Buradaki her kabiliyet önce kendi operasyonumuzda çalışır — agent çatısı, analitik panel, lead motoru, video pipeline. Deploy etmediğimiz şeyi pazarlamıyoruz."</blockquote>
+
+<footer>
+  Example Studio — Yetenekler ve Pazarlanabilir Portföy · Website/pazarlama planlaması için hazırlandı · example.com
+</footer>
+
+</body>
+</html>

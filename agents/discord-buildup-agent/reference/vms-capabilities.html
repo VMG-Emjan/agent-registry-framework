@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Example Studio — Capabilities & Marketable Portfolio</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+    color: #1a1d24; line-height: 1.55; font-size: 11pt; margin: 0;
+  }
+  .cover {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+    color: #fff; padding: 70px 50px; border-radius: 0; margin-bottom: 36px;
+    page-break-after: always; min-height: 92vh; display: flex;
+    flex-direction: column; justify-content: center;
+  }
+  .cover .kicker { letter-spacing: 4px; font-size: 11pt; text-transform: uppercase; color: #93c5fd; margin-bottom: 18px; }
+  .cover h1 { font-size: 40pt; margin: 0 0 16px; line-height: 1.1; font-weight: 800; }
+  .cover .tagline { font-size: 15pt; color: #dbeafe; font-weight: 300; max-width: 640px; }
+  .cover .meta { margin-top: 48px; font-size: 10pt; color: #bfdbfe; }
+  h2 {
+    font-size: 18pt; color: #1e3a8a; border-bottom: 3px solid #2563eb;
+    padding-bottom: 6px; margin-top: 34px; margin-bottom: 16px;
+  }
+  h3 { font-size: 13pt; color: #0f172a; margin: 22px 0 4px; }
+  .sub { color: #2563eb; font-size: 9.5pt; font-weight: 600; letter-spacing: 0.5px; margin-bottom: 6px; }
+  p { margin: 6px 0; }
+  .lead { font-size: 12pt; color: #334155; }
+  blockquote {
+    border-left: 4px solid #2563eb; background: #f1f5f9; margin: 14px 0;
+    padding: 12px 18px; color: #334155; font-style: italic; border-radius: 4px;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 10pt; }
+  th { background: #1e3a8a; color: #fff; text-align: left; padding: 9px 12px; }
+  td { border-bottom: 1px solid #e2e8f0; padding: 9px 12px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .card {
+    border: 1px solid #e2e8f0; border-left: 4px solid #2563eb; border-radius: 6px;
+    padding: 14px 18px; margin: 12px 0; background: #fff; page-break-inside: avoid;
+  }
+  .card h3 { margin-top: 0; }
+  .tags { margin-top: 8px; }
+  .tag {
+    display: inline-block; background: #dbeafe; color: #1e40af; font-size: 8.5pt;
+    padding: 3px 10px; border-radius: 12px; margin: 2px 4px 2px 0; font-weight: 600;
+  }
+  .taglines li { margin: 8px 0; font-size: 12pt; color: #1e3a8a; font-weight: 600; }
+  .warn {
+    background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #dc2626;
+    border-radius: 6px; padding: 12px 16px; margin: 16px 0; font-size: 10pt; color: #7f1d1d;
+  }
+  .section { page-break-inside: avoid; }
+  footer { margin-top: 40px; border-top: 1px solid #e2e8f0; padding-top: 12px; font-size: 8.5pt; color: #94a3b8; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Capabilities &amp; Portfolio</div>
+  <h1>Example Studio</h1>
+  <div class="tagline">Software, AI &amp; game development studio — from interface to infrastructure. We don't sell automation. We ship it running.</div>
+  <div class="meta">Marketable Content &amp; Service Positioning &nbsp;·&nbsp; example.com</div>
+</div>
+
+<h2>Who We Are</h2>
+<p class="lead">Example Studio is a software, AI, and game development studio. We design and build web platforms, mobile and desktop applications, game systems, AI automations, machine-learning pipelines, and data/analytics dashboards — making businesses' digital operations measurable, automated, and sustainable.</p>
+<blockquote>"Built by technical founders, not a template agency. Technology chosen for the system, not the sales deck."</blockquote>
+
+<h2>What We Do</h2>
+<table>
+  <tr><th>Domain</th><th>Scope</th></tr>
+  <tr><td><strong>Web &amp; Web Apps</strong></td><td>Corporate sites, SaaS platforms, admin panels, booking systems, CMS-backed websites</td></tr>
+  <tr><td><strong>Mobile</strong></td><td>iOS/Android, React Native, authenticated workflows, media handling</td></tr>
+  <tr><td><strong>Desktop</strong></td><td>Internal tools, cross-platform apps, automation utilities</td></tr>
+  <tr><td><strong>AI Automation</strong></td><td>n8n workflows, CRM/email automation, support flows, document processing, image generation</td></tr>
+  <tr><td><strong>AI/ML Engineering</strong></td><td>Python pipelines, PyTorch/TensorFlow, LLM integration, RAG, computer vision, GPU infrastructure</td></tr>
+  <tr><td><strong>Analytics &amp; Action Tracking</strong></td><td>GA4 setup, event tracking, Looker Studio dashboards, heatmaps</td></tr>
+  <tr><td><strong>Game Development</strong></td><td>Unity games, multiplayer systems, gameplay prototyping</td></tr>
+</table>
+
+<h2>Portfolio &amp; Case Studies</h2>
+
+<div class="card">
+  <div class="sub">AI AGENT ORCHESTRATION</div>
+  <h3>1. Autonomous Agent Operations Framework</h3>
+  <p>A no-code, markdown-driven multi-agent system — five agents running on measurable KPIs with zero build step. Agents read shared memory, choose a skill, execute, and log results autonomously.</p>
+  <div class="tags"><span class="tag">Multi-agent</span><span class="tag">Self-running workflows</span><span class="tag">KPI-gated ops</span></div>
+</div>
+
+<div class="card">
+  <div class="sub">PRODUCT &amp; GROWTH ANALYTICS</div>
+  <h3>2. Real-Time Web Behavior Analytics</h3>
+  <p>From clickstream to live dashboard — custom tracking that turns visitor behavior into decisions: click coordinates, ad views/clicks, section dwell time, scroll depth, tab visibility, and load performance.</p>
+  <div class="tags"><span class="tag">Click &amp; scroll heatmaps</span><span class="tag">Ad CTR</span><span class="tag">Session intelligence</span></div>
+</div>
+
+<div class="card">
+  <div class="sub">DATA &amp; LEAD ENGINEERING</div>
+  <h3>3. Lead Intelligence &amp; Data Enrichment Engine</h3>
+  <p>Apollo-to-Excel automation — company discovery, website &amp; LinkedIn lookup, contact harvesting (phone/email), and AI-fit detection at scale, exported to clean spreadsheets.</p>
+  <div class="tags"><span class="tag">Prospect scraping</span><span class="tag">Enrichment</span><span class="tag">Export pipelines</span></div>
+</div>
+
+<div class="card">
+  <div class="sub">WORKFLOW INTEGRATION</div>
+  <h3>4. Workflow Automation with n8n</h3>
+  <p>Billing, follow-up, and media pipelines that run themselves — Stripe REST, CRM, and webhook integrations, with Docker-backed runners for heavy jobs.</p>
+  <div class="tags"><span class="tag">Invoice &amp; payment follow-up</span><span class="tag">Docker runners</span><span class="tag">Webhook orchestration</span></div>
+</div>
+
+<div class="card">
+  <div class="sub">CONTENT OPS</div>
+  <h3>5. Automated Video Production Pipeline</h3>
+  <p>FFmpeg-powered assembly plus AI quality scoring — short-form video produced at volume and gated on a quality threshold before release.</p>
+  <div class="tags"><span class="tag">Batch rendering</span><span class="tag">Quality gates</span><span class="tag">Content automation</span></div>
+</div>
+
+<div class="card">
+  <div class="sub">AUTOMATION PRODUCTS</div>
+  <h3>6. Reusable Skill &amp; Playbook Systems</h3>
+  <p>Packaged, versioned automations — repeatable content and data operations executed on demand, with safe backups and verification built in.</p>
+  <div class="tags"><span class="tag">Batch processing</span><span class="tag">Media-companion workflows</span><span class="tag">Versioned playbooks</span></div>
+</div>
+
+<h2>Service Blocks</h2>
+<table>
+  <tr><th>Service</th><th>One-line pitch</th></tr>
+  <tr><td><strong>AI Agents &amp; Automation</strong></td><td>We build agents that run your operations, not just demos.</td></tr>
+  <tr><td><strong>Behavior Analytics</strong></td><td>See exactly how users act — and act on it.</td></tr>
+  <tr><td><strong>Data &amp; Lead Engines</strong></td><td>We turn raw lists into qualified, enriched pipelines.</td></tr>
+  <tr><td><strong>Content Automation</strong></td><td>Media and content at scale, quality-gated.</td></tr>
+  <tr><td><strong>Workflow Integration</strong></td><td>Stripe, CRM, n8n — wired to run without you.</td></tr>
+</table>
+
+<h2 class="section">Hero &amp; Taglines</h2>
+<ul class="taglines">
+  <li>"We don't sell automation. We ship it running."</li>
+  <li>"From clickstream to autonomous agents — systems that operate themselves."</li>
+  <li>"Built by technical founders. Proven on our own stack."</li>
+  <li>"Measurable AI ops — every workflow has a KPI."</li>
+</ul>
+
+<h2 class="section">How We Prove It</h2>
+<blockquote>"Every capability here runs in our own operation first — agent framework, analytics dashboard, lead engine, video pipeline. We don't pitch what we haven't deployed."</blockquote>
+
+<div class="warn">
+  <strong>Internal note:</strong> Adult/visual-novel content automation work is generalized here as "content &amp; media pipeline automation." Showcase the technical capability only — do not display the underlying content publicly (brand risk).
+</div>
+
+<footer>
+  Example Studio — Capabilities &amp; Marketable Portfolio · Generated for website/marketing planning · example.com
+</footer>
+
+</body>
+</html>

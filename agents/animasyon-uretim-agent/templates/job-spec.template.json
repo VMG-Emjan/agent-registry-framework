@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1.0",
+  "mode": "ADAPT_REFERENCE",
+  "slug": "animation_slug",
+  "compositionId": "CompositionId",
+  "materialsPath": "C:/absolute/materials/path",
+  "referencePath": null,
+  "outputDirectory": "%USERPROFILE%/Desktop/Agent Çalışması/Final Output/Sahne X",
+  "video": {
+    "width": 1080,
+    "height": 1080,
+    "fps": 60,
+    "durationInFrames": 341,
+    "background": "transparent",
+    "loop": false,
+    "audioPolicy": "none"
+  },
+  "deliverables": ["webm-vp9-alpha", "prores-4444-alpha", "checkerboard-preview", "editable-source", "qa-report"],
+  "creativeDirection": [],
+  "assumptions": [],
+  "seed": "animation_slug-v1"
+}
+

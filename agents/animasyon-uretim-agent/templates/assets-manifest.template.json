@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "generatedAt": "YYYY-MM-DDTHH:mm:ssZ",
+  "assets": [
+    {
+      "source": "C:/absolute/source.png",
+      "projectPath": "public/assets/source.png",
+      "role": "visual",
+      "sha256": "",
+      "bytes": 0,
+      "licenseOrPermission": "user-provided"
+    }
+  ]
+}
+

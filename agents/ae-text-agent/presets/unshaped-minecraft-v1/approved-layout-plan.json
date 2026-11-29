@@ -1,0 +1,377 @@
+{
+  "title": "Unshaped Turkce approved caption layout fixture",
+  "fontFile": "Minecraft-TR.ttf",
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "zones": {
+    "LOW1": {
+      "x": 540,
+      "y": 1340,
+      "w": 960,
+      "h": 300
+    },
+    "STAT": {
+      "x": 540,
+      "y": 1440,
+      "w": 960,
+      "h": 300
+    },
+    "HIGH": {
+      "x": 540,
+      "y": 450,
+      "w": 940,
+      "h": 260
+    },
+    "LOW2": {
+      "x": 540,
+      "y": 1300,
+      "w": 960,
+      "h": 300
+    }
+  },
+  "captions": [
+    {
+      "id": "TXT_01",
+      "in": 4.116667,
+      "out": 4.72,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 150,
+      "zone": "LOW1",
+      "text": "USTA SELAM"
+    },
+    {
+      "id": "TXT_02",
+      "in": 4.74,
+      "out": 5.06,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 200,
+      "zone": "LOW1",
+      "text": "BEN"
+    },
+    {
+      "id": "TXT_03",
+      "in": 5.08,
+      "out": 6.38,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 107,
+      "zone": "LOW1",
+      "text": "EXAMPLE STUDIO\nGAMES'DEN"
+    },
+    {
+      "id": "TXT_04",
+      "in": 6.4,
+      "out": 6.78,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 200,
+      "zone": "LOW1",
+      "text": "KARAKTER."
+    },
+    {
+      "id": "TXT_05",
+      "in": 6.8,
+      "out": 7.76,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 133,
+      "zone": "LOW1",
+      "text": "İLK\nOYUNUMUZ"
+    },
+    {
+      "id": "TXT_06",
+      "in": 7.78,
+      "out": 8.4,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 156,
+      "zone": "LOW1",
+      "text": "UNSHAPED'İ"
+    },
+    {
+      "id": "TXT_07",
+      "in": 8.42,
+      "out": 9.84,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 121,
+      "zone": "LOW1",
+      "text": "GELİŞTİRMEYE\nBAŞLADIK."
+    },
+    {
+      "id": "TXT_08",
+      "in": 9.86,
+      "out": 10.84,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 147,
+      "zone": "LOW1",
+      "text": "ATEŞİ, ATEŞ,"
+    },
+    {
+      "id": "TXT_09",
+      "in": 10.816667,
+      "out": 11.6,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 200,
+      "zone": "LOW1",
+      "text": "SUYU, SU"
+    },
+    {
+      "id": "TXT_10",
+      "in": 11.616667,
+      "out": 12.54,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 111,
+      "zone": "LOW1",
+      "text": "OLARAK\nKULLANACAĞINIZ"
+    },
+    {
+      "id": "TXT_11",
+      "in": 12.56,
+      "out": 13.15,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 157,
+      "zone": "LOW1",
+      "text": "BU OYUNDA"
+    },
+    {
+      "id": "TXT_12",
+      "in": 13.15,
+      "out": 13.9,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 181,
+      "zone": "LOW1",
+      "text": "MANTIK"
+    },
+    {
+      "id": "TXT_13",
+      "in": 13.916667,
+      "out": 15.0,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 133,
+      "zone": "LOW1",
+      "text": "ÖN PLANDA\nOLACAK"
+    },
+    {
+      "id": "TXT_14",
+      "in": 15.25,
+      "out": 16.140007,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 133,
+      "zone": "LOW1",
+      "text": "HATTA\nSTATLAR"
+    },
+    {
+      "id": "TXT_15",
+      "in": 16.159993,
+      "out": 17.059993,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 133,
+      "zone": "LOW1",
+      "text": "BİLE AYNI\nFİKİRLE"
+    },
+    {
+      "id": "TXT_16",
+      "in": 17.080013,
+      "out": 18.080013,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 146,
+      "zone": "LOW1",
+      "text": "HAZIRLANDI."
+    },
+    {
+      "id": "TXT_17",
+      "in": 18.2,
+      "out": 19.0,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 115,
+      "zone": "LOW1",
+      "text": "BELİRLEDİĞİNİZ"
+    },
+    {
+      "id": "TXT_18",
+      "in": 19.02,
+      "out": 19.516667,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 200,
+      "zone": "LOW1",
+      "text": "HIZ,"
+    },
+    {
+      "id": "TXT_19",
+      "in": 19.7,
+      "out": 20.12,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 200,
+      "zone": "LOW1",
+      "text": "GÜÇ,"
+    },
+    {
+      "id": "TXT_20",
+      "in": 20.14,
+      "out": 20.97,
+      "x": 540,
+      "y": 1340,
+      "fontSize": 134,
+      "zone": "LOW1",
+      "text": "DAYANIKLILIK"
+    },
+    {
+      "id": "TXT_21",
+      "in": 21.02,
+      "out": 21.52,
+      "x": 540,
+      "y": 1440,
+      "fontSize": 200,
+      "zone": "STAT",
+      "text": "VE BÜYÜ"
+    },
+    {
+      "id": "TXT_22",
+      "in": 21.54,
+      "out": 22.14,
+      "x": 540,
+      "y": 1440,
+      "fontSize": 186,
+      "zone": "STAT",
+      "text": "SEVİYESİ,"
+    },
+    {
+      "id": "TXT_23",
+      "in": 22.16,
+      "out": 23.46,
+      "x": 540,
+      "y": 1440,
+      "fontSize": 133,
+      "zone": "STAT",
+      "text": "OYUNUN\nGİDİŞATINI"
+    },
+    {
+      "id": "TXT_24",
+      "in": 23.48,
+      "out": 24.866667,
+      "x": 540,
+      "y": 1440,
+      "fontSize": 114,
+      "zone": "STAT",
+      "text": "TAMAMEN\nDEĞİŞTİREBİLİR"
+    },
+    {
+      "id": "TXT_25",
+      "in": 25.166667,
+      "out": 25.88,
+      "x": 540,
+      "y": 450,
+      "fontSize": 118,
+      "zone": "HIGH",
+      "text": "GERÇEKÇİLİĞİ,"
+    },
+    {
+      "id": "TXT_26",
+      "in": 25.9,
+      "out": 27.04,
+      "x": 540,
+      "y": 450,
+      "fontSize": 116,
+      "zone": "HIGH",
+      "text": "FANTASTİK\nÖGELERLE"
+    },
+    {
+      "id": "TXT_27",
+      "in": 27.06,
+      "out": 27.84,
+      "x": 540,
+      "y": 450,
+      "fontSize": 95,
+      "zone": "HIGH",
+      "text": "BULUŞTURDUĞUMUZ"
+    },
+    {
+      "id": "TXT_28",
+      "in": 27.86,
+      "out": 28.32,
+      "x": 540,
+      "y": 450,
+      "fontSize": 149,
+      "zone": "HIGH",
+      "text": "BU OYUNUN,"
+    },
+    {
+      "id": "TXT_29",
+      "in": 28.34,
+      "out": 29.24,
+      "x": 540,
+      "y": 366,
+      "fontSize": 199,
+      "zone": "HIGH",
+      "text": "TEK LİMİTİ\nİSE"
+    },
+    {
+      "id": "TXT_30",
+      "in": 29.26,
+      "out": 30.35,
+      "x": 540,
+      "y": 450,
+      "fontSize": 116,
+      "zone": "HIGH",
+      "text": "HAYAL\nGÜCÜNÜZ!"
+    },
+    {
+      "id": "TXT_31",
+      "in": 30.4,
+      "out": 31.66,
+      "x": 540,
+      "y": 1300,
+      "fontSize": 133,
+      "zone": "LOW2",
+      "text": "DEVAMI İÇİN\nBİZİ"
+    },
+    {
+      "id": "TXT_32",
+      "in": 31.68,
+      "out": 32.4,
+      "x": 540,
+      "y": 1300,
+      "fontSize": 133,
+      "zone": "LOW2",
+      "text": "TAKİP\nETMEYİ"
+    },
+    {
+      "id": "TXT_33",
+      "in": 32.42,
+      "out": 33.0,
+      "x": 540,
+      "y": 1300,
+      "fontSize": 154,
+      "zone": "LOW2",
+      "text": "UNUTMAYIN!"
+    },
+    {
+      "id": "TXT_34",
+      "in": 33.02,
+      "out": 34.02,
+      "x": 540,
+      "y": 1300,
+      "fontSize": 138,
+      "zone": "LOW2",
+      "text": "GÖRÜŞÜRÜZ!"
+    }
+  ]
+}

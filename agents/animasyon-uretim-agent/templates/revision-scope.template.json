@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "revision": 1,
+  "request": "",
+  "allowedFiles": ["jobs/example.json"],
+  "allowedFrameRanges": [[0, 30]],
+  "allowedRegions": [
+    {"frameRange": [0, 30], "x": 0, "y": 0, "width": 1080, "height": 1080}
+  ],
+  "mustRemainIdentical": ["asset hashes", "canvas", "fps", "audio policy"]
+}
+

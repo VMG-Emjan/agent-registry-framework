@@ -1,0 +1,453 @@
+{
+  "engine": "shared-baseline-real-bounds-v1",
+  "chunkCount": 34,
+  "collisionCount": 0,
+  "minimumWordGapAt1080": 26.0,
+  "minimumLineGapAt1080": 8.0,
+  "wordGapRatio": 0.14,
+  "lineGapRatio": 0.08,
+  "chunks": [
+    {
+      "index": 0,
+      "text": "USTA SELAM",
+      "fontSizeAt1080": 144.0,
+      "strokeAt1080": 14.0,
+      "bboxAt1080": [
+        67.92,
+        1272.0,
+        1012.08,
+        1408.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 1,
+      "text": "BEN",
+      "fontSizeAt1080": 200.0,
+      "strokeAt1080": 20.0,
+      "bboxAt1080": [
+        313.0,
+        1245.0,
+        767.0,
+        1435.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 2,
+      "text": "EXAMPLE STUDIO / GAMES'DEN",
+      "fontSizeAt1080": 100.0,
+      "strokeAt1080": 10.0,
+      "bboxAt1080": [
+        66.0,
+        1240.0,
+        1014.0,
+        1440.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 3,
+      "text": "KARAKTER.",
+      "fontSizeAt1080": 200.0,
+      "strokeAt1080": 20.0,
+      "bboxAt1080": [
+        150.0,
+        1226.0,
+        930.0,
+        1454.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 4,
+      "text": "İLK / OYUNUMUZ",
+      "fontSizeAt1080": 132.0,
+      "strokeAt1080": 14.0,
+      "bboxAt1080": [
+        157.0,
+        1194.72,
+        923.0,
+        1485.28
+      ],
+      "collisions": []
+    },
+    {
+      "index": 5,
+      "text": "UNSHAPED'İ",
+      "fontSizeAt1080": 154.0,
+      "strokeAt1080": 16.0,
+      "bboxAt1080": [
+        67.0,
+        1251.0,
+        1013.0,
+        1429.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 6,
+      "text": "GELİŞTİRMEYE / BAŞLADIK.",
+      "fontSizeAt1080": 120.0,
+      "strokeAt1080": 12.0,
+      "bboxAt1080": [
+        66.0,
+        1185.2,
+        1014.0,
+        1494.8
+      ],
+      "collisions": []
+    },
+    {
+      "index": 7,
+      "text": "ATEŞİ, ATEŞ,",
+      "fontSizeAt1080": 142.0,
+      "strokeAt1080": 14.0,
+      "bboxAt1080": [
+        69.06,
+        1245.0,
+        1010.94,
+        1435.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 8,
+      "text": "SUYU, SU",
+      "fontSizeAt1080": 196.0,
+      "strokeAt1080": 20.0,
+      "bboxAt1080": [
+        67.28,
+        1233.0,
+        1012.72,
+        1447.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 9,
+      "text": "OLARAK / KULLANACAĞINIZ",
+      "fontSizeAt1080": 106.0,
+      "strokeAt1080": 10.0,
+      "bboxAt1080": [
+        68.0,
+        1225.76,
+        1012.0,
+        1454.24
+      ],
+      "collisions": []
+    },
+    {
+      "index": 10,
+      "text": "BU OYUNDA",
+      "fontSizeAt1080": 152.0,
+      "strokeAt1080": 16.0,
+      "bboxAt1080": [
+        67.36,
+        1267.0,
+        1012.64,
+        1413.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 11,
+      "text": "MANTIK",
+      "fontSizeAt1080": 180.0,
+      "strokeAt1080": 18.0,
+      "bboxAt1080": [
+        190.0,
+        1254.0,
+        890.0,
+        1426.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 12,
+      "text": "ÖN PLANDA / OLACAK",
+      "fontSizeAt1080": 132.0,
+      "strokeAt1080": 14.0,
+      "bboxAt1080": [
+        138.76,
+        1194.72,
+        941.24,
+        1485.28
+      ],
+      "collisions": []
+    },
+    {
+      "index": 13,
+      "text": "HATTA / STATLAR",
+      "fontSizeAt1080": 132.0,
+      "strokeAt1080": 14.0,
+      "bboxAt1080": [
+        218.0,
+        1206.72,
+        862.0,
+        1473.28
+      ],
+      "collisions": []
+    },
+    {
+      "index": 14,
+      "text": "BİLE AYNI / FİKİRLE",
+      "fontSizeAt1080": 132.0,
+      "strokeAt1080": 14.0,
+      "bboxAt1080": [
+        183.76,
+        1182.72,
+        896.24,
+        1497.28
+      ],
+      "collisions": []
+    },
+    {
+      "index": 15,
+      "text": "HAZIRLANDI.",
+      "fontSizeAt1080": 146.0,
+      "strokeAt1080": 14.0,
+      "bboxAt1080": [
+        61.0,
+        1271.0,
+        1019.0,
+        1409.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 16,
+      "text": "BELİRLEDİĞİNİZ",
+      "fontSizeAt1080": 110.0,
+      "strokeAt1080": 12.0,
+      "bboxAt1080": [
+        62.0,
+        1276.0,
+        1018.0,
+        1404.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 17,
+      "text": "HIZ,",
+      "fontSizeAt1080": 200.0,
+      "strokeAt1080": 20.0,
+      "bboxAt1080": [
+        325.0,
+        1232.0,
+        755.0,
+        1448.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 18,
+      "text": "GÜÇ,",
+      "fontSizeAt1080": 200.0,
+      "strokeAt1080": 20.0,
+      "bboxAt1080": [
+        282.0,
+        1207.0,
+        798.0,
+        1473.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 19,
+      "text": "DAYANIKLILIK",
+      "fontSizeAt1080": 134.0,
+      "strokeAt1080": 14.0,
+      "bboxAt1080": [
+        61.0,
+        1275.0,
+        1019.0,
+        1405.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 20,
+      "text": "VE BÜYÜ",
+      "fontSizeAt1080": 200.0,
+      "strokeAt1080": 20.0,
+      "bboxAt1080": [
+        61.0,
+        1326.0,
+        1019.0,
+        1554.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 21,
+      "text": "SEVİYESİ,",
+      "fontSizeAt1080": 186.0,
+      "strokeAt1080": 18.0,
+      "bboxAt1080": [
+        63.0,
+        1322.0,
+        1017.0,
+        1558.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 22,
+      "text": "OYUNUN / GİDİŞATINI",
+      "fontSizeAt1080": 132.0,
+      "strokeAt1080": 14.0,
+      "bboxAt1080": [
+        159.0,
+        1281.72,
+        921.0,
+        1598.28
+      ],
+      "collisions": []
+    },
+    {
+      "index": 23,
+      "text": "TAMAMEN / DEĞİŞTİREBİLİR",
+      "fontSizeAt1080": 108.0,
+      "strokeAt1080": 10.0,
+      "bboxAt1080": [
+        68.0,
+        1312.68,
+        1012.0,
+        1567.32
+      ],
+      "collisions": []
+    },
+    {
+      "index": 24,
+      "text": "GERÇEKÇİLİĞİ,",
+      "fontSizeAt1080": 118.0,
+      "strokeAt1080": 12.0,
+      "bboxAt1080": [
+        71.0,
+        370.0,
+        1009.0,
+        530.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 25,
+      "text": "FANTASTİK / ÖGELERLE",
+      "fontSizeAt1080": 116.0,
+      "strokeAt1080": 12.0,
+      "bboxAt1080": [
+        198.0,
+        311.36,
+        882.0,
+        588.64
+      ],
+      "collisions": []
+    },
+    {
+      "index": 26,
+      "text": "BULUŞTURDUĞUMUZ",
+      "fontSizeAt1080": 88.0,
+      "strokeAt1080": 8.0,
+      "bboxAt1080": [
+        77.0,
+        391.0,
+        1003.0,
+        509.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 27,
+      "text": "BU OYUNUN,",
+      "fontSizeAt1080": 142.0,
+      "strokeAt1080": 14.0,
+      "bboxAt1080": [
+        80.06,
+        373.0,
+        999.94,
+        527.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 28,
+      "text": "TEK LİMİTİ / İSE",
+      "fontSizeAt1080": 160.0,
+      "strokeAt1080": 16.0,
+      "bboxAt1080": [
+        77.8,
+        177.6,
+        1002.2,
+        554.4
+      ],
+      "collisions": []
+    },
+    {
+      "index": 29,
+      "text": "HAYAL / GÜCÜNÜZ!",
+      "fontSizeAt1080": 116.0,
+      "strokeAt1080": 12.0,
+      "bboxAt1080": [
+        229.0,
+        322.36,
+        851.0,
+        577.64
+      ],
+      "collisions": []
+    },
+    {
+      "index": 30,
+      "text": "DEVAMI İÇİN / BİZİ",
+      "fontSizeAt1080": 132.0,
+      "strokeAt1080": 14.0,
+      "bboxAt1080": [
+        104.76,
+        1129.72,
+        975.24,
+        1470.28
+      ],
+      "collisions": []
+    },
+    {
+      "index": 31,
+      "text": "TAKİP / ETMEYİ",
+      "fontSizeAt1080": 132.0,
+      "strokeAt1080": 14.0,
+      "bboxAt1080": [
+        276.0,
+        1142.72,
+        804.0,
+        1457.28
+      ],
+      "collisions": []
+    },
+    {
+      "index": 32,
+      "text": "UNUTMAYIN!",
+      "fontSizeAt1080": 154.0,
+      "strokeAt1080": 16.0,
+      "bboxAt1080": [
+        62.0,
+        1226.0,
+        1018.0,
+        1374.0
+      ],
+      "collisions": []
+    },
+    {
+      "index": 33,
+      "text": "GÖRÜŞÜRÜZ!",
+      "fontSizeAt1080": 138.0,
+      "strokeAt1080": 14.0,
+      "bboxAt1080": [
+        62.0,
+        1208.0,
+        1018.0,
+        1392.0
+      ],
+      "collisions": []
+    }
+  ]
+}

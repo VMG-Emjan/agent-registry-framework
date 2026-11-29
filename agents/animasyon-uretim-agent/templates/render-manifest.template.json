@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "slug": "animation_slug",
+  "revision": 0,
+  "status": "STAGING_NOT_VERIFIED",
+  "composition": {
+    "id": "CompositionId",
+    "width": 1080,
+    "height": 1080,
+    "fps": 60,
+    "durationInFrames": 341
+  },
+  "fingerprints": {
+    "sourceTreeSha256": "",
+    "propsSha256": "",
+    "assetsManifestSha256": ""
+  },
+  "toolchain": {
+    "node": "",
+    "npm": "",
+    "remotion": "4.0.242",
+    "ffmpeg": ""
+  },
+  "commands": [],
+  "artifacts": [],
+  "qaReport": null,
+  "humanApproval": null
+}
+
