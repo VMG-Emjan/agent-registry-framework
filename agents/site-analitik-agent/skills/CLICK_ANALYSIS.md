@@ -1,77 +1,77 @@
 # Skill: CLICK_ANALYSIS
 
-## Amaç
-Kullanıcı tıklama verilerini analiz ederek en çok ve en az etkileşim alan elementleri bul, sepete ekleme dönüşümünü ölç.
+## Purpose
+Analyze user click data to find the elements with the most and least interaction, and measure add-to-cart conversion.
 
-## KPI Bağlantısı
-- Sepete ekleme tıklamaları (hedef: 10+/döngü)
-- Dönüşüm fırsatı bulma
+## KPI Link
+- Add-to-cart clicks (target: 10+/cycle)
+- Finding conversion opportunities
 
-## Veri Kaynağı
-`data/imports/fgb_analytics_YYYY-MM-DD.json` → `clicks` ve `nav` dizileri
+## Data Source
+`data/imports/fgb_analytics_YYYY-MM-DD.json` → `clicks` and `nav` arrays
 
-## Çalıştırma Adımları
+## Execution Steps
 
-### 1. Tıklama Verilerini Yükle
+### 1. Load the Click Data
 ```
 clicks = data.clicks  # [{trackId, product, tag, text, x, y, ts, sessionId}, ...]
 ```
 
-### 2. Segmentle
-- `trackId` içinde `-sepet` geçenleri say → **Sepete Ekleme Sayısı**
-- `trackId` içinde `-incele` geçenleri say → **Ürün İnceleme Sayısı**
-- `trackId` içinde `filter-` geçenleri say → **Filtre Kullanımı**
-- `trackId` içinde `hero-cta` olanları say → **Hero CTA Tıklama**
-- `trackId` içinde `contact-` geçenleri say → **İletişim Etkileşimi**
+### 2. Segment
+- Count those whose `trackId` contains `-sepet` → **Add-to-Cart Count**
+- Count those whose `trackId` contains `-incele` → **Product View Count**
+- Count those whose `trackId` contains `filter-` → **Filter Usage**
+- Count those whose `trackId` contains `hero-cta` → **Hero CTA Clicks**
+- Count those whose `trackId` contains `contact-` → **Contact Interaction**
 
-### 3. Ürün Bazında Sırala
-Hangi ürün en çok sepete eklendi / incelendi?
+### 3. Rank by Product
+Which product was added to the cart / viewed the most?
 ```
 product_clicks = clicks.filter(c => c.product)
-→ grupla product'a göre, say
-→ sırala azalan
+→ group by product, count
+→ sort descending
 ```
 
-### 4. Tıklama Haritası (Isı Haritası Tahmini)
+### 4. Click Map (Heatmap Estimate)
 ```
-x_bins = [0-400, 400-800, 800-1200, 1200+]  # piksel
+x_bins = [0-400, 400-800, 800-1200, 1200+]  # pixels
 y_bins = [0-300, 300-600, 600-900, 900+]
-→ her bin'deki tıklama sayısını bul
-→ en yoğun bölgeyi raporla
+→ find the click count in each bin
+→ report the densest area
 ```
 
-### 5. Zaman Dağılımı
-Tıklamalar günün hangi saatinde yoğunlaşıyor?
+### 5. Time Distribution
+At what hour of the day do clicks concentrate?
 ```
-saatlik_dagilim = ts.getHours() → grupla → say
+saatlik_dagilim = ts.getHours() → group → count
 ```
 
-## Çıktı Formatı
+## Output Format
 
 ```markdown
-## Tıklama Analizi — YYYY-MM-DD
+## Click Analysis — YYYY-MM-DD
 
-### Özet
-- Toplam tıklama: X
-- Sepete ekleme: X (%Y oranı)
-- Ürün inceleme: X
-- Filtre kullanımı: X
+### Summary
+- Total clicks: X
+- Add to cart: X (Y% rate)
+- Product views: X
+- Filter usage: X
 
-### En Çok Tıklanan Ürünler
-1. [ürün adı] — X tıklama (X sepet + X inceleme)
+### Most-Clicked Products
+1. [product name] — X clicks (X cart + X view)
 2. ...
 
-### En Az İlgi Gören Ürünler
-- [ürün adı] — 0 tıklama ⚠️
+### Products With the Least Interest
+- [product name] — 0 clicks ⚠️
 
-### Tıklama Isı Bölgesi
-- En yoğun: [x, y bölgesi]
+### Click Heat Zone
+- Densest: [x, y area]
 
-### Aksiyonable Öneri
-> [1-2 cümle somut öneri]
+### Actionable Recommendation
+> [1-2 sentence concrete recommendation]
 ```
 
-## Minimum Veri Eşiği
-- < 5 tıklama: "Yetersiz veri" yaz, analiz yapma
-- 5-20 tıklama: Temel analiz yap, güven aralığını belirt
-- > 20 tıklama: Tam analiz yap
+## Minimum Data Threshold
+- < 5 clicks: Write "Yetersiz veri" (insufficient data), do not analyze
+- 5-20 clicks: Do a basic analysis, state the confidence interval
+- > 20 clicks: Do a full analysis

@@ -1,18 +1,15 @@
-# Remotion Şablonu
+# Remotion Template
 
-Canonical şablon paket kökündedir:
+The canonical template is at the package root:
 
 `%USERPROFILE%\Desktop\Agent Çalışması\Agent Setup\remotion-template`
 
-Yeni işte bu klasörü doğrudan düzenleme. `scripts/scaffold_project.py` ile hedef sahnenin `_source/<slug>/` klasörüne kopyala; asset ve job props değişikliklerini yalnız kopya projede yap.
+Do not edit this folder directly for a new job. Copy it into the target scene's `_source/<slug>/` folder with `scripts/scaffold_project.py`; make asset and job props changes only in the copied project.
 
-Template içinde:
+The template contains:
 
-- alpha master ve checkerboard preview kompozisyonları,
-- element halkası ve düşünce balonu kalibrasyonları,
+- alpha master and checkerboard preview compositions,
+- element ring and thought bubble calibrations,
 - 1080×1920 placement preview,
 - exact Remotion 4.0.242 lockfile,
-- deterministik GIF PNG frame sequence'leri
-
-bulunur.
-
+- deterministic GIF PNG frame sequences.

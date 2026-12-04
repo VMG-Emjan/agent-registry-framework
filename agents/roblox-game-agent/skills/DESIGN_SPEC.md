@@ -1,47 +1,47 @@
 # Skill: DESIGN_SPEC
 
 ## Purpose
-Analiz + insan isteğini, onaya sunulacak somut oyun tasarım dokümanına çevir. **Onay kapısı burada.**
+Turn the analysis + human request into a concrete game design document to be submitted for approval. **The approval gate is here.**
 
 ## Serves Goals
-- Onay disiplini (onaysız Studio yazımı 0)
-- Kalite çıtası
+- Approval discipline (unapproved Studio writes = 0)
+- Quality bar
 
 ## Inputs
-- ANALYZE_GENRE çıktısı (zorunlu mekanik listesi + core loop)
-- PROJECT_INTAKE çıktısı (kaynak envanteri, Project Lock, çelişkiler ve açık kararlar)
-- İnsan isteği (özel istekler, tema, isim)
-- `MEMORY.md` (geçmiş tasarım dersleri)
+- ANALYZE_GENRE output (mandatory mechanics list + core loop)
+- PROJECT_INTAKE output (source inventory, Project Lock, contradictions and open decisions)
+- Human request (special requests, theme, name)
+- `MEMORY.md` (past design lessons)
 
 ## Process
-1. **Source Brief + Project Lock.** Kaynakları, confirmed/assumption/open-decision ayrımını ve hedef repo/Place'i dokümanın başına yaz. Kilit eksikse `PLAN_ONLY` işaretle.
-2. **Ürün vaadi ve oyuncu.** Hedef oyuncu, tek cümlelik oyun vaadi, referanslardan farkı ve MVP başarı sinyallerini tanımla.
-3. **Core loop tanımı.** Oyuncunun ilk 30 saniyesi + ilk oturum + geri-dönüş kancası. Hibrit oyunlarda ana ve yan loop'ları ayrı göster. Fight RNG için saldırı butonu varsayma: çoklu weapon orbit'i, oyuncu çevresi spawn baskısı ve konumlanmayı ana combat loop'u yap.
-4. **Sistem listesi.** Her zorunlu mekanik → davranış, edge case, sahip servis, istemci/sunucu sınırı ve kabul ölçütü. Fight RNG'de en az `OrbitCombatService`, `EnemySpawnService`, `CombatService`, `StageService`, `OrbitVisualController`, `EnemyFeedbackController` ve `StageVisibilityController` sorumluluklarını ayır. `OrbitCombatService` yalnız `workspace:GetServerTimeNow()` snapshot/swept aday/hit cadence üretir; `CombatService` doğrulanmış hit'i damage/death/tek-ödüle çevirir. Aynı damage veya reward kararının iki serviste birden sahipliği olamaz. Enemy attack de yalnız owner'a server kararıyla uygulanır; `Touched` yoktur.
-5. **Ekonomi, combat tuning ve RNG modeli.** Currency source/sink, stage zorluk eğrisi, XP/gold/crystal, drop table, rarity ağırlıkları, pity, craft maliyeti, upgrade eğrisi ve rebirth formüllerini örnek değerlerle tanımla. Formül ile tuning değerini ayır. Ana progression'ın tek bir rastgele material ID/rarity ile kilitlenmediğini; any-material XP, salvage/Forge Essence, ilk gold stage unlock transaction'ında tek garantili cache ve worst-case RNG testiyle kanıtla. Cache unlock şartı değildir. Fight RNG için ayrıca orbit radius/angular speed/server tick/per-pair hit cooldown/slot cap; ayrı max dt + approvedWalkSpeed tabanlı root discontinuity bütçesi; per-segment sweep uzunluğu + max bounded substep; spawn min-max radius/player clearance/player+server cap/interval/rejection budget; hedef MaxPlayers; damage tint start/full/maxBlend; doğrusal stage geometry ve gold unlock config'lerini formül + tabloyla ver.
-6. **Veri modeli.** leaderstats alanları, inventory/weapon/material kayıtları, `EquippedWeaponIds` ve kalıcı/cap'li/idempotent `UnlockedOrbitSlots`, DataStore şeması, schema version, migration ve session-lock stratejisi. Fight RNG v0.1 slot milestone'ları Fresh/ilk Stage 2 unlock/ilk Stage 3 unlock/ilk rebirth olarak açık yazılmalı. Orbit açısı, weapon world position ve aktif düşman listesi runtime state olarak kalmalı; profile yazılmamalı.
-7. **Güvenlik modeli.** RemoteEvent sözleşmeleri, server-authoritative kontroller, cooldown/rate-limit, mesafe/sahiplik doğrulaması ve idempotent transaction yaklaşımı. Fight RNG orbit combat'ında `RequestAttack`, client `Touched`, client-reported damage/target/weapon position veya per-frame combat remote'u tasarlama; server kendi combat tick'inde teması üretmeli. NPC `SetNetworkOwner(nil)`, finite root/stage/movement sanity, discontinuity reset, owner-only enemy saldırısı ve collision group izolasyonu yazılmalı. Local stage perdesi tek güvenlik katmanı sayılmamalı, server zone bypass'ı engellemeli.
-8. **Klasör/script planı.** Rojo `src/` eşlemesi veya onaylı Studio-only yerleşimi; ServerScriptService / ReplicatedStorage / StarterGui sınırları.
-9. **MVP fazları.** Dikey dilim, içerik genişletme, polish ve yayın hazırlığını ayrı milestone'lara böl; her faz için bağımlılık, çıktı ve exit criteria yaz.
-10. **Asset ve level devri.** Asset/animasyon/SFX taleplerini roblox-asset-agent'a; dünya/uzam brief'ini Fight RNG'ye uyarlanmış roblox-level-agent'a aktarılabilir paket olarak yaz. Orbit weapon pivot/hit hacmini, enemy base-color/tint uyumunu, tek akslı stage modüllerini ve oyuncuya özel karanlık kapı katmanını açık kabul ölçütleriyle aktar.
-11. **Mekanik + test matrisi.** `GENRE_CHECKLISTS.md` zorunlularını tasarım karşılığı ve test kanıtıyla eşleştir. Fight RNG'de ayrı testler: sürekli/eşit aralıklı orbit + bounded swept server cadence/lifecycle, rejection-sampled spawn + owner/server cap/network/collision cleanup, yüzdelik parça-bazlı tint/reset, doğrusal karanlık gate + atomik gold + server bypass ve hedef MaxPlayers/MicroProfiler bütçesi.
-12. **Kapsam sınırı.** MVP'de VAR, SONRA ve YOK alanlarını açıkça yaz.
-13. **Dokümanı yaz** → `agents/roblox-game-agent/outputs/`.
-14. **ONAY KAPISI:** dokümanı insana sun. Açık onay ("onaylıyorum / kur / evet") gelmeden BUILD_STUDIO çalıştırılamaz. Onay yoksa dur.
+1. **Source Brief + Project Lock.** Write the sources, the confirmed/assumption/open-decision split and the target repo/Place at the top of the document. If the lock is incomplete, mark it `PLAN_ONLY`.
+2. **Product promise and player.** Define the target player, the one-sentence game promise, how it differs from the references, and the MVP success signals.
+3. **Core loop definition.** The player's first 30 seconds + first session + return hook. In hybrid games, show the main and side loops separately. For Fight RNG, do not assume an attack button: make multi-weapon orbit, spawn pressure around the player and positioning the main combat loop.
+4. **System list.** Each mandatory mechanic → behavior, edge cases, owning service, client/server boundary and acceptance criterion. For Fight RNG, separate at least the responsibilities of `OrbitCombatService`, `EnemySpawnService`, `CombatService`, `StageService`, `OrbitVisualController`, `EnemyFeedbackController` and `StageVisibilityController`. `OrbitCombatService` only produces the `workspace:GetServerTimeNow()` snapshot/swept candidates/hit cadence; `CombatService` turns a validated hit into damage/death/a single reward. The same damage or reward decision cannot be owned by two services at once. Enemy attacks are likewise applied only to the owner by server decision; there is no `Touched`.
+5. **Economy, combat tuning and RNG model.** Define currency sources/sinks, the stage difficulty curve, XP/gold/crystal, drop tables, rarity weights, pity, craft cost, the upgrade curve and rebirth formulas with sample values. Separate formulas from tuning values. Prove that main progression is not locked behind a single random material ID/rarity, with any-material XP, salvage/Forge Essence, a single guaranteed cache in the first gold stage unlock transaction, and a worst-case RNG test. The cache is not an unlock requirement. For Fight RNG, additionally give orbit radius/angular speed/server tick/per-pair hit cooldown/slot cap; a separate max dt + approvedWalkSpeed-based root discontinuity budget; per-segment sweep length + max bounded substeps; spawn min-max radius/player clearance/player+server cap/interval/rejection budget; target MaxPlayers; damage tint start/full/maxBlend; linear stage geometry and gold unlock configs as formulas + tables.
+6. **Data model.** leaderstats fields, inventory/weapon/material records, `EquippedWeaponIds` and persistent/capped/idempotent `UnlockedOrbitSlots`, DataStore schema, schema version, migration and session-lock strategy. Fight RNG v0.1 slot milestones must be written explicitly as Fresh/first Stage 2 unlock/first Stage 3 unlock/first rebirth. Orbit angle, weapon world position and the active enemy list must remain runtime state; they must not be written to the profile.
+7. **Security model.** RemoteEvent contracts, server-authoritative checks, cooldown/rate-limit, distance/ownership validation and an idempotent transaction approach. For Fight RNG orbit combat, do not design `RequestAttack`, client `Touched`, client-reported damage/target/weapon position or a per-frame combat remote; the server must generate contact in its own combat tick. NPC `SetNetworkOwner(nil)`, finite root/stage/movement sanity, discontinuity reset, owner-only enemy attacks and collision group isolation must be written. The local stage curtain must not count as the only security layer; the server must block zone bypass.
+8. **Folder/script plan.** Rojo `src/` mapping or an approved Studio-only layout; ServerScriptService / ReplicatedStorage / StarterGui boundaries.
+9. **MVP phases.** Split the vertical slice, content expansion, polish and release preparation into separate milestones; write dependencies, outputs and exit criteria for each phase.
+10. **Asset and level handoff.** Write asset/animation/SFX requests for roblox-asset-agent, and the world/space brief for roblox-level-agent adapted to Fight RNG, as transferable packages. Hand over orbit weapon pivot/hit volume, enemy base-color/tint compatibility, single-axis stage modules and the player-specific dark gate layer with explicit acceptance criteria.
+11. **Mechanics + test matrix.** Map the `GENRE_CHECKLISTS.md` mandatory items to their design counterpart and test evidence. For Fight RNG, separate tests: continuous/evenly spaced orbit + bounded swept server cadence/lifecycle, rejection-sampled spawn + owner/server cap/network/collision cleanup, percentage-based per-part tint/reset, linear dark gate + atomic gold + server bypass, and target MaxPlayers/MicroProfiler budget.
+12. **Scope boundary.** Explicitly write the IN, LATER and OUT areas for the MVP.
+13. **Write the document** → `agents/roblox-game-agent/outputs/`.
+14. **APPROVAL GATE:** present the document to the human. BUILD_STUDIO cannot run until explicit approval ("onaylıyorum / kur / evet" — "I approve / build / yes") arrives. If there is no approval, stop.
 
 ## Outputs
-- `outputs/YYYY-MM-DD_roblox-game-agent_<oyun>_design.md` — analiz + tasarım tam doküman.
-- Onay talebi (insana).
+- `outputs/YYYY-MM-DD_roblox-game-agent_<oyun>_design.md` — full analysis + design document.
+- Approval request (to the human).
 
 ## Quality Bar
-- Her zorunlu mekanik dokümanda nasıl karşılandığı açıkça yazılı.
-- Veri modeli ve script planı, BUILD_STUDIO'nun ek karar vermeden uygulayabileceği netlikte.
-- Formüller, tuning tabloları, güvenlik kontrolleri ve kabul testleri birbirine izlenebilir olmalı.
-- Project Lock eksikse doküman açıkça `PLAN_ONLY` olmalı.
-- Kapsam sınırı belirsizlik bırakmıyor.
+- For every mandatory mechanic, how it is fulfilled is written explicitly in the document.
+- The data model and script plan are clear enough for BUILD_STUDIO to implement without additional decisions.
+- Formulas, tuning tables, security checks and acceptance tests must be traceable to one another.
+- If the Project Lock is incomplete, the document must be explicitly `PLAN_ONLY`.
+- The scope boundary leaves no ambiguity.
 
 ## Tools
-- Yok (planlama). Çıktı markdown.
+- None (planning). Output is markdown.
 
 ## Integration
-- PROJECT_INTAKE ve ANALYZE_GENRE'den beslenir. Project Lock tamamlanıp onay alınınca BUILD_STUDIO'ya geçer. Bu skill agent'ın MUTLAK onay kapısıdır — atlanamaz.
+- Fed by PROJECT_INTAKE and ANALYZE_GENRE. Moves on to BUILD_STUDIO once the Project Lock is complete and approval is received. This skill is the agent's ABSOLUTE approval gate — it cannot be skipped.

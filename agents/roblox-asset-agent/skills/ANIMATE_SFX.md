@@ -1,83 +1,83 @@
 # Skill: ANIMATE_SFX
 
 ## Purpose
-Hareket ve ses üret/temin et — GPU-sıfır yollarla. Animasyon (humanoid + mekanik/prop + custom rig) ve SFX (prosedürel sentez + CC0 kütüphane + Roblox ses arama). Ağır lokal AI yok; import yalnız insan onayıyla.
+Produce/source motion and sound — via zero-GPU routes. Animation (humanoid + mechanical/prop + custom rig) and SFX (procedural synthesis + CC0 library + Roblox sound search). No heavy local AI; import only with human approval.
 
 ## Serves Goals
-- Talep karşılama (animasyon + ses tipleri)
-- Donanım disiplini (hepsi CPU / sunucu-taraflı / dış işlem)
-- Lisans/güvenlik (CC0 ses + atıf)
+- Request fulfillment (animation + sound types)
+- Hardware discipline (all CPU / server-side / external processing)
+- License/security (CC0 sound + attribution)
 
 ## Inputs
-- `route.md` (ANIMATE_SFX seçilmiş — animasyon veya ses dalı)
-- `brief.md` — hareket tipi (humanoid/mekanik/UI), süre, loop mu; ses tipi (UI click/impact/pickup/ambient loop), süre, ton
-- Rig/hedef model (animasyon için) — R15/R6/custom
-- Sabit seed (prosedürel ses tekrar üretimi)
+- `route.md` (ANIMATE_SFX selected — animation or sound branch)
+- `brief.md` — motion type (humanoid/mechanical/UI), duration, loop or not; sound type (UI click/impact/pickup/ambient loop), duration, tone
+- Rig/target model (for animation) — R15/R6/custom
+- Fixed seed (reproducing procedural sound)
 
 ## Process
 
-### ANIMASYON
+### ANIMATION
 
-#### A1. Humanoid animasyon → Mixamo
-1. Karakter/rig al; Mixamo'da auto-rig + hazır animasyon (walk/run/idle/emote) seç.
-2. FBX indir (Adobe tarafında işlenir — yerel GPU yok).
-3. Studio'da **R15/R6 retarget**; `Animation` + `KeyframeSequence` objesi çıkar.
-4. Pivot/HipHeight/root motion doğrula (yer kayması yok).
+#### A1. Humanoid animation → Mixamo
+1. Get the character/rig; in Mixamo, auto-rig + pick a ready animation (walk/run/idle/emote).
+2. Download FBX (processed on Adobe's side — no local GPU).
+3. **R15/R6 retarget** in Studio; output an `Animation` + `KeyframeSequence` object.
+4. Verify pivot/HipHeight/root motion (no ground sliding).
 
-#### A2. Mekanik / prop / kamera animasyonu → Luau (CPU, kotasız)
-1. `TweenService` (kapı, platform, asansör, dönen dişli, yüzen prop) veya deterministik `KeyframeSequence`.
-2. Loop gerekli mi (`TweenInfo` reverse/repeat) — brief'ten.
-3. Anchored/parça pivotu doğru; ağ sahipliği (server-driven) not.
-4. Generator script + parametre → manifest (yalnız kod + seed Git'te).
+#### A2. Mechanical / prop / camera animation → Luau (CPU, no quota)
+1. `TweenService` (door, platform, elevator, rotating gear, floating prop) or a deterministic `KeyframeSequence`.
+2. Is a loop needed (`TweenInfo` reverse/repeat) — from the brief.
+3. Anchored/part pivot correct; note network ownership (server-driven).
+4. Generator script + parameters → manifest (only code + seed in Git).
 
-#### A3. Custom rig / iskeletli mesh → Blender headless (CPU) veya Roblox Animation Editor
-1. Blender Python ile keyframe bake → `.glb`/FBX export (yavaş ama GPU'suz).
-2. Veya Studio **Animation Editor** plugin ile elle keyframe — insan-döngüde adım, not düş.
-3. Bone sayısı/ağırlık boyaması makul; ölçek `.glb` ile doğrula.
+#### A3. Custom rig / skinned mesh → Blender headless (CPU) or Roblox Animation Editor
+1. Keyframe bake with Blender Python → `.glb`/FBX export (slow but GPU-free).
+2. Or manual keyframes with the Studio **Animation Editor** plugin — a human-in-the-loop step, leave a note.
+3. Bone count/weight painting reasonable; verify scale with `.glb`.
 
-#### A4. Hazır animasyon paketi → Creator Store / Mixamo kütüphane
-- `search_asset` free `Animation` bundle (Roblox/verified creator öncelik) → **karantina + script tara**.
-- Mixamo geniş CC0 hareket kütüphanesi (retarget şart).
+#### A4. Ready-made animation pack → Creator Store / Mixamo library
+- `search_asset` free `Animation` bundle (Roblox/verified creator first) → **quarantine + scan scripts**.
+- Mixamo's broad CC0 motion library (retarget required).
 
 ### SFX
-> **FAZ KAPISI (RULES: Ses = Son Faz).** Ses oyunun son adımı, insan onayıyla toplu üretilir. Pipeline ortasında gelen ses isteği → `outputs/<...>/audio_queue.md`'ye yaz, ÜRETME. Aşağıdaki S1/S2/S3 yalnız insan "ses fazına geç" (veya "şu sesi şimdi yap") tetikleyince çalışır.
+> **PHASE GATE (RULES: Ses = Son Faz — sound = final phase).** Sound is the game's final step, produced in bulk with human approval. A sound request arriving mid-pipeline → write it to `outputs/<...>/audio_queue.md`, DO NOT PRODUCE it. S1/S2/S3 below run only when the human triggers "ses fazına geç" (move to the sound phase) (or "şu sesi şimdi yap" — make this sound now).
 
-#### S1. Prosedürel sentez → Python/NumPy + FFmpeg (CPU)
-1. 48 kHz mono WAV; envelope ile baş/son click engelle; DC offset yok; peak < -1 dBFS.
-2. Tip şablonları:
-   - **UI click/hover** — kısa sine ping + hızlı decay.
-   - **Pickup/coin** — yükselen 2-3 nota arpej.
-   - **Impact/hit** — noise transient + low sine thump + kısa tail.
-   - **Ambient loop** — katmanlı filtrelenmiş noise; **seamless** (baş/son crossfade, sıfır-geçiş kırp).
-3. 3-5 seed varyantı, loudness farkı ≤1 dB.
-4. Loop ise: döngü noktasında pop yok (tile testi — arka arkaya 3x çal, dinle/analiz).
+#### S1. Procedural synthesis → Python/NumPy + FFmpeg (CPU)
+1. 48 kHz mono WAV; prevent start/end clicks with an envelope; no DC offset; peak < -1 dBFS.
+2. Type templates:
+   - **UI click/hover** — short sine ping + fast decay.
+   - **Pickup/coin** — rising 2-3 note arpeggio.
+   - **Impact/hit** — noise transient + low sine thump + short tail.
+   - **Ambient loop** — layered filtered noise; **seamless** (start/end crossfade, trim at zero crossings).
+3. 3-5 seed variants, loudness difference ≤1 dB.
+4. If looping: no pop at the loop point (tile test — play 3x back to back, listen/analyze).
 
-#### S2. CC0 ses kütüphanesi → SOURCE_CC0'a delege
-- **Kenney audio** (CC0), **Freesound** (lisans filtresi = CC0), **OpenGameArt** (yalnız CC0). Atıf gereken lisans → `CREDITS.md`.
-- İndir → **format/lisans denetimi** → import kotası kontrolü.
+#### S2. CC0 sound library → delegate to SOURCE_CC0
+- **Kenney audio** (CC0), **Freesound** (license filter = CC0), **OpenGameArt** (CC0 only). License requiring attribution → `CREDITS.md`.
+- Download → **format/license check** → import quota check.
 
-#### S3. Roblox ses arama → Creator Store free audio
-- `search_asset` tür=Audio, free, verified creator; moderasyon geçmiş asset ID.
-- Karantinada tut, **kullanmadan lisans/uygunluk** doğrula.
+#### S3. Roblox sound search → Creator Store free audio
+- `search_asset` type=Audio, free, verified creator; moderation-passed asset ID.
+- Keep in quarantine; verify **license/suitability before using**.
 
-## Import Kota Kapısı (SES — zorunlu)
-- Audio import kotası: **doğrulanmış hesap 2000/30gün, doğrulanmamış 100/30gün**. Kullanmadan `create.roblox.com` üzerinden doğrula.
-- Kota upload GEREKTİRİR → **DUR, insan onayı iste** (VALIDATE_QA onay kapısı). Onaysız audio import yok.
-- Animasyon `KeyframeSequence` Studio-içi kalır (upload gerekmez); yalnız publish/paylaşım insan onayı ister.
+## Import Quota Gate (SOUND — mandatory)
+- Audio import quota: **verified account 2000/30 days, unverified 100/30 days**. Verify via `create.roblox.com` before using.
+- The quota REQUIRES an upload → **STOP, ask for human approval** (VALIDATE_QA approval gate). No audio import without approval.
+- Animation `KeyframeSequence` stays inside Studio (no upload needed); only publishing/sharing requires human approval.
 
 ## Outputs
-- Animasyon: `Animation`/`KeyframeSequence` (karantina) + generator/rig kaynağı + retarget notu
-- Ses: `outputs/<...>/*.wav` (+ seed/parametre) veya karantina Audio asset ID
-- Manifest alanları: `source_type: mixamo | luau_anim | blender_anim | creator_store | proc_audio | cc0_audio`, `loop: true/false`, `duration_s`, `import_required: true/false`
+- Animation: `Animation`/`KeyframeSequence` (quarantine) + generator/rig source + retarget note
+- Sound: `outputs/<...>/*.wav` (+ seed/parameters) or quarantined Audio asset ID
+- Manifest fields: `source_type: mixamo | luau_anim | blender_anim | creator_store | proc_audio | cc0_audio`, `loop: true/false`, `duration_s`, `import_required: true/false`
 
 ## Quality Bar
-- **Animasyon:** root motion kayması yok, pivot doğru, loop dikişsiz, retarget iskelete oturmuş, oynatma testi geçti (`start_stop_play`).
-- **Ses:** click/pop yok, DC offset yok, peak < -1 dBFS, loop seamless (3x tile testi), loudness varyant içi ≤1 dB.
-- **Hepsi:** `local_gpu_used: false`. Ses import gerekiyorsa insan onayı olmadan yapılmaz. CC0 dışı lisans → insana sor.
+- **Animation:** no root-motion sliding, correct pivot, seamless loop, retarget fits the skeleton, playback test passed (`start_stop_play`).
+- **Sound:** no clicks/pops, no DC offset, peak < -1 dBFS, seamless loop (3x tile test), loudness within variants ≤1 dB.
+- **All:** `local_gpu_used: false`. If a sound import is needed, it is not done without human approval. License other than CC0 → ask the human.
 
 ## Tools
-- Roblox_Studio MCP: `execute_luau`, `multi_edit`, `start_stop_play`, `screen_capture`, `get_console_output`, `search_asset`, `insert_asset`, `script_grep`, `upload_image` (audio import ayrı, onay kapısı).
-- Python: NumPy, FFmpeg (ses — CPU). Blender headless (custom rig — CPU). Mixamo (Adobe web, ücretsiz hesap).
+- Roblox_Studio MCP: `execute_luau`, `multi_edit`, `start_stop_play`, `screen_capture`, `get_console_output`, `search_asset`, `insert_asset`, `script_grep`, `upload_image` (audio import is separate, approval gate).
+- Python: NumPy, FFmpeg (sound — CPU). Blender headless (custom rig — CPU). Mixamo (Adobe web, free account).
 
 ## Integration
-Çıktı → VALIDATE_QA (oynatma/loop/click kontrol + manifest). CC0 ses temini → SOURCE_CC0 lisans/güvenlik denetimini paylaşır. Ders → SELF_IMPROVE (hangi hareket/ses tipi hangi yol tuttu).
+Output → VALIDATE_QA (playback/loop/click check + manifest). CC0 sound sourcing → shares SOURCE_CC0's license/security check. Lesson → SELF_IMPROVE (which motion/sound type worked with which route).

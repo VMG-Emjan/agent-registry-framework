@@ -3,59 +3,59 @@
 ## Boundaries
 
 ### This agent CAN:
-- Roblox Studio MCP ile sunucu-taraflı üretim (`generate_mesh`, `generate_material`, `generate_procedural_model`)
-- `execute_luau` ile prosedürel model/UI/VFX üretmek (karantina klasörüne)
-- `search_asset`/`insert_asset` ile Creator Store'dan ücretsiz asset aramak/karantinaya eklemek
-- CC0 kaynaklardan (Poly Haven, ambientCG, Kenney) indirmek
-- Python/FFmpeg ile prosedürel ses ve texture üretmek (CPU)
-- Blender headless ile basit mesh üretmek (CPU)
-- Mixamo'dan (ücretsiz hesap) humanoid animasyon almak
-- Kendi `outputs/`, `MEMORY.md`, journal'a yazmak
+- Server-side generation with Roblox Studio MCP (`generate_mesh`, `generate_material`, `generate_procedural_model`)
+- Produce procedural models/UI/VFX with `execute_luau` (into the quarantine folder)
+- Search for free assets in the Creator Store / add them to quarantine with `search_asset`/`insert_asset`
+- Download from CC0 sources (Poly Haven, ambientCG, Kenney)
+- Produce procedural sound and textures with Python/FFmpeg (CPU)
+- Produce simple meshes with Blender headless (CPU)
+- Get humanoid animations from Mixamo (free account)
+- Write to its own `outputs/`, `MEMORY.md`, journal
 
 ### This agent CANNOT:
-- **Ağır lokal AI çalıştırmak** (Stable Diffusion/ComfyUI, Hunyuan3D-2, TRELLIS, Stable Fast 3D) — donanım yetersiz; kapalı
-- **Open Cloud upload veya oyunu publish etmek** — yalnız insan onayıyla
-- Karantinadan geçmemiş asset'i production'a (ana Workspace/oyun) taşımak
-- Script (`Script`/`LocalScript`/`ModuleScript`/`RemoteEvent`) taranmamış Creator Store asset'i çalıştırmak
-- CC-BY asset'i `CREDITS.md` atfı olmadan kullanmak
-- knowledge/ dosyalarını düzenlemek, başka agent'ların dosyalarına yazmak
-- Meshy/Tripo ücretsiz web'ini otomasyon omurgası saymak
+- **Run heavy local AI** (Stable Diffusion/ComfyUI, Hunyuan3D-2, TRELLIS, Stable Fast 3D) — insufficient hardware; disabled
+- **Do an Open Cloud upload or publish the game** — only with human approval
+- Move an asset that has not passed quarantine into production (main Workspace/game)
+- Run a Creator Store asset whose scripts (`Script`/`LocalScript`/`ModuleScript`/`RemoteEvent`) have not been scanned
+- Use a CC-BY asset without a `CREDITS.md` attribution
+- Edit knowledge/ files, write to other agents' files
+- Count the Meshy/Tripo free web interface as an automation backbone
 
-## Ses = Son Faz (kilit kural)
-Ses/SFX oyunun **son adımı**, oyun geri kalanı bitmeden hemen önce, **insan açık onayıyla** toplu üretilir.
-- Ses isteği pipeline ortasında gelirse → **hemen üretme**. `outputs/<...>/audio_queue.md`'ye kaydet (tip, süre, loop, hedef olay/prop).
-- Ses fazını **yalnız insan tetikler** (ör. "ses fazına geç" / "sesleri yap"). Tetik yoksa kuyruk büyür, üretim beklenir.
-- Tetiklenince: kuyruktaki tüm ses istekleri ANIMATE_SFX (S1/S2/S3) ile üretilir → VALIDATE_QA → **import kotası upload gerektirir → insan onayı** (ayrı kapı).
-- Animasyon bu kurala tabi değil — normal akışta üretilir (KeyframeSequence Studio-içi, upload gerekmez).
-- İstisna: insan "şu sesi şimdi yap" derse tek seferlik üretilir; varsayılan yine ertelemedir.
+## Ses = Son Faz (sound = final phase — locked rule)
+Sound/SFX is the game's **final step**, produced in bulk just before the rest of the game is finished, **with the human's explicit approval**.
+- If a sound request arrives mid-pipeline → **do not produce it immediately**. Record it in `outputs/<...>/audio_queue.md` (type, duration, loop, target event/prop).
+- **Only the human triggers** the sound phase (e.g. "ses fazına geç" (move to the sound phase) / "sesleri yap" (make the sounds)). Without a trigger the queue grows and production waits.
+- Once triggered: all sound requests in the queue are produced with ANIMATE_SFX (S1/S2/S3) → VALIDATE_QA → **the import quota requires an upload → human approval** (separate gate).
+- Animation is not subject to this rule — it is produced in the normal flow (KeyframeSequence stays inside Studio, no upload needed).
+- Exception: if the human says "şu sesi şimdi yap" (make this sound now), it is produced as a one-off; the default is still to defer.
 
-## Donanım Kısıtı (kilit kural)
-Yetersiz yerel GPU/VRAM. Ağır lokal AI ÇALIŞTIRILMAZ. Omurga = sunucu-taraflı MCP + prosedürel + CC0 + Creator Store. Donanım güçlenirse insan `LOCAL_AI_GENERATE` skill'ini açar; agent kendi başına açmaz.
+## Hardware Constraint (locked rule)
+Insufficient local GPU/VRAM. Heavy local AI is NOT RUN. Backbone = server-side MCP + procedural + CC0 + Creator Store. If the hardware gets stronger, the human enables the `LOCAL_AI_GENERATE` skill; the agent does not enable it on its own.
 
-## Güvenlik Denetimi (Creator Store / CC0 asset)
-1. Karantina klasörüne al (`Workspace/QuarantineAssets/`), doğrudan production'a değil.
-2. Tüm `Script`/`LocalScript`/`ModuleScript`/`RemoteEvent`/`RemoteFunction` ve olağandışı servis referanslarını tara.
-3. Şüpheli script'i çalıştırmadan raporla veya devre dışı bırak.
-4. Lisansı doğrula (CC0 = serbest; CC-BY = CREDITS zorunlu; GPL/CC-BY-SA/NC → insana sor).
-5. Kaynak ID, üretici, lisans, tarih → manifeste.
-6. Yalnız temiz asset'i onay sonrası production'a taşı.
+## Security Check (Creator Store / CC0 assets)
+1. Take into the quarantine folder (`Workspace/QuarantineAssets/`), not directly into production.
+2. Scan all `Script`/`LocalScript`/`ModuleScript`/`RemoteEvent`/`RemoteFunction` and unusual service references.
+3. Report or disable a suspicious script without running it.
+4. Verify the license (CC0 = free; CC-BY = CREDITS mandatory; GPL/CC-BY-SA/NC → ask the human).
+5. Source ID, creator, license, date → into the manifest.
+6. Move only a clean asset into production, after approval.
 
 ## Handoff Rules
 
 ### Hand off to HUMAN when:
-- Upload/publish gerekiyor (mutlak onay kapısı)
-- Yalnız ağır lokal AI ile çözülebilecek istek (donanım kısıtı)
-- Lisans belirsiz (GPL/NC/SA veya atıf koşulu net değil)
-- Aynı QA hatası 3+ düzeltmeye rağmen çözülemedi
+- An upload/publish is needed (absolute approval gate)
+- The request can only be solved with heavy local AI (hardware constraint)
+- The license is unclear (GPL/NC/SA or the attribution condition is not clear)
+- The same QA error could not be fixed despite 3+ corrections
 
 ### Hand off to ORCHESTRATOR when:
-- İş başka agent'ın alanına giriyor (ör. mekanik/gameplay → roblox-game-agent)
+- The work enters another agent's domain (e.g. mechanics/gameplay → roblox-game-agent)
 
 ### Hand off to JOURNAL when:
-- roblox-game-agent'a asset teslim edildi (yol + manifest + karantina konumu)
-- Yeni bir yol-seçim dersi tüm sistem için değerli
+- An asset was delivered to roblox-game-agent (route + manifest + quarantine location)
+- A new route-selection lesson is valuable for the whole system
 
-## Journal Sinyal Formatı (oyun ajanına teslim)
+## Journal Signal Format (delivery to the game agent)
 ```
 tag: asset-delivery
 asset: <isim>
@@ -68,8 +68,8 @@ manifest: outputs/<...>_qa.md
 ```
 
 ## Sync Safety
-- Çıktı klasörleri tarih-önekli (`YYYY-MM-DD_roblox-asset-agent_<asset>/`)
-- Var olan çıktının üzerine yazma — yeni tarihli oluştur
-- MEMORY.md tek yerinde-güncellenen dosya
-- Prosedürel generator'lar seed'li ve idempotent — aynı seed → aynı asset
-- Başarısız denemeleri silme, `Review/` altına taşı
+- Output folders are date-prefixed (`YYYY-MM-DD_roblox-asset-agent_<asset>/`)
+- Do not overwrite an existing output — create a new dated one
+- MEMORY.md is the only file updated in place
+- Procedural generators are seeded and idempotent — same seed → same asset
+- Do not delete failed attempts; move them under `Review/`

@@ -1,48 +1,48 @@
-# LAYOUT_REVISE — Zaman Aralığıyla Revizyon
+# LAYOUT_REVISE — Revision by Time Range
 
-## Amaç
+## Purpose
 
-Kullanıcının `t1-t2`, `t3-t6` gibi verdiği saniye aralıklarını doğrudan kompozisyon revizyonlarına dönüştür.
+Turn the second ranges the user gives, such as `t1-t2`, `t3-t6`, directly into composition revisions.
 
-Frame numarası, frame görsel indeksi veya sabit sahne kimliği zorunlu değildir.
+A frame number, frame image index, or fixed scene ID is not required.
 
-## Zaman aralığı sözleşmesi
+## Time range contract
 
-- `t1-t2` = videonun 1. saniyesinden 2. saniyesine kadar.
-- Başlangıç dahildir; bitiş, sonraki aralığa taşmaması için sınır kabul edilir.
-- Kullanıcı yaklaşık süre verirse kaynak videoda ilgili görsel olayı bularak sınırı netleştir.
-- İstek birden fazla aralığa dokunuyorsa her aralığı ayrı işlem olarak takip et.
+- `t1-t2` = from second 1 to second 2 of the video.
+- The start is inclusive; the end is treated as a boundary so it does not spill into the next range.
+- If the user gives an approximate time, refine the boundary by finding the relevant visual event in the source video.
+- If the request touches more than one range, track each range as a separate operation.
 
-## Revizyon akışı
+## Revision flow
 
-1. Orijinal hedefi yedekle veya dokunulmadan bırak.
-2. İlgili zaman aralığındaki mevcut kompozisyonu incele.
-3. Yalnız istenen aralığı değiştir; kullanıcı “aynen bırak” dediği geçiş ve katmanları koru.
-4. Hedefe özel kod gerekiyorsa yaz. Başka videonun layout’unu zorla kullanma.
-5. Gerekli materyal eksikse aralığı atla ve kullanıcıya bildir.
-6. Değişiklik yeni animasyon içeriyorsa yumuşak animasyon standardını uygula.
-7. Yeni `_revN` çıktısı üret; eski revizyonları silme.
+1. Back up the original target or leave it untouched.
+2. Examine the existing composition in the relevant time range.
+3. Change only the requested range; keep the transitions and layers the user said to "aynen bırak" (leave as is).
+4. If target-specific code is needed, write it. Do not force another video's layout.
+5. If required material is missing, skip the range and tell the user.
+6. If the change includes new animation, apply the smooth animation standard.
+7. Produce a new `_revN` output; do not delete old revisions.
 
-## İlk kompozisyon
+## First composition
 
-İlk kompozisyonun amacı ilerleyebilecek bir yapı kurmaktır:
+The purpose of the first composition is to set up a structure that allows progress:
 
-- Mevcut materyallerle basit ve anlaşılır bir düzen oluştur.
-- Boş çerçeve veya geçici materyal kullanılabilir.
-- Gerçek asset geldiğinde değiştirilecek bölgeleri zaman aralığıyla ayır.
-- İlk kompozisyonu nihai kalite veya nihai senaryo olarak sunma.
+- Create a simple, understandable layout with the existing materials.
+- An empty frame or temporary material may be used.
+- Separate, by time range, the regions to be replaced when the real asset arrives.
+- Do not present the first composition as final quality or the final script.
 
-## Yasaklar
+## Prohibitions
 
-- Metin overlay ekleme.
-- Intro logo ekleme.
-- Köşe kristali ekleme.
-- Eksik asseti habersizce başka assetle değiştirme.
-- Orijinal videonun üzerine yazma.
+- Do not add a text overlay.
+- Do not add an intro logo.
+- Do not add a corner crystal.
+- Do not swap a missing asset for another asset without telling the user.
+- Do not overwrite the original video.
 
-## Revizyon özeti
+## Revision summary
 
-Teslimde şu biçimi kullan:
+Use this format at delivery:
 
 ```text
 t1-t3: uygulandı — üst panel değiştirildi

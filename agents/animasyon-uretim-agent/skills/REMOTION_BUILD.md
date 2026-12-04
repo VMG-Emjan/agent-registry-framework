@@ -1,27 +1,26 @@
 # Skill — REMOTION_BUILD
 
-## Amaç
+## Purpose
 
-Her animasyonu bağımsız, sürüm-kilitli, parametreli ve yeniden render edilebilir bir Remotion projesi olarak üretmek.
+Produce every animation as an independent, version-locked, parameterized and re-renderable Remotion project.
 
-## Prosedür
+## Procedure
 
-1. Paket `scripts/scaffold_project.py` ile `_source/<slug>/` oluştur; var olan klasörün üzerine yazma.
-2. `package.json` ve lockfile sürümlerini koru. `node_modules` teslim etme.
-3. Assetleri projenin `public/assets/` alanına kopyala, hash manifesti oluştur ve mutlak kaynak yoluna runtime bağımlılığı bırakma.
-4. İçeriği tek dev bileşene yığma:
-   - `src/components/`: yeniden kullanılabilir görsel parçalar;
-   - `src/compositions/`: sahne bağlama;
-   - `src/lib/`: tip, motion token ve matematik;
+1. Create `_source/<slug>/` with the package's `scripts/scaffold_project.py`; do not overwrite an existing folder.
+2. Preserve the `package.json` and lockfile versions. Do not deliver `node_modules`.
+3. Copy assets into the project's `public/assets/` area, create a hash manifest and leave no runtime dependency on absolute source paths.
+4. Do not pile the content into one giant component:
+   - `src/components/`: reusable visual parts;
+   - `src/compositions/`: scene wiring;
+   - `src/lib/`: types, motion tokens and math;
    - `jobs/`: props/spec.
-5. Root arka planı alfa işinde şeffaf bırak. Preview için checkerboard ayrı kompozisyondur; mastera preview fonu sızmaz.
-6. Tüm değişkenleri typed props/defaultProps üzerinden yönet. Windows'ta uzun inline JSON yerine props dosyası kullan.
-7. Sıra: typecheck → compositions listesi → kilit stiller → kısa test renderı → final render.
+5. Leave the root background transparent in alpha jobs. The checkerboard for preview is a separate composition; the preview background does not leak into the master.
+6. Manage all variables via typed props/defaultProps. On Windows, use a props file instead of long inline JSON.
+7. Order: typecheck → compositions list → key stills → short test render → final render.
 
-## Kabul kapısı
+## Acceptance gate
 
-- `npm run typecheck` sıfır hata.
-- Kompozisyon ölçü/FPS/kare sayısı job spec ile aynı.
-- Aynı commit/config iki renderda aynı kareleri verir.
-- Kaynak proje, asset manifesti ve job props final renderla birlikte teslimdir.
-
+- `npm run typecheck` with zero errors.
+- Composition dimensions/FPS/frame count match the job spec.
+- The same commit/config produces identical frames in two renders.
+- The source project, asset manifest and job props are delivered together with the final render.

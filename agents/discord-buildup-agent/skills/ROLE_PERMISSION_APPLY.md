@@ -1,41 +1,41 @@
 # Skill: ROLE_PERMISSION_APPLY
 
 ## Purpose
-Rol ekle/düzenle (renk, isim) ve kanal-bazlı izin (permission overwrite) ekle/düzenle. İstekte rol/izin maddesi varsa çalışır.
+Add/edit roles (colour, name) and add/edit channel-level permissions (permission overwrites). Runs if the request contains role/permission items.
 
 ## Serves Goals
-- İstek tamlığı (her rol/izin maddesi uygulanır)
-- Doğruluk (doğru rol, doğru kanal, doğru izin)
+- Request completeness (every role/permission item is applied)
+- Accuracy (correct role, correct channel, correct permission)
 
 ## Inputs
-- REQUEST_PARSE planı — rol/izin maddeleri (create/edit)
-- SERVER_AUDIT envanteri — mevcut roller + izinler (duplikasyon kontrolü)
-- Canlı sunucu: discord.com/app (Playwright MCP)
+- REQUEST_PARSE plan — role/permission items (create/edit)
+- SERVER_AUDIT inventory — existing roles + permissions (duplication check)
+- Live server: discord.com/app (Playwright MCP)
 
 ## Process
-1. Plandaki rol/izin maddelerini al (yapı maddelerinden SONRA — kanal önce var olmalı).
-2. Her madde için audit'e bak: **rol/izin zaten var mı?** Var → edit, yok → create.
-3. **Rol ekle:** Server Settings → Roles → Create Role → isim yaz → renk seç → Save. Modal açılınca `browser_wait_for`.
-4. **Rol düzenle:** Roles listesinde rolü seç → isim/renk değiştir → Save Changes.
-5. **Kanal-bazlı izin:** hedef kanal → Edit Channel → Permissions → rol/üye ekle → izinleri aç/kapat (yalnız istenenleri) → Save.
-6. Her madde sonrası `browser_snapshot` → uygulandığını doğrula.
-7. Yalnız plandaki rol/izne dokun. Diğer rollerin izinlerini/sırasını değiştirme.
-8. ASLA rol silme (açık istek hariç).
+1. Take the role/permission items from the plan (AFTER the structure items — the channel must exist first).
+2. For each item, check the audit: **does the role/permission already exist?** Exists → edit, doesn't → create.
+3. **Add role:** Server Settings → Roles → Create Role → type name → pick colour → Save. When the modal opens, `browser_wait_for`.
+4. **Edit role:** select the role in the Roles list → change name/colour → Save Changes.
+5. **Channel-level permission:** target channel → Edit Channel → Permissions → add role/member → toggle permissions on/off (only the requested ones) → Save.
+6. After every item, `browser_snapshot` → verify it was applied.
+7. Touch only the roles/permissions in the plan. Do not change other roles' permissions/order.
+8. NEVER delete a role (except on explicit request).
 
 ## Outputs
-- Canlı sunucuda uygulanmış rol + izin yapısı
-- Uygulama notları journal + verify için
+- The role + permission structure applied on the live server
+- Application notes for the journal + verify
 
 ## Quality Bar
-- Her rol doğru isim + renk; her izin doğru kanalda doğru role.
-- Var olan rol düzenlendi, çift oluşturulmadı.
-- Talepte olmayan hiçbir rol/izin değişmedi.
-- İzinlerde yalnız istenen toggle'lar değişti (fazladan izin açılmadı).
+- Every role has the correct name + colour; every permission is on the correct channel for the correct role.
+- An existing role was edited, not created twice.
+- No role/permission not in the request changed.
+- In permissions only the requested toggles changed (no extra permissions enabled).
 
 ## Tools
 - Playwright MCP: `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_wait_for`, `browser_select_option`
 
 ## Integration
-- REQUEST_PARSE'tan rol/izin maddelerini alır.
-- STRUCTURE_APPLY'dan SONRA çalışır (kanal önce var olmalı ki izin verilebilsin).
-- CHANGE_VERIFY uygulanan rol/izni planla karşılaştırır.
+- Takes the role/permission items from REQUEST_PARSE.
+- Runs AFTER STRUCTURE_APPLY (the channel must exist first so permissions can be granted).
+- CHANGE_VERIFY compares the applied roles/permissions with the plan.

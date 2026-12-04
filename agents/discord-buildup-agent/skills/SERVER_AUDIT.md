@@ -1,36 +1,36 @@
 # Skill: SERVER_AUDIT
 
 ## Purpose
-Mevcut Discord sunucusunu tarayıcı üzerinden gezip kategori / kanal / rol / izin envanteri çıkarmak. Her iş öncesi çalışır; çift oluşturmayı ve yanlış hedefi önler.
+Walk the existing Discord server through the browser and build an inventory of categories / channels / roles / permissions. Runs before every job; prevents duplicate creation and wrong targets.
 
 ## Serves Goals
-- Doğruluk (yanlış hedef = 0)
-- Bozmama (çift oluşturma = 0)
+- Accuracy (wrong target = 0)
+- Do no harm (duplicate creation = 0)
 
 ## Inputs
-- Canlı sunucu: discord.com/app (Playwright MCP, sabit oturum)
-- `MEMORY.md` — bilinen sunucu envanteri, UI quirk'leri
+- Live server: discord.com/app (Playwright MCP, persistent session)
+- `MEMORY.md` — known server inventory, UI quirks
 
 ## Process
-1. `browser_navigate` → hedef kanal URL'i (`discord.com/channels/<serverId>/<channelId>`). discord.com/app bazen ERR_TIMED_OUT verir → direkt kanal URL veya `/channels/@me` kullan. Ardından `browser_snapshot(filename:"audit.md")` — **full sunucu snapshot 50KB+, context taşırır; dosyaya kaydet + `grep` ile ref bul** (inline snapshot değil).
-2. Sol kanal listesini gez: her **kategori** adını ve altındaki **kanalları** (isim + tür text/voice + sıra) kaydet.
-3. Sunucu Ayarları → Roles: her **rol** adı, rengi, sırası. (Değiştirme; yalnız oku.)
-4. Örnek/ilgili kanallarda kanal-bazlı **izin** (permission overwrite) var mı bak — özellikle istekle ilgili kanallarda.
-5. Envanteri yapısal tabloya dök: Kategoriler → Kanallar (tür, sıra) / Roller (renk, sıra) / İzin notları.
-6. Bu envanteri REQUEST_PARSE ve APPLY skill'lerinin "zaten var mı?" kontrolü için hazır tut.
+1. `browser_navigate` → target channel URL (`discord.com/channels/<serverId>/<channelId>`). discord.com/app sometimes returns ERR_TIMED_OUT → use the direct channel URL or `/channels/@me`. Then `browser_snapshot(filename:"audit.md")` — **a full server snapshot is 50KB+ and overflows the context; save it to a file + find refs with `grep`** (not an inline snapshot).
+2. Walk the left channel list: record every **category** name and the **channels** under it (name + type text/voice + order).
+3. Server Settings → Roles: each **role** name, colour, order. (Do not change; read only.)
+4. Check whether there are channel-level **permissions** (permission overwrites) on sample/relevant channels — especially on channels related to the request.
+5. Put the inventory into a structured table: Categories → Channels (type, order) / Roles (colour, order) / Permission notes.
+6. Keep this inventory ready for the "does it already exist?" check of REQUEST_PARSE and the APPLY skills.
 
 ## Outputs
-- `outputs/YYYY-MM-DD_discord-buildup-agent_audit.md` — tam envanter (kategori/kanal/rol/izin)
+- `outputs/YYYY-MM-DD_discord-buildup-agent_audit.md` — full inventory (category/channel/role/permission)
 
 ## Quality Bar
-- Her kategori ve altındaki her kanal listelenmiş (tür + sıra dahil).
-- Her rol adı + rengi kayıtlı.
-- Envanter, "bu öğe zaten var mı?" sorusuna kesin yanıt verebilecek netlikte.
-- Salt-okunur: audit sırasında HİÇBİR değişiklik yapılmaz.
+- Every category and every channel under it is listed (including type + order).
+- Every role name + colour is recorded.
+- The inventory is clear enough to give a definite answer to "does this item already exist?".
+- Read-only: NO change whatsoever is made during the audit.
 
 ## Tools
-- Playwright MCP: `browser_navigate`, `browser_snapshot`, `browser_click` (yalnız gezinme için), `browser_wait_for`
+- Playwright MCP: `browser_navigate`, `browser_snapshot`, `browser_click` (for navigation only), `browser_wait_for`
 
 ## Integration
-- REQUEST_PARSE'a besler: parse, madde hedeflerini bu envanterle eşler.
-- STRUCTURE_APPLY / ROLE_PERMISSION_APPLY duplikasyon kontrolünü bu envanterden yapar.
+- Feeds REQUEST_PARSE: the parse maps item targets against this inventory.
+- STRUCTURE_APPLY / ROLE_PERMISSION_APPLY do their duplication check from this inventory.

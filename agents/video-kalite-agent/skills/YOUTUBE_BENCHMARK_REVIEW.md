@@ -1,69 +1,69 @@
-# Skill: YouTube Benchmark İnceleme
+# Skill: YouTube Benchmark Review
 
 ## Purpose
-Kullanıcının verdiği YouTube Shorts linklerini tarayıcıda gerçekten izleyip (frame-by-frame screenshot ile), kendi pipeline'ın ürettiği videolarla görsel/yapısal olarak karşılaştır.
+Actually watch the YouTube Shorts links given by the user in the browser (with frame-by-frame screenshots), and compare them visually/structurally with the videos produced by your own pipeline.
 
 ## Serves Goals
-- Kullanılabilir video oranı ≥ 80%
-- Ortalama kalite skoru ≥ 7.5
-- İyileştirme döngüsü ≤ 1 döngü/hafta
+- Usable video rate ≥ 80%
+- Average quality score ≥ 7.5
+- Improvement cycle ≤ 1 cycle/week
 
 ## Inputs
-- Kullanıcının verdiği YouTube Shorts URL'leri (benchmark)
-- Karşılaştırılacak kendi üretilen video (`data/imports/`)
-- Playwright MCP (tarayıcı erişimi)
+- YouTube Shorts URLs given by the user (benchmark)
+- Your own produced video to compare (`data/imports/`)
+- Playwright MCP (browser access)
 
 ## Process
 
-### A. Benchmark videoyu izle
-1. `browser_navigate` ile YouTube linkine git
-2. Reklam/cookie banner varsa kapat (`browser_press_key` / `browser_snapshot` ile element bul)
-3. Video oynatılıyorsa duraklat: 
+### A. Watch the benchmark video
+1. Go to the YouTube link with `browser_navigate`
+2. If there is an ad/cookie banner, close it (find the element with `browser_press_key` / `browser_snapshot`)
+3. If the video is playing, pause it: 
    ```js
    () => { const v = document.querySelector('video'); v.pause(); return {duration: v.duration}; }
    ```
-4. Süreyi al, 5 zaman noktası belirle: %0, %25, %50, %75, %95
-5. Her nokta için:
+4. Get the duration, pick 5 time points: 0%, 25%, 50%, 75%, 95%
+5. For each point:
    ```js
    (t) => { const v = document.querySelector('video'); v.currentTime = t; }
    ```
-   sonra `browser_wait_for({time: 0.5})`, sonra `browser_take_screenshot`
-6. Her screenshot'ı Read ile incele ve not al:
-   - Hook/açılış (ilk frame): ne gösteriliyor, metin var mı
-   - Görsel kalite: çözünürlük, netlik, renk
-   - Altyazı stili: font, konum, kontrast, animasyon
-   - Kompozisyon: dolu kare mi (9:16 tam dolduruyor mu), kenar boşluğu var mı
-   - Kapanış/CTA frame'i
+   then `browser_wait_for({time: 0.5})`, then `browser_take_screenshot`
+6. Examine each screenshot with Read and take notes:
+   - Hook/opening (first frame): what is shown, is there text
+   - Visual quality: resolution, sharpness, color
+   - Subtitle style: font, position, contrast, animation
+   - Composition: is the frame full (does it fill 9:16 completely), are there margins
+   - Closing/CTA frame
 
-### B. Kendi videonu aynı yöntemle izle
-7. **`file://` Playwright'ta engelli** — `data/imports/` klasöründe basit bir HTTP server başlat (`python -m http.server <port> --bind 127.0.0.1`, arka planda), sonra `http://127.0.0.1:<port>/<dosya>` adresine `browser_navigate` ile git, video elementini ekle:
+### B. Watch your own video the same way
+7. **`file://` is blocked in Playwright** — start a simple HTTP server in the `data/imports/` folder (`python -m http.server <port> --bind 127.0.0.1`, in the background), then go to `http://127.0.0.1:<port>/<dosya>` with `browser_navigate` and add the video element:
    ```js
    () => { document.body.innerHTML = '<video src="<url>" style="width:100vw"></video>'; }
    ```
-8. **`v.currentTime = X` ile seek headless'ta frame'i güncellemez** (eski frame screenshot'a düşer). Bunun yerine: `v.currentTime=0; v.play()`, birkaç saniye `browser_wait_for`, sonra `v.pause()` ve screenshot. Gerçek zamanlı oynatma yerine bazı tarayıcılarda anında sona atlayabilir — başlangıç ve bitiş karesi için ayrı play/pause döngüsü yeterli olabilir.
-9. A bölümündeki not şablonunu uygula (en az başlangıç + bitiş karesi)
+8. **Seeking with `v.currentTime = X` does not update the frame in headless mode** (a stale frame ends up in the screenshot). Instead: `v.currentTime=0; v.play()`, `browser_wait_for` for a few seconds, then `v.pause()` and a screenshot. In some browsers it may jump straight to the end instead of playing in real time — a separate play/pause cycle for the start and end frames may be enough.
+9. Apply the note template from section A (at least the start + end frames)
 
-### C. Karşılaştır
-9. Benchmark vs kendi video, kriter kriter yan yana not çıkar:
+### C. Compare
+9. Benchmark vs your own video, take side-by-side notes criterion by criterion:
 
-   | Kriter | Benchmark (link) | Kendi video | Fark/Sorun |
+   | Criterion | Benchmark (link) | Own video | Difference/Problem |
    |--------|-------------------|--------------|------------|
-   | Hook/açılış | | | |
-   | Görsel kalite/çözünürlük | | | |
-   | Altyazı stili | | | |
-   | Kompozisyon (9:16 doluluk) | | | |
-   | Kapanış/CTA | | | |
+   | Hook/opening | | | |
+   | Visual quality/resolution | | | |
+   | Subtitle style | | | |
+   | Composition (9:16 fill) | | | |
+   | Closing/CTA | | | |
 
-10. Her "Fark/Sorun" satırını VIDEO_QUALITY_AUDIT skorlamasına işle (ilgili kriterin skorunu güncelle/gerekçelendir)
-11. Tekrarlayan/somut farklar varsa IMPROVEMENT_REQUEST'e girdi olarak işaretle
+10. Feed each "Difference/Problem" row into the VIDEO_QUALITY_AUDIT scoring (update/justify the score of the related criterion)
+11. If there are recurring/concrete differences, flag them as input for IMPROVEMENT_REQUEST
 
 ## Outputs
-- `outputs/YYYY-MM-DD_video-kalite-agent_benchmark-compare.md`: karşılaştırma tablosu + ekran görüntüsü gözlemleri
-- VIDEO_QUALITY_AUDIT raporuna referans/güncelleme
+- `outputs/YYYY-MM-DD_video-kalite-agent_benchmark-compare.md`: comparison table + screenshot observations
+- Reference/update to the VIDEO_QUALITY_AUDIT report
 
 ## Quality Bar
-- Her kriter için en az benchmark + kendi video'dan birer screenshot gözlemine dayalı not
-- "Daha iyi/kötü" değil, somut görsel fark tarif edilir (örn. "benchmark'ta altyazı ekranın alt %20'sinde sarı kontur, bizimkinde ortada beyaz düz yazı, okunaklılık düşük")
+- For each criterion, a note based on at least one screenshot observation each from the benchmark and your own video
+- Not "better/worse" — describe the concrete visual difference (e.g. "in the benchmark the subtitles are in the bottom 20% of the screen with a yellow outline; in ours it is plain white text in the middle, low readability")
 
 ## Tools
 - `mcp__playwright__browser_navigate`
@@ -72,5 +72,5 @@ Kullanıcının verdiği YouTube Shorts linklerini tarayıcıda gerçekten izley
 - `mcp__playwright__browser_wait_for`
 
 ## Integration
-- VIDEO_QUALITY_AUDIT'i besler/günceller
-- Sonuç IMPROVEMENT_REQUEST'e somut, görsel kanıtlı fark olarak girer
+- Feeds/updates VIDEO_QUALITY_AUDIT
+- The result goes into IMPROVEMENT_REQUEST as a concrete difference backed by visual evidence

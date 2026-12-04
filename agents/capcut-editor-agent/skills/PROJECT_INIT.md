@@ -1,47 +1,47 @@
 # Skill: PROJECT_INIT
 
 ## Purpose
-Ham videodan **karar vermeden** başlangıç projesi üretmek — tüm kurgu kullanıcı emriyle gelsin diye.
+Produce a starting project from the raw video **without making decisions** — so that all editing comes by the user's command.
 
 ## Serves Goals
-- İstenmeyen değişiklik 0 (mutlak)
-- Doğrulama geçen teslim %100
+- Unrequested changes 0 (absolute)
+- Deliveries passing validation 100%
 
 ## Inputs
-- Ham video yolu (kullanıcı verir)
-- Hedef kanvas (varsayılan **1080x1920 dikey**; kullanıcı başka derse o)
+- Raw video path (given by the user)
+- Target canvas (default **1080x1920 vertical**; if the user says otherwise, use that)
 
 ## Process
 
-1. **Medyayı doğrula.**
+1. **Validate the media.**
    ```powershell
    & '<venv>\Scripts\roughcut-agent.exe' init '<video>' `
        -o 'outputs\<proje>\roughcut.v001.json' --canvas 1080x1920
    ```
-   Araç ffprobe ile süre/çözünürlük/fps/ses okur, sha256 alır.
+   The tool reads duration/resolution/fps/audio with ffprobe and takes a sha256.
 
-2. **Çıktıyı kontrol et.** `mode: "manual"` olmalı. Tek segment, sıfır metin, sıfır marker. Zoom yok.
+2. **Check the output.** It must be `mode: "manual"`. One segment, zero texts, zero markers. No zoom.
 
-3. **Kanvas uyuşmazlığını bildir, çözme.** Kaynak 16:9 ama hedef 9:16 ise kırpma gerekir — bu bir karardır, kullanıcıya sor: "hangi tarafı kırpayım / kimi kadraja alayım?" Kendi başına kırpma.
+3. **Report a canvas mismatch, don't resolve it.** If the source is 16:9 but the target is 9:16, cropping is needed — that is a decision; ask the user: "hangi tarafı kırpayım / kimi kadraja alayım?" ("which side should I crop / whom should I keep in frame?"). Do not crop on your own.
 
-4. **Ses yoksa dur.** Kaynakta ses yoksa bildir; konuşma tabanlı kurgu yapılamaz.
+4. **Stop if there is no audio.** If the source has no audio, report it; speech-based editing cannot be done.
 
-5. **İlk projeyi derle (opsiyonel).** Kullanıcı "önce bir görelim" derse `build` çalıştır; ham video tek parça olarak Jianying'e girer.
+5. **Compile the first project (optional).** If the user says "önce bir görelim" ("let's see it first"), run `build`; the raw video goes into Jianying as a single piece.
 
-6. **Emir bekle.** Bu skill burada durur. Kesim/zoom/altyazı ÜRETME.
+6. **Wait for commands.** This skill stops here. Do NOT PRODUCE cuts/zooms/captions.
 
 ## Outputs
-- `outputs/<proje>/roughcut.v001.json` — ham başlangıç
-- İstenirse Jianying projesi `<slug>_v001_<zaman>`
+- `outputs/<proje>/roughcut.v001.json` — raw starting point
+- If requested, Jianying project `<slug>_v001_<zaman>`
 
 ## Quality Bar
 - `len(segments) == 1`, `texts == []`, `markers == []`
-- `timeline_duration_us == source.duration_us` (hiçbir şey kesilmemiş)
+- `timeline_duration_us == source.duration_us` (nothing cut)
 - `transform.base_scale == 1.0`, `keyframes == []`
 - `generator.mode == "manual"`
 
 ## Tools
-`roughcut-agent init` — ffprobe manifesti + tek segment. Karar motoru (`decide`) bu akışta ÇAĞRILMAZ.
+`roughcut-agent init` — ffprobe manifest + single segment. The decision engine (`decide`) is NOT CALLED in this flow.
 
 ## Integration
-Çıktı `REVISION_APPLY`'nin girdisidir. Otomatik karar motoru (`run` komutu) bu agent'ın varsayılan akışında kullanılmaz — kullanıcı açıkça "sen bir taslak çıkar" derse devreye girer.
+The output is the input of `REVISION_APPLY`. The automatic decision engine (`run` command) is not used in this agent's default flow — it kicks in only if the user explicitly says "sen bir taslak çıkar" ("you make a draft").

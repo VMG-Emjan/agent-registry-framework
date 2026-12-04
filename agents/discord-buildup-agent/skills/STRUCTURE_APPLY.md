@@ -1,59 +1,59 @@
 # Skill: STRUCTURE_APPLY
 
 ## Purpose
-Kategori ve kanal ekle veya düzenle (isim, sıra, tür text/voice). Planı canlı sunucuya direkt uygular.
+Add or edit categories and channels (name, order, type text/voice). Applies the plan directly to the live server.
 
 ## Serves Goals
-- İstek tamlığı (her yapı maddesi uygulanır)
-- Doğruluk (doğru kategori altında, doğru isim/tür)
+- Request completeness (every structure item is applied)
+- Accuracy (under the correct category, with the correct name/type)
 
 ## Inputs
-- REQUEST_PARSE planı — yapı maddeleri (kategori/kanal, create/edit)
-- SERVER_AUDIT envanteri — duplikasyon kontrolü
-- Canlı sunucu: discord.com/app (Playwright MCP)
+- REQUEST_PARSE plan — structure items (category/channel, create/edit)
+- SERVER_AUDIT inventory — duplication check
+- Live server: discord.com/app (Playwright MCP)
 
 ## Process
-1. Plandaki yapı maddelerini sırayla al (önce kategoriler, sonra kanallar).
-2. Her madde için audit'e bak: **öğe zaten var mı?**
-   - Var → **edit** yolu (yeniden oluşturma).
-   - Yok → **create** yolu.
-3. **Kategori ekle:** kanal listesinde "+" / sağ-tık → Create Category → isim yaz → oluştur. Modal açılınca `browser_wait_for`.
-4. **Kanal ekle:** hedef kategoride "+" → Create Channel → **tür seç (Text/Voice — modalda, sonradan değişmez)** → isim yaz → oluştur.
-5. **Düzenle:** öğeye hover → dişli (Edit) → isim/ayar değiştir → Save.
-6. **Sıra:** gerekiyorsa drag-drop ile taşı — `browser_drag` + `slowly:true`, drop'u snapshot ile doğrula.
-7. Her madde sonrası `browser_snapshot` → uygulandığını gör, sonrakine geç.
-8. Yalnız plandaki öğelere dokun. Başka kategori/kanal sırasını bozma.
+1. Take the structure items from the plan in order (categories first, then channels).
+2. For each item, check the audit: **does the item already exist?**
+   - Exists → **edit** path (do not re-create).
+   - Doesn't → **create** path.
+3. **Add category:** "+" / right-click in the channel list → Create Category → type name → create. When the modal opens, `browser_wait_for`.
+4. **Add channel:** "+" on the target category → Create Channel → **choose type (Text/Voice — in the modal, cannot be changed later)** → type name → create.
+5. **Edit:** hover over the item → gear (Edit) → change name/setting → Save.
+6. **Order:** if needed, move by drag-and-drop — `browser_drag` + `slowly:true`, verify the drop with a snapshot.
+7. After every item, `browser_snapshot` → see that it was applied, move to the next.
+8. Touch only the items in the plan. Do not disturb the order of other categories/channels.
 
-## Doğrulanmış Kanal-Oluşturma Recipe (2026-07-01, Example Studio)
-Adım adım, gerçek UI'da test edildi:
-1. **Audit'i `filename`+grep ile al** — full snapshot 50KB+, context taşırır. `browser_snapshot(filename:"audit.md")` → `grep` ile ref bul.
-2. Hedef kategorinin `button "Kanal Oluştur"` (+) elemanına `browser_click`.
-3. `dialog "Kanal Oluştur"` açılır; başlıkta hedef doğrulanır: `"-= <Kategori> =- kategorisinde"`. Yanlış kategori yazıyorsa DUR.
-4. Tür: `radiogroup "Metin Kanal Türü"` — **Metin default checked**. Ses/Forum/Duyuru/Sahne gerekiyorsa ilgili `radio`'ya tıkla.
-5. `textbox "Kanal Adı"`ya `browser_type` ile isim.
-6. **Taze snapshot al** — alt `button "Kanal Oluştur"` isim boşken `[disabled]`, isim girilince aktif olur ve **ref değişir**. Yeni ref'e `browser_click`.
-7. Başarı doğrulaması: URL yeni kanal id'sine döner, sayfa başlığı `#<isim>` olur.
+## Verified Channel-Creation Recipe (2026-07-01, Example Studio)
+Step by step, tested in the real UI (the Discord UI is in Turkish; the quoted labels are exact UI strings):
+1. **Take the audit with `filename`+grep** — a full snapshot is 50KB+ and overflows the context. `browser_snapshot(filename:"audit.md")` → find the ref with `grep`.
+2. `browser_click` on the target category's `button "Kanal Oluştur"` ("Create Channel") (+) element.
+3. `dialog "Kanal Oluştur"` opens; the target is verified in the header: `"-= <Kategori> =- kategorisinde"` ("in the -= <Category> =- category"). If it shows the wrong category, STOP.
+4. Type: `radiogroup "Metin Kanal Türü"` ("Text Channel Type") — **Metin (Text) is checked by default**. If Ses/Forum/Duyuru/Sahne (Voice/Forum/Announcement/Stage) is needed, click the corresponding `radio`.
+5. Type the name into `textbox "Kanal Adı"` ("Channel Name") with `browser_type`.
+6. **Take a fresh snapshot** — the bottom `button "Kanal Oluştur"` is `[disabled]` while the name is empty, becomes active once a name is entered, and **its ref changes**. `browser_click` on the new ref.
+7. Success check: the URL changes to the new channel id, the page title becomes `#<isim>`.
 
-## Doğrulanmış Mesaj-Gönderme Recipe (yalnız açık istekle)
-1. Kanal açık; `textbox "#<kanal> kanalına mesaj gönder"` bul.
-2. `browser_type(text, submit:true)` → Enter ile gönder.
-3. Doğrula: snapshot'ta `article` içinde mesaj metni + gönderim saati.
-Not: mesajlaşma agent non-goal'u; yalnız kullanıcı açıkça isteyince (ör. test mesajı) yapılır.
+## Verified Message-Sending Recipe (only on explicit request)
+1. The channel is open; find `textbox "#<kanal> kanalına mesaj gönder"` ("Message #<channel>").
+2. `browser_type(text, submit:true)` → send with Enter.
+3. Verify: the message text + send time inside an `article` in the snapshot.
+Note: messaging is an agent non-goal; it is done only when the user explicitly asks (e.g. a test message).
 
 ## Outputs
-- Canlı sunucuda uygulanmış kategori/kanal yapısı
-- Uygulama notları journal + verify için (hangi madde create/edit)
+- The category/channel structure applied on the live server
+- Application notes for the journal + verify (which item was create/edit)
 
 ## Quality Bar
-- Her yapı maddesi doğru hedef kategori altında, doğru isim + doğru tür.
-- Var olan öğe düzenlendi, çift oluşturulmadı.
-- Talepte olmayan hiçbir kanal/kategori sırası değişmedi.
-- Yarıda kesilse tekrar çalıştırıldığında duplikasyon yok (idempotent).
+- Every structure item is under the correct target category, with the correct name + correct type.
+- An existing item was edited, not created twice.
+- No channel/category order not in the request changed.
+- If interrupted, re-running produces no duplication (idempotent).
 
 ## Tools
 - Playwright MCP: `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_type`, `browser_wait_for`, `browser_drag` (slowly:true), `browser_select_option`
 
 ## Integration
-- REQUEST_PARSE'tan yapı maddelerini alır.
-- ROLE_PERMISSION_APPLY ile aynı cycle'da çalışabilir (önce yapı, sonra izin).
-- CHANGE_VERIFY uygulananı planla karşılaştırır.
+- Takes the structure items from REQUEST_PARSE.
+- Can run in the same cycle as ROLE_PERMISSION_APPLY (structure first, then permissions).
+- CHANGE_VERIFY compares what was applied with the plan.

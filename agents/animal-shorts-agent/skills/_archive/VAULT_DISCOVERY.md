@@ -1,40 +1,40 @@
 # Skill: Vault Discovery
 
 ## Purpose
-YouTube'da ham, overlay'siz, tek-baykuş klipler bulup metadata ile lokal clip vault'a stokla — havuzu dedup için yeterli derinliğe (≥15 onaylı) çıkar.
+Find raw, overlay-free, single-owl clips on YouTube and stock them with metadata in the local clip vault — bring the pool to sufficient depth for dedup (≥15 approved).
 
 ## Serves Goals
-- Havuz derinliği (≥15 örtüşmesiz klip)
-- Temiz kaynak (overlay/countdown/caption ~0)
+- Pool depth (≥15 non-overlapping clips)
+- Clean source (overlay/countdown/caption ~0)
 
 ## Inputs
-- `DISCOVER_TARGETS` (server.js): owl-core arama hedefleri (EN + JP pet-owl terimleri)
-- Mevcut vault: `/data/animal-rescue/_vault/vault.json` (dedup için video_id seti)
+- `DISCOVER_TARGETS` (server.js): owl-core search targets (EN + JP pet-owl terms)
+- Existing vault: `/data/animal-rescue/_vault/vault.json` (video_id set for dedup)
 - Gemini key (vision gate)
 
 ## Process
-1. `/vault-discover` çağır: `{target_count, per_query, allow_standard}`.
-2. Her hedef için CC-öncelikli arama (+ allow_standard ise non-CC pass).
-3. Aday başına ~6s ham segment indir (`watch?v=ID`, download-sections).
-4. `geminiTagClip` 3-frame combined gate+tag: `{keep, species, scene_type, human_interaction, overlay, quality_score}`. RED: baykuş-değil / co-star / AI-art / inanimate / insan-ana-konu / countdown numara / yanık caption / watermark / nest-cam / gece-cam / aşırı crop / uzak-bulanık / montaj-üstü-montaj.
-5. `audioCleanFlag` (volumedetect): ambient vs overlay-müzik.
-6. Geçenler vault'a: tam metadata + `approved_for_final` (CC=true otomatik, standart=false candidate).
-7. Plato olana dek (3 ardışık added=0) döngüde tekrarla; her çağrı dedup ile derinleşir.
+1. Call `/vault-discover`: `{target_count, per_query, allow_standard}`.
+2. CC-first search for each target (+ a non-CC pass if allow_standard).
+3. Download a ~6s raw segment per candidate (`watch?v=ID`, download-sections).
+4. `geminiTagClip` 3-frame combined gate+tag: `{keep, species, scene_type, human_interaction, overlay, quality_score}`. REJECT: not-an-owl / co-star / AI-art / inanimate / human-as-main-subject / countdown number / burned-in caption / watermark / nest-cam / night-cam / excessive crop / distant-blurry / montage-on-montage.
+5. `audioCleanFlag` (volumedetect): ambient vs overlay music.
+6. Passing clips go to the vault: full metadata + `approved_for_final` (CC=true automatically, standard=false candidate).
+7. Repeat in a loop until a plateau (3 consecutive added=0); each call goes deeper thanks to dedup.
 
 ## Outputs
-- `vault.json` güncellenir (yeni kayıtlar)
-- `clips/{video_id}.mp4` ham segmentler
-- Özet: added/rejected/vault_clean/human_interaction/approved_for_final
+- `vault.json` is updated (new records)
+- `clips/{video_id}.mp4` raw segments
+- Summary: added/rejected/vault_clean/human_interaction/approved_for_final
 
 ## Quality Bar
-- ASLA overlay'li/countdown'lı klip kabul edilmez (gate gevşetilmez).
-- Reject oranı ~7:1 normaldir; havuz sonlu, plato ~25-45'te olabilir.
-- Standart-lisans klip candidate kalır (final için VAULT_CURATION onayı şart).
+- NEVER accept a clip with an overlay/countdown (the gate is not loosened).
+- A reject ratio of ~7:1 is normal; the pool is finite, the plateau may be at ~25-45.
+- Standard-license clips remain candidates (VAULT_CURATION approval is required for the final).
 
 ## Tools
-- `/vault-discover` endpoint, `/vault-list` (durum)
+- `/vault-discover` endpoint, `/vault-list` (status)
 - yt-dlp (`/app/yt-dlp`), ffmpeg, Gemini Flash-Lite
 
 ## Integration
-- Çıktı havuzu → VIDEO_ASSEMBLY (vault-fetch) tüketir.
-- Yeni standart-lisans candidate'lar → VAULT_CURATION inceler.
+- Output pool → consumed by VIDEO_ASSEMBLY (vault-fetch).
+- New standard-license candidates → reviewed by VAULT_CURATION.

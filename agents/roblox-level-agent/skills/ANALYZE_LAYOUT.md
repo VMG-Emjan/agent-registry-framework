@@ -1,41 +1,41 @@
 # Skill: ANALYZE_LAYOUT
 
 ## Purpose
-İstenen bölge/dünya için, aynı türdeki popüler Roblox oyunlarının dünya yerleşimini analiz edip zorunlu uzamsal kalite çıtasını çıkarmak (veya mevcut çıtayı doğrulamak).
+For the requested area/world, analyze the world layouts of popular Roblox games in the same genre and extract the mandatory spatial quality bar (or verify the existing bar).
 
 ## Serves Goals
-- Uzamsal kalite çıtası (%100 öğe tamlığı)
-- Analiz zorunluluğu (analiz atlanmış kurulum = 0)
+- Spatial quality bar (100% element completeness)
+- Mandatory analysis (builds with analysis skipped = 0)
 
 ## Inputs
-- İnsan isteği (hangi bölge: tüm hub / tek zon / gate zinciri)
-- `reference/LEVEL_CHECKLISTS.md` — tür çıtası + mevcut teardown'lar
-- Oyun repo `STEROID-RPG`: mevcut dünya, config'ten zon/rank sayısı, `docs/ASSET_MANIFEST.md`
-- WebSearch — popüler tür-oyunlarının dünya turu (dev blog, wiki, gameplay video)
-- Studio (canlı) — mevcut Part'lar, ölçekler (`search_game_tree`, `inspect_instance`)
+- Human request (which area: whole hub / single zone / gate chain)
+- `reference/LEVEL_CHECKLISTS.md` — genre bar + existing teardowns
+- Game repo `STEROID-RPG`: current world, zone/rank count from config, `docs/ASSET_MANIFEST.md`
+- WebSearch — world tours of popular games in the genre (dev blogs, wikis, gameplay videos)
+- Studio (live) — existing Parts, scales (`search_game_tree`, `inspect_instance`)
 
 ## Process
-1. İsteği türe ve kapsama oturt (tycoon/sim/RNG · tam hub mı, tek zon mu?). Belirsizse insana sor, devam etme.
-2. `LEVEL_CHECKLISTS.md`'de bu türün çıtası "hepsi ✓" formatında mı bak. Değilse/eksikse genişlet.
-3. En az 2 tür-eşleşen popüler oyunun dünya desenini araştır (Weight Lifting Sim, Muscle Legends, Pet Sim öncelik — zaten teardown'da; yeni istekte 1-2 taze örnek). Şunları çıkar: spawn→ilk-aksiyon akışı, gate/zon düzeni, RNG/ödül vitrini, tema eskalasyonu, dolaşım/teleport, leaderboard konumu.
-4. Yeni zorunlu uzam öğesi gözlemlediysen → `LEVEL_CHECKLISTS.md`'ye ekle + journal notu.
-5. Mevcut Studio dünyasını OKU: hangi Part'lar var, ölçekleri ne, yeni bölge nereye oturur, çakışma var mı.
-6. Çıktı: bu istek için geçerli **zorunlu uzam öğeleri listesi** + **ölçü referansı** (stud cinsinden) + **2+ referans oyundan alınan desen notu**.
+1. Fit the request to a genre and scope (tycoon/sim/RNG · full hub or single zone?). If unclear, ask the human; do not continue.
+2. Check whether this genre's bar in `LEVEL_CHECKLISTS.md` is in the "all ✓" format. If not/incomplete, expand it.
+3. Research the world patterns of at least 2 genre-matching popular games (Weight Lifting Sim, Muscle Legends, Pet Sim first — already in the teardowns; for a new request, 1-2 fresh examples). Extract: spawn→first-action flow, gate/zone layout, RNG/reward showcase, theme escalation, circulation/teleport, leaderboard position.
+4. If you observed a new mandatory spatial element → add it to `LEVEL_CHECKLISTS.md` + a journal note.
+5. READ the current Studio world: which Parts exist, what their scales are, where the new area fits, whether there are conflicts.
+6. Output: the **list of mandatory spatial elements** valid for this request + **measurement reference** (in studs) + **pattern notes taken from 2+ reference games**.
 
 ## Outputs
-- DESIGN_LAYOUT'a giden analiz bloğu: zorunlu öğe listesi (✓ takip edilecek), ölçek referansı, referans-oyun desenleri.
-- `LEVEL_CHECKLISTS.md` güncellemesi (yeni öğe bulunduysa) + journal.
+- Analysis block going to DESIGN_LAYOUT: mandatory element list (to be tracked with ✓), scale reference, reference-game patterns.
+- `LEVEL_CHECKLISTS.md` update (if a new element was found) + journal.
 
 ## Quality Bar
-- En az 2 tür-eşleşen oyun deseni referans alınmış (kanıt: hangi oyun, hangi desen).
-- Zorunlu öğe listesi `LEVEL_CHECKLISTS.md`'nin ilgili tür bloğunun tamamını kapsıyor.
-- Ölçü referansı gerçek — mevcut dünyadan `inspect_instance` ile okunmuş, uydurma değil.
+- Patterns from at least 2 genre-matching games referenced (evidence: which game, which pattern).
+- The mandatory element list covers the entire relevant genre block of `LEVEL_CHECKLISTS.md`.
+- The measurement reference is real — read from the current world with `inspect_instance`, not made up.
 
 ## Tools
-- WebSearch (dünya turu araştırma)
-- Roblox_Studio MCP: `search_game_tree`, `inspect_instance` (mevcut ölçek okuma)
-- Repo okuma (config'ten zon/rank sayısı)
+- WebSearch (world-tour research)
+- Roblox_Studio MCP: `search_game_tree`, `inspect_instance` (reading existing scale)
+- Repo reading (zone/rank count from config)
 
 ## Integration
-- DESIGN_LAYOUT'u besler: çıkardığı zorunlu öğe listesi ASCII eskizin kontrol listesi olur.
-- Analiz olmadan DESIGN_LAYOUT çalışmaz (HEARTBEAT sıra zorunlu).
+- Feeds DESIGN_LAYOUT: the mandatory element list it extracts becomes the checklist of the ASCII sketch.
+- DESIGN_LAYOUT does not run without analysis (HEARTBEAT order is mandatory).

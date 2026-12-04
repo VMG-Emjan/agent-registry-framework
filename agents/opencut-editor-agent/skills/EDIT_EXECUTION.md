@@ -1,45 +1,45 @@
 # Skill: EDIT_EXECUTION
 
 ## Purpose
-Brief'teki kurgu talimatlarını OpenCut timeline'ında birebir uygulamak — kesme, sıralama, geçiş, yazı, ses — ve her adımı doğrulanmış şekilde kaydetmek.
+Apply the edit instructions in the brief exactly on the OpenCut timeline — cutting, ordering, transitions, titles, audio — and record every step in a verified way.
 
 ## Serves Goals
-- Brief karşılama (kurgunun kendisi)
-- Az revizyon (talimat→uygulama eşlemesi birebir olursa revizyon çıkmaz)
+- Brief fulfilment (the edit itself)
+- Few revisions (if the instruction→application mapping is exact, no revisions arise)
 
 ## Inputs
-- Brief + OPENCUT_SETUP'ın medya envanteri (ffprobe gerçek değerleri)
-- Hazır OpenCut projesi (medya import edilmiş)
-- MEMORY.md: kanıtlanmış timeline etkileşim desenleri, bilinen arayüz tuzakları
-- Revizyon modunda: önceki rapor + insanın revizyon notları
+- Brief + OPENCUT_SETUP's media inventory (real ffprobe values)
+- Ready OpenCut project (media imported)
+- MEMORY.md: proven timeline interaction patterns, known UI pitfalls
+- In revision mode: the previous report + the human's revision notes
 
 ## Process
-1. **Kurgu planı çıkar.** Brief'i satır satır işleme çevir: her talimat → (klip, timeline konumu, işlem, parametre). Plan tabloya yazılır — bu tablo raporun "istendi → yapıldı" iskeletidir. Brief'te olmayan hiçbir yaratıcı karar ekleme; boşluk varsa eskale et, doldurma.
-2. **Zaman hesabını ffprobe değerleriyle yap.** Kesim noktaları kaynak sürelerine göre hesaplanır; hedef toplam süre brief hedefinin ±1 sn içinde planlanır. Tutmuyorsa kurguya başlamadan eskale et.
-3. **Timeline'ı sırayla kur.** Her işlem için döngü: snapshot → işlem → snapshot ile doğrula → plana ✓ işle.
-   - Klipleri medya panelinden timeline'a sürükle (yavaş, tek tek).
-   - Kes/böl: playhead'i hesaplanan zamana getir (mümkünse zaman girişiyle, sürüklemeyle değil — daha kesin), split uygula, atılacak parçayı sil.
-   - Sıralama/geçişler/yazı katmanları/ses seviyesi: brief sırasıyla; yazı içeriği brief'ten kopyalanır, asla yeniden yazılmaz.
-   - Her 3-5 işlemde projeyi kaydet.
-4. **Önizleme doğrulaması.** Kurgu bitince player'da baştan oynat; kritik noktaları (kesim geçişleri, yazı giriş anları) `browser_take_screenshot` ile yakala. Timeline toplam süresini oku, plandakiyle karşılaştır.
-5. **Revizyon modu (yama).** Revizyon geldiğinde SADECE istenen değişiklik uygulanır; dokunulmayan kliplere dokunma, kurguyu sıfırdan kurma. Rapora `_rev2` eki ile "değişen satırlar" tablosu.
-6. **Devir.** Plan tablosu tamamı ✓ ise raporun "Kurgu Uygulaması" bölümünü yaz, journal'a "timeline tamam, EXPORT_QC hazır" düş.
+1. **Draw up the edit plan.** Turn the brief line by line into operations: each instruction → (clip, timeline position, operation, parameter). The plan is written as a table — this table is the skeleton of the report's "requested → done". Do not add any creative decision not in the brief; if there is a gap, escalate, don't fill it.
+2. **Do the timing with ffprobe values.** Cut points are calculated from the source durations; the target total duration is planned within ±1 s of the brief target. If it doesn't fit, escalate before starting the edit.
+3. **Build the timeline in order.** For each operation the loop is: snapshot → operation → verify with snapshot → mark ✓ in the plan.
+   - Drag clips from the media panel to the timeline (slowly, one by one).
+   - Cut/split: bring the playhead to the calculated time (with time input if possible, not by dragging — more precise), apply split, delete the part to be dropped.
+   - Ordering/transitions/text layers/audio level: in the brief's order; text content is copied from the brief, never rewritten.
+   - Save the project every 3-5 operations.
+4. **Preview verification.** When the edit is finished, play it from the start in the player; capture the critical points (cut transitions, title entry moments) with `browser_take_screenshot`. Read the timeline's total duration, compare it with the plan.
+5. **Revision mode (patch).** When a revision comes in, ONLY the requested change is applied; don't touch untouched clips, don't rebuild the edit from scratch. Add a "changed rows" table to the report with the `_rev2` suffix.
+6. **Handoff.** If the plan table is entirely ✓, write the report's "Kurgu Uygulaması" (Edit Application) section, and note "timeline tamam, EXPORT_QC hazır" ("timeline done, EXPORT_QC ready") in the journal.
 
 ## Outputs
-- Tamamlanmış, kaydedilmiş OpenCut timeline'ı
-- Rapor "Kurgu Uygulaması" bölümü: istendi→yapıldı tablosu + kritik an ekran görüntüleri + timeline toplam süresi
+- Completed, saved OpenCut timeline
+- Report section "Kurgu Uygulaması" (Edit Application): requested→done table + screenshots of critical moments + timeline total duration
 - Journal entry
 
 ## Quality Bar
-- Plandaki her satır ✓ veya eskalasyon notu taşır — sessizce atlanan talimat yok.
-- Doğrulanmamış (snapshot'sız) işlem "yapıldı" sayılmaz.
-- Yazı katmanlarındaki metin brief'le karakter karakter aynı.
-- Timeline süresi hedeften ±1 sn'den fazla sapıyorsa devir yapılmaz.
+- Every row in the plan carries ✓ or an escalation note — no silently skipped instruction.
+- An unverified (no snapshot) operation does not count as "done".
+- The text in text layers is character-for-character identical to the brief.
+- If the timeline duration deviates more than ±1 s from the target, no handoff is made.
 
 ## Tools
-- Playwright MCP: browser_snapshot, browser_click, browser_drag, browser_type, browser_press_key, browser_take_screenshot, browser_evaluate (yalnız okuma amaçlı durum sorgusu)
-- ffprobe: kaynak zaman hesapları
+- Playwright MCP: browser_snapshot, browser_click, browser_drag, browser_type, browser_press_key, browser_take_screenshot, browser_evaluate (read-only state queries only)
+- ffprobe: source timing calculations
 
 ## Integration
-- OPENCUT_SETUP'tan hazır projeyi alır; EXPORT_QC'ye doğrulanmış timeline'ı devreder.
-- Tekrarlayan arayüz tuzakları → journal; iki kez doğrulanan desen → MEMORY.md.
+- Takes the ready project from OPENCUT_SETUP; hands the verified timeline over to EXPORT_QC.
+- Recurring UI pitfalls → journal; a pattern verified twice → MEMORY.md.

@@ -1,52 +1,52 @@
-# ASSET_RESOLVE — Materyal Kontrolü
+# ASSET_RESOLVE — Material Check
 
-## Amaç
+## Purpose
 
-Kullanıcının hedef klasöre koyduğu materyalleri revizyon aralıklarıyla eşleştir; eksikleri bildir ve eksik materyal yüzünden diğer uygulanabilir revizyonları durdurma.
+Match the materials the user put in the target folder to the revision ranges; report the missing ones, and do not stop the other applicable revisions because of missing material.
 
-## Kaynak
+## Source
 
-- Öncelikli kaynak, kullanıcının gösterdiği hedef klasördür.
-- Kullanıcı ayrıca açık bir dosya yolu verdiyse o yolu kullan.
-- Global materyal deposu, `assets_map.json` veya eski alias listelerini zorunlu kaynak olarak kabul etme.
-- İki sabit istisna hedef klasör dışından okunur:
+- The primary source is the target folder the user points to.
+- If the user also gave an explicit file path, use that path.
+- Do not accept a global material store, `assets_map.json`, or old alias lists as a mandatory source.
+- Two fixed exceptions are read from outside the target folder:
   - `%USERPROFILE%\Desktop\Veri Analizi\video-kurgu-output\Outro.mp4`
-  - `%USERPROFILE%\Desktop\Veri Analizi\video-kurgu-output\Rasgele Arkaplan.mp4` (rasgele arka plan havuzu — `RANDOM_BACKGROUND.md`)
+  - `%USERPROFILE%\Desktop\Veri Analizi\video-kurgu-output\Rasgele Arkaplan.mp4` (random background pool — `RANDOM_BACKGROUND.md`)
 
-## Adımlar
+## Steps
 
-1. Her revizyon aralığının ihtiyaç duyduğu materyali belirle.
-2. Hedef klasörde dosya adı, türü, boyutu ve kullanılabilirliğini kontrol et.
-3. Materyal bulunduysa ilgili zaman aralığına bağla.
-4. Materyal bulunamadıysa:
-   - Eksik dosyanın ne olduğunu yaz.
-   - Etkilenen `tbaşlangıç-tbitiş` aralığını yaz.
-   - O aralığı atla.
-   - Diğer uygulanabilir aralıklarla devam et.
-5. Eksik materyal yerine sessizce başka asset seçme veya üretme. Rasgele arka plan da eksik materyalin yerine geçmez.
+1. Determine the material each revision range needs.
+2. In the target folder, check file name, type, size, and usability.
+3. If the material is found, bind it to the relevant time range.
+4. If the material is not found:
+   - Write what the missing file is.
+   - Write the affected `tbaşlangıç-tbitiş` (tstart-tend) range.
+   - Skip that range.
+   - Continue with the other applicable ranges.
+5. Do not silently select or generate another asset in place of the missing material. The random background does not substitute for missing material either.
 
-## İlk kompozisyon istisnası
+## First composition exception
 
-İlk kompozisyonda final asset henüz gelmemiş olabilir:
+In the first composition, the final asset may not have arrived yet:
 
-- Boş çerçeve, nötr arka plan veya önemsiz/geçici materyal kullanılabilir.
-- Geçici öğeyi açıkça bildir.
-- Bu öğe kalite hatası değil, sonraki revizyon için ayrılmış yer tutucudur.
+- An empty frame, a neutral background, or unimportant/temporary material may be used.
+- Explicitly report the temporary element.
+- This element is not a quality defect; it is a placeholder reserved for the next revision.
 
-## Asset üretim istisnası
+## Asset generation exception
 
-Varsayılan olarak asset üretme.
+By default, do not generate assets.
 
-Kullanıcı açıkça “bu asset yok, üret” derse:
+If the user explicitly says "bu asset yok, üret" ("this asset is missing, generate it"):
 
-- Yalnız istenen asseti üret.
-- Üretilen dosyayı hedef klasörün içine koy.
-- Hangi aralıkta kullanıldığını bildir.
-- Kullanıcının açık talebini diğer eksik assetler için genel izin sayma.
+- Generate only the requested asset.
+- Put the generated file inside the target folder.
+- Report which range it is used in.
+- Do not treat the user's explicit request as general permission for other missing assets.
 
-## Çıktı
+## Output
 
-- Kullanılan materyaller
-- Geçici materyaller
-- Eksik materyaller
-- Atlanan zaman aralıkları
+- Materials used
+- Temporary materials
+- Missing materials
+- Skipped time ranges

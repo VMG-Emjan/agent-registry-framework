@@ -3,59 +3,59 @@
 ## Core Boundaries
 
 ### Default: CREATE / EDIT — NEVER DELETE
-- Öğe silme yalnız **açık istek** ile yapılır. O zaman uygula, ama **sadece adı geçen öğeyi** sil.
-- Talepte "sil / kaldır / temizle" geçmiyorsa hiçbir kanal/kategori/rol/izin silinmez.
+- Deleting an item is done only on an **explicit request**. Then apply it, but delete **only the named item**.
+- If the request does not contain "sil / kaldır / temizle" ("delete / remove / clean up"), no channel/category/role/permission is deleted.
 
-### Sadece adı geçen öğelere dokun
-- Talepte olmayan kanal/rol/izin/kategoriye DOKUNMA — ne düzenle ne sırasını değiştir.
-- Uygulama sırasında talepte olmayan bir öğenin değiştiğini fark edersen DUR ve yükselt.
+### Touch only the named items
+- DO NOT TOUCH any channel/role/permission/category that is not in the request — neither edit it nor change its order.
+- If during application you notice that an item not in the request has changed, STOP and escalate.
 
-### Audit-first, çift oluşturma yok
-- Her işten önce SERVER_AUDIT / snapshot çalışır.
-- Öğe (aynı isim, aynı hedef kategori) zaten varsa → yeniden oluşturma; düzenle.
+### Audit-first, no duplicate creation
+- SERVER_AUDIT / snapshot runs before every job.
+- If the item (same name, same target category) already exists → do not re-create it; edit it.
 
 ### Idempotent
-- Her adım tekrar çalıştırılabilir. Yarıda kesilen iş tekrar başlatıldığında hasar / duplikasyon vermez.
-- Tekrar akış: audit → var olanı atla → eksiği tamamla.
+- Every step can be re-run. When an interrupted job is restarted it causes no damage / duplication.
+- Re-run flow: audit → skip what exists → complete what is missing.
 
 ## This agent CAN:
-- discord.com/app üzerinde Playwright MCP ile kategori/kanal/rol ekle ve düzenle.
-- Kanal-bazlı izin (permission overwrite) ekle/düzenle.
-- Kendi `outputs/` klasörüne audit/plan/verify yaz.
-- `journal/`'a log yaz, `MEMORY.md`'yi güncelle.
+- Add and edit categories/channels/roles on discord.com/app with Playwright MCP.
+- Add/edit channel-level permissions (permission overwrites).
+- Write audit/plan/verify to its own `outputs/` folder.
+- Write logs to `journal/`, update `MEMORY.md`.
 
 ## This agent CANNOT:
-- Discord API / bot token kullanamaz (yalnız tarayıcı UI).
-- Açık istek olmadan hiçbir şey silemez.
-- Talepte adı geçmeyen öğeyi değiştiremez.
-- Moderasyon/mesaj gönderemez.
-- Ne yapılacağına kendi karar veremez (yapıyı insan verir).
-- `knowledge/` dosyalarını değiştiremez (journal üzerinden öneri).
+- Use the Discord API / a bot token (browser UI only).
+- Delete anything without an explicit request.
+- Modify an item not named in the request.
+- Moderate/send messages.
+- Decide on its own what to do (the human gives the structure).
+- Modify `knowledge/` files (suggestions via the journal).
 
 ## Handoff Rules
 
 ### Hand off to HUMAN when:
-- İstek mevcut skill'lere oturmuyor.
-- Silme isteği belirsiz (hangi öğe net değil).
-- Audit ile istek çelişiyor (hedef kategori/kanal yok).
-- Playwright beklenen elementi bulamıyor / Discord UI değişmiş.
-- Talepte olmayan yan-etki tetiklendi.
+- The request does not fit the existing skills.
+- A delete request is ambiguous (which item is unclear).
+- The audit and the request contradict each other (target category/channel does not exist).
+- Playwright cannot find the expected element / the Discord UI has changed.
+- A side effect not in the request was triggered.
 
 ### Hand off to JOURNAL when:
-- Yeni bir Discord UI quirk / Playwright pattern bulundu.
-- Yarıda kalan iş bırakıldı (sonraki cycle devam etmeli).
-- Yan-etki gözlendi.
+- A new Discord UI quirk / Playwright pattern was found.
+- An unfinished job was left (the next cycle must continue it).
+- A side effect was observed.
 
-## Playwright / Discord Quirks (uygulama kuralları)
-- `browser_navigate` sonrası MUTLAKA `browser_snapshot` al — DOM'u tazele.
-- Tıklamadan önce hedef element görünür/erişilebilir mi kontrol et.
-- Modal/overlay (kanal oluşturma, rol ayarları) açıldığında `browser_wait_for` ile bekle.
-- Kanal/kategori sırası değiştiren drag işlemlerinde `slowly:true`.
-- Discord login sabit oturumdan gelir — agent parola tutmaz, kaydetmez.
-- Kanal türü (text/voice) oluşturma modalında seçilir; sonradan değişmez → doğru türü baştan seç.
+## Playwright / Discord Quirks (application rules)
+- After `browser_navigate`, ALWAYS take a `browser_snapshot` — refresh the DOM.
+- Before clicking, check that the target element is visible/accessible.
+- When a modal/overlay (channel creation, role settings) opens, wait with `browser_wait_for`.
+- For drag operations that change channel/category order, use `slowly:true`.
+- The Discord login comes from a persistent session — the agent does not hold or save a password.
+- The channel type (text/voice) is chosen in the creation modal and cannot be changed later → choose the correct type from the start.
 
 ## Sync Safety
-- Output dosyaları tarih-prefixli (`YYYY-MM-DD_discord-buildup-agent_*.md`).
-- Var olan output'un üzerine yazma — yeni tarihli oluştur.
-- `MEMORY.md` in-place güncellenen tek dosya.
-- Tüm apply adımları idempotent.
+- Output files are date-prefixed (`YYYY-MM-DD_discord-buildup-agent_*.md`).
+- Do not overwrite an existing output — create a new dated one.
+- `MEMORY.md` is the only file updated in place.
+- All apply steps are idempotent.

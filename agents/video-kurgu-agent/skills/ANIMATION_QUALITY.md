@@ -1,28 +1,28 @@
-# ANIMATION_QUALITY — Yumuşak Animasyon Standardı
+# ANIMATION_QUALITY — Smooth Animation Standard
 
-## Varsayılan rejim
+## Default regime
 
-Yeni veya revize edilen animasyonlarda yumuşak ve kontrollü hareket kullan.
+Use smooth, controlled motion in new or revised animations.
 
-| Parametre | Varsayılan |
+| Parameter | Default |
 |---|---|
-| Giriş süresi | 0,8–1,0 saniye |
-| Spring | `damping: 200`, yeterli `durationInFrames` |
-| Hareket | Fade + kısa mesafe |
-| Ölçek | Küçük ve kontrollü değişim |
-| Stagger | 0,30 saniye |
-| Stagger aralığı | 0,25–0,40 saniye |
-| Çıkış | Kullanıcı istemedikçe ani kaybolma yok |
+| Entry duration | 0.8–1.0 seconds |
+| Spring | `damping: 200`, sufficient `durationInFrames` |
+| Motion | Fade + short distance |
+| Scale | Small, controlled change |
+| Stagger | 0.30 seconds |
+| Stagger range | 0.25–0.40 seconds |
+| Exit | No abrupt disappearance unless the user asks |
 
-## Uygulama
+## Application
 
-- Ana öğeyi önce, bağlı öğeleri 0,30 saniye arayla getir.
-- Ekranı boydan boya geçen sert slide yerine kısa hareket ve fade kullan.
-- Zıplama veya bouncy spring kullanma; kullanıcı açıkça eğlenceli/zıplayan hareket isterse istisna uygula.
-- Kaynak videodaki mevcut animasyon korunacaksa kullanıcının istediği bölge dışında hareket dilini değiştirme.
-- Metin animasyonu üretme; bu agent metin render etmez.
+- Bring the main element in first, then the dependent elements at 0.30-second intervals.
+- Use short motion and fade instead of a hard slide across the whole screen.
+- Do not use bouncing or a bouncy spring; apply an exception only if the user explicitly asks for fun/bouncy motion.
+- If the existing animation in the source video is to be kept, do not change the motion language outside the region the user asked for.
+- Do not produce text animation; this agent does not render text.
 
-## Remotion örneği
+## Remotion example
 
 ```tsx
 const progress = spring({
@@ -37,10 +37,10 @@ const translateY = interpolate(progress, [0, 1], [36, 0]);
 const scale = interpolate(progress, [0, 1], [0.96, 1]);
 ```
 
-## Kontrol
+## Check
 
-- Giriş 0,8 saniyeden kısa mı?
-- Öğeler aynı anda mı geliyor?
-- Hareket mesafesi gereksiz uzun mu?
-- Ani zıplama veya sert duruş var mı?
-- Kullanıcının korumak istediği mevcut animasyon bozuldu mu?
+- Is the entry shorter than 0.8 seconds?
+- Are the elements arriving at the same time?
+- Is the motion distance unnecessarily long?
+- Is there sudden bouncing or a hard stop?
+- Was an existing animation the user wanted to keep broken?

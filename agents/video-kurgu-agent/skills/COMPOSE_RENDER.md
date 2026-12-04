@@ -1,57 +1,57 @@
-# COMPOSE_RENDER — Remotion Kompozisyonu ve Render
+# COMPOSE_RENDER — Remotion Composition and Render
 
-## Amaç
+## Purpose
 
-Hedef videoyu Remotion içinde kompozisyon kaynağı olarak kullan; kullanıcı isteğine göre benzersiz bir kompozisyon veya revizyon üret.
+Use the target video as the composition source inside Remotion; produce a unique composition or revision according to the user's request.
 
-## Temel yaklaşım
+## Core approach
 
-- Her hedefin farklı olabileceğini kabul et.
-- Sabit layout kütüphanesi, sabit `scenes.json` veya hazır şablon zorunluluğu koyma.
-- Önce hedef videonun süresini, çözünürlüğünü, FPS’ini, sesini ve klasördeki materyalleri incele.
-- Gerekiyorsa hedefe özel TSX kompozisyonu oluştur veya mevcut kompozisyonu düzenle.
-- Remotion dışı proje düzenlemesine yalnız kullanıcı açıkça isterse geç.
+- Accept that every target may be different.
+- Do not impose a fixed layout library, a fixed `scenes.json`, or a ready-made template requirement.
+- First examine the target video's duration, resolution, FPS, audio, and the materials in the folder.
+- If needed, create a target-specific TSX composition or edit the existing composition.
+- Switch to non-Remotion project editing only if the user explicitly asks.
 
-## Teknik varsayımlar
+## Technical assumptions
 
-### Yeni kompozisyon
+### New composition
 
-- Çözünürlük: 1080×1920
+- Resolution: 1080×1920
 - FPS: 30
-- Ses: kullanıcı ses vermediyse sessiz
+- Audio: silent if the user did not provide audio
 
-### Mevcut video revizyonu
+### Existing video revision
 
-- Kullanıcı aksini istemedikçe kaynak çözünürlüğünü koru.
-- Kullanıcı aksini istemedikçe kaynak FPS’ini koru; 30 FPS uygundur.
-- Kullanıcı aksini istemedikçe mevcut sesi koru.
+- Keep the source resolution unless the user asks otherwise.
+- Keep the source FPS unless the user asks otherwise; 30 FPS is fine.
+- Keep the existing audio unless the user asks otherwise.
 
-## Kompozisyon adımları
+## Composition steps
 
-1. Hedef videoyu `OffthreadVideo` veya uygun Remotion bileşeniyle kompozisyona al.
-2. Revizyonları kullanıcının verdiği saniye aralıklarına göre `Sequence` katmanlarıyla uygula.
-3. Kullanıcının korumak istediği geçiş, hareket ve kadrajı değiştirme.
-4. Yeni hareketlerde `ANIMATION_QUALITY.md` yumuşaklık rejimini uygula.
-5. Arkası boş kalacak aralıklara `RANDOM_BACKGROUND.md` kuralıyla rasgele arka plan koy: kaynak `Rasgele Arkaplan.mp4`, aralık başına farklı rasgele ofset, `muted`, dikey `cover` kırpma, bulanıklık. Arka plan katmanı en altta durur.
-6. Metin, caption, altyazı veya typewriter ekleme.
-7. Başlangıç logosu ekleme.
-8. Köşe kristali veya köşe logosu ekleme.
-9. Finalde şu videoyu yalnız bir kez outro olarak kullan:
+1. Bring the target video into the composition with `OffthreadVideo` or a suitable Remotion component.
+2. Apply the revisions with `Sequence` layers according to the second ranges the user gave.
+3. Do not change transitions, motion, or framing the user wants to keep.
+4. Apply the `ANIMATION_QUALITY.md` smoothness regime to new motion.
+5. Put a random background, per the `RANDOM_BACKGROUND.md` rule, in ranges whose background would otherwise be empty: source `Rasgele Arkaplan.mp4`, a different random offset per range, `muted`, vertical `cover` crop, blur. The background layer sits at the bottom.
+6. Do not add text, captions, subtitles, or typewriter.
+7. Do not add an opening logo.
+8. Do not add a corner crystal or a corner logo.
+9. In the final, use the following video as the outro exactly once:
    `%USERPROFILE%\Desktop\Veri Analizi\video-kurgu-output\Outro.mp4`
-10. Outro dosyası erişilemiyorsa final renderı tamamlanmış gibi sunma; kullanıcıya bildir.
-11. Orijinal hedefin üzerine yazmadan `_revN` çıktı oluştur.
+10. If the outro file is inaccessible, do not present the final render as complete; tell the user.
+11. Create a `_revN` output without overwriting the original target.
 
-## Maliyet ve internet
+## Cost and internet
 
-- İnternet bağlantısı kullanılabilir.
-- Ücretsiz paket, font veya araç indirmek mümkündür.
-- Ücretli API veya servis kullanmadan önce kullanıcı onayı al.
+- An internet connection may be used.
+- Downloading free packages, fonts, or tools is possible.
+- Get the user's approval before using a paid API or service.
 
-## Teslim
+## Delivery
 
-- Çıktı video yolu
-- Korunan kaynak özellikleri
-- Uygulanan zaman aralıkları
-- Rasgele arka plan alan aralıklar ve kullanılan kaynak ofsetleri
-- Atlanan zaman aralıkları
-- Eksik materyaller
+- Output video path
+- Preserved source properties
+- Time ranges applied
+- Ranges that received a random background and the source offsets used
+- Time ranges skipped
+- Missing materials

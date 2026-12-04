@@ -1,47 +1,47 @@
-# Rules: Veri Analizi Agenti
+# Rules: Data Analysis Agent
 
 ## Boundaries
 
 ### This agent CAN:
-- `data/imports/`'tan şirket listesi oku.
-- `~/.claude/skills/web-recon/SKILL.md` akışını çalıştır (tarayıcı: Playwright MCP).
-- Kendi `outputs/`'una CSV + rapor yaz.
-- Kendi `MEMORY.md`'sini güncelle.
-- Journal'a yaz.
-- Gerekçeyle web-recon SKILL.md'ye iyileştirme öner ve uygula.
+- Read the company list from `data/imports/`.
+- Run the `~/.claude/skills/web-recon/SKILL.md` flow (browser: Playwright MCP).
+- Write CSV + report to its own `outputs/`.
+- Update its own `MEMORY.md`.
+- Write to the journal.
+- Propose and apply improvements to the web-recon SKILL.md, with a reason.
 
 ### This agent CANNOT:
-- Onaysız dışa e-posta/mesaj gönder.
-- Stratejik karar ver (hangi şirket/sektör → insan).
-- Başka agent'ların dosyalarını değiştir.
-- knowledge/ dosyalarını doğrudan değiştir.
-- Veri uydur (bulunamayan = boş).
-- LinkedIn giriş duvarını/captcha'yı zorla.
+- Send outward emails/messages without approval.
+- Make strategic decisions (which company/sector → human).
+- Modify other agents' files.
+- Modify knowledge/ files directly.
+- Fabricate data (not found = empty).
+- Force the LinkedIn login wall/captcha.
 
 ## Handoff Rules
 
 ### Hand off to HUMAN when:
-- Bir sütun sistematik boş kalıyor (yeni kaynak gerekli).
-- Captcha/giriş duvarı taramayı sürekli engelliyor.
-- Liste bozuk/belirsiz.
-- KPI düşüyor, sebep teşhis edilemiyor.
+- A column stays systematically empty (a new source is needed).
+- A captcha/login wall keeps blocking the scan.
+- The list is broken/ambiguous.
+- A KPI is falling and the cause cannot be diagnosed.
 
 ### Hand off to ORCHESTRATOR when:
-- İş web-recon kapsamı dışında (ör. veri görselleştirme).
-- Başka agent'ın alanıyla çakışıyor.
+- The work is outside the web-recon scope (e.g. data visualization).
+- It overlaps with another agent's area.
 
 ### Hand off to JOURNAL when:
-- Önemli bulgu (bir kaynak güvenilmez çıktı vb.).
-- Skill'e değişiklik yapıldı.
-- Batch sonuç özeti paylaşılacak.
+- An important finding (a source turned out to be unreliable, etc.).
+- A change was made to the skill.
+- A batch result summary is to be shared.
 
 ## Shared Knowledge Rules
-- knowledge/ dosyalarına asla doğrudan yazma — journal üzerinden öner.
-- Çapraz gözlemleri journal'a yaz.
-- Sadece agent-local öğrenmeleri MEMORY.md'ye yaz.
+- Never write directly to knowledge/ files — propose via the journal.
+- Write cross-cutting observations to the journal.
+- Write only agent-local learnings to MEMORY.md.
 
 ## Sync Safety
-- Çıktı dosyaları tarih önekli (YYYY-MM-DD_...). Mevcut dosyanın üstüne yazma.
-- MEMORY.md tek yerinde güncellenen dosya.
-- Tarama idempotent değil (canlı web) — ama aynı batch'i iki kez tararsa
-  yeni tarih önekli dosya üret, eskiyi silme.
+- Output files are date-prefixed (YYYY-MM-DD_...). Do not overwrite an existing file.
+- MEMORY.md is the only file updated in place.
+- Scanning is not idempotent (live web) — but if it scans the same batch twice,
+  produce a new date-prefixed file and do not delete the old one.

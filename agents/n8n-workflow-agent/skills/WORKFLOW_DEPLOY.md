@@ -1,94 +1,94 @@
 # Skill: Workflow Deploy
 
 ## Purpose
-Kullanıcı açık onayı sonrası doğrulanmış workflow'u n8n instance'ına deploy et ve sonucu raporla.
+After the user's explicit approval, deploy the validated workflow to the n8n instance and report the result.
 
 ## Serves Goals
-- Doğrulama kalitesi ≥ 95% (deploy sonrası instance validation)
+- Validation quality ≥ 95% (post-deploy instance validation)
 
 ## Inputs
-- WORKFLOW_VALIDATE'ten geçmiş, sıfır hatalı workflow JSON
-- Kullanıcının açık deploy onayı
-- n8n API konfigürasyonu (instance URL + API key — n8n Credential olarak)
+- Workflow JSON that has passed WORKFLOW_VALIDATE with zero errors
+- The user's explicit deploy approval
+- n8n API configuration (instance URL + API key — as an n8n Credential)
 
 ## Pre-Deploy Gate
-Bu koşulların TAMAMI sağlanmadan deploy adımı çalışmaz:
+The deploy step does not run unless ALL of these conditions are met:
 
-1. ✅ `validate_workflow` sıfır hatayla geçmiş
-2. ✅ Kullanıcı workflow mimarisini ve varsayımları incelemiş
-3. ✅ Kullanıcı açık onay vermiş ("deploy et", "dağıt", "evet devam et" veya benzeri)
-4. ✅ n8n API konfigüre edilmiş
+1. ✅ `validate_workflow` has passed with zero errors
+2. ✅ The user has reviewed the workflow architecture and assumptions
+3. ✅ The user has given explicit approval ("deploy et", "dağıt", "evet devam et" — deploy it / yes, go ahead — or similar)
+4. ✅ The n8n API is configured
 
 ## Process
 
-### Yeni Workflow Deploy
-1. Kullanıcıya göster (onay öncesi):
-   - Workflow mimarisi özeti
-   - Varsayımlar listesi
-   - "Bu workflow deploy edilecek. Onaylıyor musunuz?" sorusu
-2. Onay alındıktan sonra:
+### New Workflow Deploy
+1. Show the user (before approval):
+   - Workflow architecture summary
+   - List of assumptions
+   - The question "This workflow will be deployed. Do you approve?"
+2. After approval is received:
    ```
    n8n_create_workflow(workflow)
    ```
-3. Instance'ta doğrula:
+3. Validate on the instance:
    ```
    n8n_validate_workflow({id: <yeni-id>})
    ```
-4. Test (kullanıcı açıkça onaylamışsa ve güvenliyse):
+4. Test (if the user has explicitly approved and it is safe):
    ```
    n8n_test_workflow({workflowId: <id>})
    ```
 
-### Mevcut Workflow Güncelleme
-- Küçük değişiklikler için partial update:
+### Updating an Existing Workflow
+- Partial update for small changes:
   ```
   n8n_update_partial_workflow({id, operations: [...]})
   ```
-- Node rename/remove sonrası stale bağlantıları temizle:
+- Clean up stale connections after a node rename/remove:
   ```
   cleanStaleConnections
   ```
-- IF node branch routing her zaman explicit belirt:
+- Always specify IF node branch routing explicitly:
   ```json
   {"type": "addConnection", "source": "<id>", "target": "<id>",
    "sourcePort": "main", "targetPort": "main", "branch": "true"}
   ```
 
-### Sonuç Raporlama
-5. Deploy sonucunu raporla:
+### Reporting the Result
+5. Report the deploy result:
    ```
-   Deploy tamamlandı:
+   Deploy complete:
    - Workflow ID: ...
-   - Workflow adı: ...
-   - Instance validation: geçti / hata
-   - Durum: active / inactive
+   - Workflow name: ...
+   - Instance validation: passed / error
+   - Status: active / inactive
    ```
 
 ## Outputs
-- Deploy sonuç raporu (workflow ID, adı, durum)
-- Hata varsa: hata mesajı ve önerilen düzeltme
-- Journal entry: deploy kararı, tarih, workflow adı
+- Deploy result report (workflow ID, name, status)
+- If there is an error: the error message and a suggested fix
+- Journal entry: deploy decision, date, workflow name
 
 ## Quality Bar
-- Onay olmadan deploy adımı hiçbir koşulda çalışmaz
-- Deploy sonrası instance'ta `n8n_validate_workflow` zorunlu
-- Test yalnızca kullanıcı açıkça onaylarsa ve güvenli ortamsa çalışır
-- Hata durumunda rollback veya manual düzeltme önerilir
+- The deploy step never runs without approval, under any circumstances
+- `n8n_validate_workflow` on the instance is mandatory after deploy
+- Tests run only if the user explicitly approves and the environment is safe
+- In case of error, a rollback or manual fix is recommended
 
 ## Safety Rules
-- Mevcut workflow overwrite: kullanıcıya ayrıca belirt ve onay al
-- Workflow aktivasyon/deaktivasyon: ayrı onay gerektirir
-- Production instance'ta test: kullanıcı "production test onayı" açıkça vermeli
-- Credentials raw değeri hiçbir log veya raporda görünmez
+- Overwriting an existing workflow: state it to the user separately and get approval
+- Workflow activation/deactivation: requires separate approval
+- Testing on a production instance: the user must explicitly give "production test onayı" (production test approval)
+- The raw value of credentials never appears in any log or report
 
 ## Tools
 - `n8n_create_workflow(workflow)`
 - `n8n_validate_workflow({id})`
-- `n8n_test_workflow({workflowId})` — onay alındıktan sonra
-- `n8n_update_partial_workflow({id, operations})` — küçük değişiklikler için
-- `cleanStaleConnections` — rename/remove sonrası
+- `n8n_test_workflow({workflowId})` — after approval is received
+- `n8n_update_partial_workflow({id, operations})` — for small changes
+- `cleanStaleConnections` — after rename/remove
 
 ## Integration
-- WORKFLOW_VALIDATE başarıyla tamamlandıktan ve kullanıcı onayı alındıktan sonra çalışır
-- Deploy sonucu journal'a loglanır
-- Hata durumunda WORKFLOW_VALIDATE + WORKFLOW_DESIGN döngüsüne geri döner
+- Runs after WORKFLOW_VALIDATE has completed successfully and user approval has been received
+- The deploy result is logged to the journal
+- On error, returns to the WORKFLOW_VALIDATE + WORKFLOW_DESIGN loop

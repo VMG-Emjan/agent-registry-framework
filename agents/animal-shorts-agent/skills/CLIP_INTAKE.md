@@ -1,26 +1,26 @@
 # Skill: Clip Intake
 
-**Serves:** Havuz beslemesi — kullanıcının inceleyeceği ham klipleri indirmek.
+**Serves:** Pool feeding — downloading raw clips for the user to review.
 
-**Golden rule:** Bu skill İNDİRİR, İÇERİĞE BAKARAK ELEMEZ. Neyin iyi olduğuna kullanıcı karar verir.
+**Golden rule:** This skill DOWNLOADS; it DOES NOT FILTER BY LOOKING AT CONTENT. The user decides what is good.
 
-**İNDİRME kapısı (yalnız `/vault-discover`):** Sesi olmayan veya neredeyse sessiz kaynak (`mean ≤ -50 dB`) diske yazılmaz. Bu kapı **yalnız indirmeye** aittir; `_vault/videos/` havuzuna dokunmaz. **Havuzda ikincil eleme YOKTUR** (kural 6e, 2026-09-08): kullanıcı bir klibi havuza koyduysa, sesi ne olursa olsun build'e girer.
+**DOWNLOAD gate (only `/vault-discover`):** A source with no audio or near-silent audio (`mean ≤ -50 dB`) is not written to disk. This gate belongs **only to downloading**; it does not touch the `_vault/videos/` pool. **There is NO secondary filtering in the pool** (rule 6e, 2026-09-08): if the user has put a clip in the pool, it enters the build whatever its audio.
 
 ## When to run
-- Kullanıcı yeni klip istedi
-- `inbox/` havuzu inceliyor ve kullanıcı havuz beslemesi onayladı
-- Kullanıcı elinde YouTube linkleri var
+- The user asked for new clips
+- The user is reviewing the `inbox/` pool and has approved pool feeding
+- The user has YouTube links
 
 ## Steps
 
-### 1. Runner sağlık kontrolü
+### 1. Runner health check
 ```bash
 docker exec n8n wget -q -T 10 -O- http://ffmpeg-runner:3939/health
 ```
-Ayakta değilse: `docker start ffmpeg-runner` (kullanıcı onayı ile).
+If it is not up: `docker start ffmpeg-runner` (with user approval).
 
-### 2. İndir
-İki giriş yolu aynı endpoint'te birleşir — ikisi de aynı çağrıda verilebilir.
+### 2. Download
+Both input paths merge in the same endpoint — both can be given in the same call.
 
 ```bash
 MSYS_NO_PATHCONV=1 docker exec ffmpeg-runner sh -c 'cat > /tmp/d.json <<EOF
@@ -30,59 +30,59 @@ EOF
 wget -q -T 600 -O- --post-file=/tmp/d.json --header="Content-Type: application/json" http://localhost:3939/vault-discover'
 ```
 
-| Alan | Anlamı |
+| Field | Meaning |
 |---|---|
-| `urls[]` | Kullanıcının verdiği linkler. Arama kotasından bağımsız, hepsi indirilir. |
-| `target_count` | Otomatik aramadan istenen yeni klip sayısı (max 60) |
-| `per_query` | Sorgu başına max klip (havuz çeşitliliği için düşük tut) |
-| `allow_standard` | `true` = CC-BY olmayan sonuçlar da taransın. Lisans kararı kullanıcıya ait. |
-| `species` | Hangi arama listesi: `"owl"` (varsayılan), `"cat"`, `"mixed"` (ikisini dönüşümlü tarar). Kural 10 |
-| `queries` | Elle arama terimleri listesi — verilirse `species`'i ezer |
+| `urls[]` | Links given by the user. Independent of the search quota; all are downloaded. |
+| `target_count` | Number of new clips wanted from automatic search (max 60) |
+| `per_query` | Max clips per query (keep low for pool diversity) |
+| `allow_standard` | `true` = also scan non-CC-BY results. The licensing decision belongs to the user. |
+| `species` | Which search list: `"owl"` (default), `"cat"`, `"mixed"` (scans both alternately). Rule 10 |
+| `queries` | List of manual search terms — if given, overrides `species` |
 
-Yanıttaki ses alanları:
+Audio fields in the response:
 
-| Alan | Anlamı |
+| Field | Meaning |
 |---|---|
-| `rejected_silent` | Sessiz olduğu için silinen klip sayısı (indirildi, ölçüldü, atıldı) |
-| `own_sound_gate` | Uygulanan eşiğin metni |
-| `added_clips[].audio_mean_db` | Ölçülen `mean_volume` |
-| `added_clips[].audio_note` | `own ambient sound` veya `loud — ... /build will mute it` |
+| `rejected_silent` | Number of clips deleted for being silent (downloaded, measured, discarded) |
+| `own_sound_gate` | Text of the threshold applied |
+| `added_clips[].audio_mean_db` | Measured `mean_volume` |
+| `added_clips[].audio_note` | `own ambient sound` or `loud — ... /build will mute it` |
 
-`audio_note` "loud" diyen klipler indirilir ama **build onları reddeder** (bindirilmiş müzik/anlatım). Kullanıcıya havuza kopyalarken bunu söyle.
+Clips whose `audio_note` says "loud" are downloaded but **the build rejects them** (overlaid music/narration). Tell the user this when they copy them into the pool.
 
-Süre: ≤120sn video tam iner; daha uzunsa %25 noktasından 30sn'lik pencere (kullanıcı kendi keseceği için gerçek malzeme lazım).
+Duration: videos ≤120s are downloaded in full; longer ones get a 30s window from the 25% point (since the user will do their own cutting, real material is needed).
 
-`/vault-discover` 9 dakikada kendini keser (HTTP timeout koruması) — daha derin havuz için tekrar çağır.
+`/vault-discover` cuts itself off at 9 minutes (HTTP timeout protection) — call it again for a deeper pool.
 
-### 3. Kullanıcıya devret
-Çıktıdaki `added_clips` listesini özetle (başlık, kanal, lisans, süre, dikey mi) ve şunu söyle:
+### 3. Hand over to the user
+Summarize the `added_clips` list in the output (title, channel, license, duration, whether vertical) and say:
 
-> `Desktop\Veri Analizi\n8n\animal-rescue\_vault\inbox\` klasörünü aç,
-> beğenmediklerini SİL, tutacaklarını **`_vault\videos\` köküne taşı** — havuz orasıdır.
+> Open the `Desktop\Veri Analizi\n8n\animal-rescue\_vault\inbox\` folder,
+> DELETE the ones you don't like, and **move the ones you keep to the `_vault\videos\` root** — that is the pool.
 
-inbox onaylı havuz DEĞİLDİR (kural 8): inbox'ta bırakılan klip build'e giremez. Taşıma kullanıcının eylemidir, agent taşımaz.
-Taşınan dosyaları `_vault/USED_CLIPS.md` Kalanlar listesine eklemek AGENT'ın işidir (kural 6f) — havuza giren HER dosya Kalanlar'a yazılır, ses seviyesine göre ayrılmaz.
+The inbox is NOT the approved pool (rule 8): a clip left in the inbox cannot enter the build. Moving is the user's action; the agent does not move.
+Adding the moved files to the Kalanlar (remaining) list in `_vault/USED_CLIPS.md` is the AGENT's job (rule 6f) — EVERY file that enters the pool is written to Kalanlar, without separating by audio level.
 
-**Burada dur.** Kullanıcı incelemesini yapmadan bir sonraki adıma geçme.
+**Stop here.** Do not move to the next step until the user has done their review.
 
-### 4. Durum raporla
+### 4. Report status
 ```bash
 docker exec n8n wget -q -T 20 -O- --post-data='{}' --header='Content-Type: application/json' http://ffmpeg-runner:3939/vault-list
 ```
-`inbox` sayısını, yeni gelenleri ve lisans dağılımını bildir.
+Report the `inbox` count, the new arrivals and the license distribution.
 
-## Notes / Tuzaklar
-- **`download-failed` yığını = eski yt-dlp, arama sorunu DEĞİL.** 2026-09-03: 32 adayın 22'si `HTTP Error 403: Forbidden` ile indirme ortasında düştü. Sebep 3 ay eski binary (2026.06.09); YouTube tarafı kırmıştı. Güncelleyince aynı id sorunsuz indi.
-- **Runner Alpine (musl) — doğru asset `yt-dlp_musllinux`.** glibc `yt-dlp_linux` build'i `Failed to load Python shared library ... Error relocating libpython3.14.so.1.0: dladdr1: symbol not found` ile ölür. Güncelleme:
+## Notes / Pitfalls
+- **A pile of `download-failed` = old yt-dlp, NOT a search problem.** 2026-09-03: 22 of 32 candidates failed mid-download with `HTTP Error 403: Forbidden`. The cause was a 3-month-old binary (2026.06.09); YouTube had broken it on their side. After updating, the same id downloaded without issues.
+- **The runner is Alpine (musl) — the correct asset is `yt-dlp_musllinux`.** The glibc `yt-dlp_linux` build dies with `Failed to load Python shared library ... Error relocating libpython3.14.so.1.0: dladdr1: symbol not found`. Update:
 ```bash
 docker exec ffmpeg-runner sh -c 'wget -q -O /tmp/y https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_musllinux && chmod +x /tmp/y && cp /tmp/y /app/yt-dlp && /app/yt-dlp --version'
 ```
-`/app` bind-mount olduğu için host'taki `n8n/ffmpeg-runner/yt-dlp` de değişir; eskisini `yt-dlp.backup-<sürüm>` olarak sakla.
-- Başarısız id'ler vault'a yazılmadığı için **sonraki sweep onları tekrar dener** — kota boşa gitmez.
-- Arama filtresizdir: kedi turunda yaban hayvanı (`Jaguar belly rubs ... wildlife sanctuary`) sızdı. Tür ayıklaması kullanıcıda.
-- Dosya adları YouTube video id'sidir (`hGZHwGE44Cs.mp4`). Kullanıcı bunları video klasörüne kopyalarken caption'a çevirir — kaynak bilgisi kaybolmaz, id mp4 `comment` metadata etiketine yazılır ve `/build` attribution için oradan okur.
-- Zaten `vault.json`'da veya `inbox/`'ta olan id tekrar indirilmez.
-- Ses kapısı yüzünden `added` sayısı `target_count`'ın altında kalabilir — sessiz klipler kotayı doldurmaz. Daha derin havuz için tekrar çağır.
-- yt-dlp format seçimi artık sessiz akışı reddeder (`-f 'bv*[height<=1920]+ba/b[acodec!=none]'`) — hiç sesli format sunmayan video `download-failed` olur, bu beklenen davranış.
-- CC-BY baykuş havuzu sonludur (geçmiş ölçüm: plato ~25-45 klip) — kedi hattı (kural 10) bu yüzden açıldı, CC kedi havuzu belirgin daha derin. Japonca terimler iki hatta da en verimli (`フクロウ ペット`, `コキンメフクロウ`, `猫 かわいい`, `子猫 かわいい`).
-- `allow_standard: true` daha çok sonuç getirir ama lisans standart olur — yayın kararı kullanıcının.
+Because `/app` is a bind-mount, `n8n/ffmpeg-runner/yt-dlp` on the host changes too; keep the old one as `yt-dlp.backup-<sürüm>` (version).
+- Since failed ids are not written to the vault, **the next sweep retries them** — the quota is not wasted.
+- Search is unfiltered: in the cat round, wildlife (`Jaguar belly rubs ... wildlife sanctuary`) slipped in. Sorting by species is up to the user.
+- File names are YouTube video ids (`hGZHwGE44Cs.mp4`). The user turns them into captions when copying them into a video folder — the source info is not lost; the id is written to the mp4 `comment` metadata tag and `/build` reads it from there for attribution.
+- An id already in `vault.json` or in `inbox/` is not downloaded again.
+- Because of the audio gate, the `added` count may stay below `target_count` — silent clips do not fill the quota. Call again for a deeper pool.
+- yt-dlp format selection now rejects silent streams (`-f 'bv*[height<=1920]+ba/b[acodec!=none]'`) — a video offering no format with audio becomes `download-failed`; this is expected behavior.
+- The CC-BY owl pool is finite (past measurement: plateau ~25-45 clips) — that is why the cat line (rule 10) was opened; the CC cat pool is noticeably deeper. Japanese terms are the most productive on both lines (`フクロウ ペット`, `コキンメフクロウ`, `猫 かわいい`, `子猫 かわいい`).
+- `allow_standard: true` brings more results but the license is standard — the publishing decision belongs to the user.

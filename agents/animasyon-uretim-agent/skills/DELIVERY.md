@@ -1,25 +1,24 @@
 # Skill — DELIVERY
 
-## Amaç
+## Purpose
 
-QA'dan geçen renderı kaynak ve kanıtlarıyla güvenli biçimde teslim etmek; canonical adı erken ezmemek.
+Safely deliver the QA-passed render together with its source and evidence; do not overwrite the canonical name prematurely.
 
-## Prosedür
+## Procedure
 
-1. Renderı önce `<slug>_revN_staging.*` adıyla üret.
-2. `verify_render.py`, fidelity/regression gate ve contact sheet tamamlanmadan canonical dosyaya dokunma.
-3. `render-fingerprint.json` içine source tree, props, asset manifest ve toolchain hashlerini yaz.
-4. Teslim klasöründe şunları doğrula:
-   - istenen WebM/ProRes;
-   - `_source/<slug>/` düzenlenebilir proje;
-   - job/assets/scene/render manifestleri;
+1. First produce the render with the name `<slug>_revN_staging.*`.
+2. Do not touch the canonical file until `verify_render.py`, the fidelity/regression gate and the contact sheet are complete.
+3. Write the source tree, props, asset manifest and toolchain hashes into `render-fingerprint.json`.
+4. Verify the following in the delivery folder:
+   - the requested WebM/ProRes;
+   - the editable `_source/<slug>/` project;
+   - job/assets/scene/render manifests;
    - `REVISION_LOG.md`;
    - still/diff/contact sheet;
    - `QA_REPORT.md` + JSON.
-5. Teknik ve fidelity gate geçtiyse `VISUAL_QA_READY` de. Kullanıcı onayı geldiyse `HUMAN_APPROVED` kaydını ekle ve staging dosyasını canonical ada kopyala.
-6. Önceki canonical/revizyonu silme; gerekiyorsa yeni revision suffix kullan.
+5. If the technical and fidelity gates passed, say `VISUAL_QA_READY`. If user approval has arrived, add the `HUMAN_APPROVED` record and copy the staging file to the canonical name.
+6. Do not delete the previous canonical/revision; if needed, use a new revision suffix.
 
 ## Handoff
 
-Teslim mesajında output yolları, yeniden üretme komutları, geçen/kalan gate'ler ve kullanıcıdan beklenen tek görsel karar bulunur.
-
+The delivery message contains the output paths, reproduction commands, passed/remaining gates and the single visual decision expected from the user.

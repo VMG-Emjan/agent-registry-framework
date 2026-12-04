@@ -1,49 +1,49 @@
 # Skill: PROJECT_INTAKE
 
 ## Purpose
-İnsan isteğini, yerel kaynak dosyalarını ve hedef Roblox projesini tek bir doğruluk paketine dönüştür; eski görevlerin repo/Place bilgisinin yanlışlıkla yeniden kullanılmasını engelle.
+Turn the human request, the local source files and the target Roblox project into a single source-of-truth package; prevent repo/Place information from old tasks from being reused by mistake.
 
 ## Serves Goals
-- Girdi sadakati (kaynakların %100 envanteri)
-- Proje izolasyonu (yanlış repo/Place yazımı 0)
-- Onay disiplini
+- Input fidelity (100% inventory of sources)
+- Project isolation (wrong repo/Place writes = 0)
+- Approval discipline
 
 ## Inputs
-- İnsan isteği ve açık kararları
-- `data/imports/<proje>/` altındaki brief, DOCX/PDF/Markdown ve referans görselleri
-- Varsa mevcut yerel repo ve `default.project.json`
-- Canlı Studio listesi (yalnız kimlik okuma; yazma yok)
-- `MEMORY.md` ve görevle ilgili journal girdileri (geçmiş bağlam, hedef seçimi değil)
+- The human request and explicit decisions
+- Brief, DOCX/PDF/Markdown and reference images under `data/imports/<proje>/`
+- The existing local repo and `default.project.json`, if any
+- The live Studio list (identity reading only; no writing)
+- `MEMORY.md` and task-related journal entries (past context, not target selection)
 
 ## Process
-1. **Kaynak envanteri çıkar.** Her dosyanın adını, rolünü ve okunabilirlik durumunu kaydet. Görselleri yalnız dosya adıyla değil içerikleriyle eşleştir.
-2. **Gerçekleri ayır.** `CONFIRMED`, `ASSUMPTION`, `OPEN_DECISION`, `OUT_OF_SCOPE` başlıkları altında gereksinimleri sınıflandır.
-3. **Çelişkileri listele.** Örneğin sword/axe adlandırması, para birimi, reset kapsamı veya eksik UI sekmesi gibi uyuşmazlıkları çözülmeden gizleme.
-4. **Hedef proje kilidi oluştur.** Şu alanları doldur:
-   - proje adı
-   - yeni/mevcut proje durumu
-   - yerel repo yolu
-   - `default.project.json` yolu
-   - place adı ve kimliği
-   - aktif Studio oturumu
-   - kaynak doğruluk modeli: `ROJO_SOURCE` veya açıkça onaylanmış `STUDIO_ONLY`
-5. Hedef kilidi eksikse `PLAN_ONLY` durumunda kal; hiçbir repo/Studio yazımı yapma.
-6. Normalize edilmiş intake özetini DESIGN_SPEC ve ANALYZE_GENRE'e devret.
+1. **Build the source inventory.** Record each file's name, role and readability status. Match images by their content, not only by file name.
+2. **Separate the facts.** Classify the requirements under the headings `CONFIRMED`, `ASSUMPTION`, `OPEN_DECISION`, `OUT_OF_SCOPE`.
+3. **List the contradictions.** Do not hide unresolved mismatches such as sword/axe naming, currency, reset scope or a missing UI tab.
+4. **Create the target project lock.** Fill in these fields:
+   - project name
+   - new/existing project status
+   - local repo path
+   - `default.project.json` path
+   - place name and ID
+   - active Studio session
+   - source-of-truth model: `ROJO_SOURCE` or an explicitly approved `STUDIO_ONLY`
+5. If the target lock is incomplete, stay in the `PLAN_ONLY` state; do not make any repo/Studio writes.
+6. Hand the normalized intake summary off to DESIGN_SPEC and ANALYZE_GENRE.
 
 ## Outputs
-- Tasarım dokümanının `Source Brief`, `Open Decisions` ve `Project Lock` bölümleri.
-- Kaynak envanteri ve çelişki listesi.
-- Çalışma modu: `PLAN_ONLY` veya `BUILD_APPROVED`.
+- The `Source Brief`, `Open Decisions` and `Project Lock` sections of the design document.
+- Source inventory and contradiction list.
+- Work mode: `PLAN_ONLY` or `BUILD_APPROVED`.
 
 ## Quality Bar
-- Girdi klasöründeki bütün dosyalar envantere girmiş olmalı.
-- Eski MEMORY/journal hedefi güncel hedef olarak kabul edilmemeli.
-- Hedef proje kilidi ve açık kullanıcı onayı olmadan yazma aracı çağrısı 0 olmalı.
-- Kritik belirsizlikler varsayımla kapatılmamalı.
+- All files in the input folder must be in the inventory.
+- An old MEMORY/journal target must not be accepted as the current target.
+- Write-tool calls without the target project lock and explicit user approval must be 0.
+- Critical ambiguities must not be closed with assumptions.
 
 ## Tools
-- Yerel dosya okuma/arama araçları
-- Roblox Studio MCP yalnız proje kimliğini salt okunur doğrulamak için
+- Local file read/search tools
+- Roblox Studio MCP only for read-only verification of the project identity
 
 ## Integration
-Pipeline'ın ilk adımıdır. Çıktısı ANALYZE_GENRE ve DESIGN_SPEC'e gider; proje kilidi BUILD_STUDIO'nun hard gate'idir.
+The first step of the pipeline. Its output goes to ANALYZE_GENRE and DESIGN_SPEC; the project lock is BUILD_STUDIO's hard gate.

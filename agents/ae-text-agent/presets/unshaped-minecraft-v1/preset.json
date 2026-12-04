@@ -1,7 +1,7 @@
 {
   "id": "unshaped-minecraft-v1",
   "version": 1,
-  "scope": "Unshaped Türkçe sosyal medya caption işleri; kullanıcı başka bir stil istemedikçe",
+  "scope": "Unshaped Turkish social media caption jobs; unless the user asks for a different style",
   "canvas": {
     "width": 1080,
     "height": 1920,
@@ -34,7 +34,7 @@
     "attackFrames": 2,
     "releaseFrames": 2,
     "geometricScale": 1.0,
-    "note": "Gerçek scale animasyonu uygulanmaz; dış parlama hafif büyüme hissi bırakır."
+    "note": "No real scale animation is applied; the outer glow leaves a slight sense of growth."
   },
   "layout": {
     "engine": "shared-baseline-real-bounds-v1",

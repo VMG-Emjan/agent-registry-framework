@@ -1,13 +1,13 @@
 # Skill: Edit Review
 
-**Serves:** Edit skorunun okunması → bir sonraki videoda TEK değişkenli iyileştirme.
+**Serves:** Reading the edit score → a SINGLE-variable improvement in the next video.
 
-**Golden rule:** Puanı kullanıcı verir. Agent puan uydurmaz, kendi kendini değerlendirmez, "bence 8" demez.
+**Golden rule:** The user gives the score. The agent does not invent scores, does not evaluate itself, does not say "I'd give it an 8".
 
 ## When to run
-Kullanıcı bir `{row}/edit_score.md` dosyasını doldurduğunu söyledi veya dosyada puan alanları dolu.
+The user said they filled in a `{row}/edit_score.md` file, or the score fields in the file are filled.
 
-## Form (build sonunda otomatik üretilir)
+## Form (generated automatically at the end of the build)
 
 ```
 ## 1. Ritim & sıra          Puan: __   Not: ...
@@ -18,47 +18,49 @@ Kullanıcı bir `{row}/edit_score.md` dosyasını doldurduğunu söyledi veya do
 ## Bir sonraki videoda düzeltilecek TEK şey:
 ```
 
-Host yolu: `%USERPROFILE%\Desktop\Veri Analizi\n8n\animal-rescue\{row}\edit_score.md`
-Dolu bir form ASLA üzerine yazılmaz.
+(English gloss of the form fields: 1. rhythm & order, 2. overlay & text layout, 3. framing & transitions, 4. music & audio; `Puan` = score, `Not` = note, `Ortalama` = average, last line = "the ONE thing to fix in the next video".)
+
+Host path: `%USERPROFILE%\Desktop\Veri Analizi\n8n\animal-rescue\{row}\edit_score.md`
+A filled-in form is NEVER overwritten.
 
 ## Steps
 
-### 1. Oku
-Formu ve aynı row'un `build.json`'ını birlikte oku — puan ile o videoda fiilen ne yapıldığı eşleşmeli.
+### 1. Read
+Read the form together with the same row's `build.json` — the score must match what was actually done in that video.
 
-### 2. En düşük ekseni seç
-Birden fazla eksen eşit düşükse kullanıcının "düzeltilecek TEK şey" satırı belirleyicidir. O da boşsa kullanıcıya sor.
+### 2. Pick the lowest axis
+If more than one axis is equally low, the user's "düzeltilecek TEK şey" (the ONE thing to fix) line decides. If that is also empty, ask the user.
 
-### 3. Tek değişken belirle
-Eksenden aksiyona harita — her satır TEK değişiklik:
+### 3. Define a single variable
+Map from axis to action — each row is a SINGLE change:
 
-| Düşen eksen | Muhtemel kök neden | Tek değişken |
+| Dropped axis | Likely root cause | Single variable |
 |---|---|---|
-| Ritim & sıra | Açılış zayıf / kapanış sönük | Sıra kuralı (hook metriği) veya kullanıcıdan farklı klip kesimi iste |
-| Ritim & sıra | Video uzun/kısa hissediyor | Klip sayısı veya kullanıcının kesim süresi — **kod kesmiyor**, kullanıcıya söyle |
-| Overlay & yazı | Caption okunmuyor / taşıyor | Punto, satır aralığı veya caption uzunluğu (28 karakter sınırı) |
-| Overlay & yazı | Başlık bandı bastırıyor | Band opaklığı / punto |
-| Kadraj & geçişler | Bulanık bant çok yer kaplıyor | **Kod değil kaynak sorunu** — dikey klip iste; kırpma önerisi kullanıcı kararı |
-| Kadraj & geçişler | Geçişler sert | Geçiş efekti ekleme önerisi (şu an düz kesim) |
-| Müzik & ses | Sessiz boşluk duyuluyor | Müzik KAPALI (kural 6b) — bed geri getirme. Tek değişken: klip içi duraklaması olmayan klip seç (`silencedetect` ile ölç) |
-| Müzik & ses | Klip sesi gürültülü/susuk | **Motora eleme kapısı EKLEME** (kural 6e, 2026-09-08 — ikincil eleme yasak). Tek değişken = başka klip seç |
+| Ritim & sıra (rhythm & order) | Weak opening / flat ending | Order rule (hook metric) or ask the user for a different clip cut |
+| Ritim & sıra (rhythm & order) | Video feels long/short | Number of clips or the user's cut duration — **the code does not cut**; tell the user |
+| Overlay & yazı (overlay & text) | Caption unreadable / overflowing | Font size, line spacing or caption length (28-character limit) |
+| Overlay & yazı (overlay & text) | Title band overpowering | Band opacity / font size |
+| Kadraj & geçişler (framing & transitions) | Blurred band takes up too much space | **A source problem, not code** — ask for a vertical clip; a crop suggestion is the user's decision |
+| Kadraj & geçişler (framing & transitions) | Transitions are harsh | Suggest adding a transition effect (currently a hard cut) |
+| Müzik & ses (music & audio) | Silent gap is audible | Music is OFF (rule 6b) — do not bring the bed back. Single variable: pick a clip without in-clip pauses (measure with `silencedetect`) |
+| Müzik & ses (music & audio) | Clip audio noisy/muted | **DO NOT ADD a filtering gate to the engine** (rule 6e, 2026-09-08 — secondary filtering is forbidden). Single variable = pick another clip |
 
-### 4. Uygula ve ölç
-- Değişikliği yap (server.js veya build parametresi).
-- **Aynı klip setiyle** yeni bir row'a build al — böylece fark editen değişiklikten gelir, kliplerden değil.
-- Kullanıcıdan yeni formu iste.
+### 4. Apply and measure
+- Make the change (server.js or a build parameter).
+- Build into a new row **with the same clip set** — so the difference comes from the edit change, not from the clips.
+- Ask the user for a new form.
 
-### 5. Karar
-| Sonuç | Aksiyon |
+### 5. Decide
+| Result | Action |
 |---|---|
-| Eksen yükseldi | Değişikliği kalıcı yap, `MEMORY.md`'ye "Confirmed Pattern" olarak yaz |
-| Eksen aynı/düştü | Değişikliği GERİ AL, `MEMORY.md`'ye "başarısız hipotez" olarak yaz, **DUR ve İNSAN'a sor** |
-| Aynı eksen 2 videoda üst üste düşük | DUR, kök nedeni raporla, kendi başına üçüncü denemeye geçme |
+| Axis rose | Make the change permanent, write it to `MEMORY.md` as a "Confirmed Pattern" |
+| Axis same/dropped | REVERT the change, write it to `MEMORY.md` as a "failed hypothesis", **STOP and ask a HUMAN** |
+| Same axis low in 2 consecutive videos | STOP, report the root cause, do not move on to a third attempt on your own |
 
-### 6. Logla
-`journal/entries/`: row, düşen eksen, yapılan tek değişiklik, sonuç. Key yazma.
+### 6. Log
+`journal/entries/`: row, dropped axis, the single change made, result. Do not write keys.
 
-## Tuzaklar
-- Aynı anda iki değişken oynatılırsa hangisinin işe yaradığı ölçülemez — geçmişte bu, düzeltmelerin whack-a-mole'a dönmesine yol açtı.
-- Bazı eksenler KOD ile çözülmez (kadraj = kaynak klip yatay, ritim = kullanıcının kesimi). Kök neden kaynaktaysa kod değiştirme, kullanıcıya söyle.
-- Kullanıcı sözlü olarak "şu kötüydü" derse forma yaz (kullanıcı adına puan uydurmadan, notu aktararak) ve öyle ilerle.
+## Pitfalls
+- If two variables are changed at once, it cannot be measured which one worked — in the past this turned fixes into whack-a-mole.
+- Some axes are not solved with CODE (framing = source clip is horizontal, rhythm = the user's cut). If the root cause is in the source, do not change code; tell the user.
+- If the user says verbally "that was bad", write it into the form (relaying the note, without inventing a score on the user's behalf) and proceed that way.

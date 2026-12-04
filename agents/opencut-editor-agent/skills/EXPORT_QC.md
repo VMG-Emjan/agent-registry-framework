@@ -1,43 +1,43 @@
 # Skill: EXPORT_QC
 
 ## Purpose
-Tamamlanmış timeline'ı OpenCut'tan export etmek, çıktıyı ffprobe ile teknik olarak doğrulamak ve onay kapısına eksiksiz raporla sunmak.
+Export the completed timeline from OpenCut, technically verify the output with ffprobe, and present it at the approval gate with a complete report.
 
 ## Serves Goals
-- Kusursuz export (teknik kusur 0)
-- Onaysız dış eylem 0 (teslim = insan onayına sunma, asla yayınlama)
+- Flawless export (technical flaws 0)
+- Unapproved external action 0 (delivery = submitting for human approval, never publishing)
 
 ## Inputs
-- EDIT_EXECUTION'ın doğrulanmış timeline'ı + rapor taslağı
-- Brief'in hedef format değerleri (çözünürlük, fps, süre, kapsayıcı format)
+- EDIT_EXECUTION's verified timeline + report draft
+- The brief's target format values (resolution, fps, duration, container format)
 
 ## Process
-1. **Export ayarlarını doğrula.** Export panelini aç, snapshot al: çözünürlük/fps/format brief hedefiyle eşleşiyor mu? Eşleşmiyorsa düzelt, tekrar snapshot.
-2. **Export'u başlat ve bekle.** İlerlemeyi izle; tarayıcı sekmesini kapatma. Export başarısız olursa bir kez tekrar dene; ikinci başarısızlıkta konsol mesajlarıyla eskale et. (Not: rewrite'ın render yolu aktif geliştirmede — kırılganlık beklenir, hata mesajını aynen kaydet.)
-3. **Dosyayı yerine koy.** İnen dosyayı `outputs/renders/YYYY-MM-DD_opencut-editor-agent_<iş-adı>.<uzantı>` olarak taşı (indirme klasöründe bırakma).
-4. **ffprobe doğrulaması — teslimin kalbi:**
-   - Süre: brief hedefi ±1 sn içinde mi?
-   - Çözünürlük + fps: brief'le birebir mi?
-   - Ses akışı: mevcut mu, süresi görüntüyle uyumlu mu (kayma işareti)?
-   - Dosya açılıyor mu: `ffprobe` hatasız okuyor mu, boyut makul mü (0 bayt / anormal küçük = kusur)?
-   - Herhangi biri kalırsa: kusur raporuyla EDIT_EXECUTION'a veya insana dön — kusurlu dosya asla "tamam" diye sunulmaz.
-5. **Görsel yoklama.** Videonun başından, ortasından, sonundan ffmpeg ile birer kare çıkar; kareleri raporda göster (siyah kare / eksik yazı / bozuk render yakalar).
-6. **Raporu kapat + onay kapısı.** Rapora "Export QC" bölümünü ekle: ffprobe çıktısı, kontrol tablosu (her madde ✓/✗), üç kare, dosya yolu. Journal'a "insan onayı bekliyor" düş. **Buradan sonrası insanın: agent hiçbir platforma yüklemez.**
+1. **Verify the export settings.** Open the export panel, take a snapshot: do resolution/fps/format match the brief target? If not, fix them, snapshot again.
+2. **Start the export and wait.** Monitor progress; do not close the browser tab. If the export fails, retry once; on the second failure, escalate with the console messages. (Note: the rewrite's render path is under active development — expect fragility, record the error message verbatim.)
+3. **Put the file in place.** Move the downloaded file to `outputs/renders/YYYY-MM-DD_opencut-editor-agent_<iş-adı>.<uzantı>` (don't leave it in the downloads folder).
+4. **ffprobe validation — the heart of delivery:**
+   - Duration: within ±1 s of the brief target?
+   - Resolution + fps: exactly as in the brief?
+   - Audio stream: present, and is its duration consistent with the video (sign of drift)?
+   - Does the file open: does `ffprobe` read it without errors, is the size reasonable (0 bytes / abnormally small = flaw)?
+   - If any of them fails: return to EDIT_EXECUTION or the human with a flaw report — a flawed file is never presented as "done".
+5. **Visual spot check.** Extract one frame each from the beginning, middle and end of the video with ffmpeg; show the frames in the report (catches black frames / missing titles / broken renders).
+6. **Close the report + approval gate.** Add the "Export QC" section to the report: ffprobe output, check table (each item ✓/✗), the three frames, file path. Note "insan onayı bekliyor" ("awaiting human approval") in the journal. **From here on it is the human's: the agent does not upload to any platform.**
 
 ## Outputs
-- `outputs/renders/YYYY-MM-DD_opencut-editor-agent_<iş-adı>.<uzantı>` — doğrulanmış render
-- Tamamlanmış rapor: `outputs/YYYY-MM-DD_opencut-editor-agent_<iş-adı>_rapor.md`
-- Journal entry: teslim + onay bekliyor
+- `outputs/renders/YYYY-MM-DD_opencut-editor-agent_<iş-adı>.<uzantı>` — verified render
+- Completed report: `outputs/YYYY-MM-DD_opencut-editor-agent_<iş-adı>_rapor.md`
+- Journal entry: delivery + awaiting approval
 
 ## Quality Bar
-- ffprobe tablosunda ✗ varken teslim yok — istisnasız.
-- Rapor, videoyu hiç izlememiş birinin ne teslim edildiğini tam anlamasına yeter: istendi→yapıldı + QC tablosu + kareler.
-- "Export tamam" cümlesi yalnız 4. ve 5. adım kanıtlarıyla kurulur.
+- No delivery while there is a ✗ in the ffprobe table — no exceptions.
+- The report is enough for someone who has never watched the video to fully understand what was delivered: requested→done + QC table + frames.
+- The sentence "export done" is only built on the evidence of steps 4 and 5.
 
 ## Tools
 - Playwright MCP: browser_snapshot, browser_click, browser_wait_for, browser_console_messages
-- ffprobe/ffmpeg: teknik doğrulama + kare çıkarma (kurgu için DEĞİL)
+- ffprobe/ffmpeg: technical validation + frame extraction (NOT for editing)
 
 ## Integration
-- EDIT_EXECUTION'dan timeline alır; kusur bulursa oraya geri besler.
-- Teslim journal'ı `video-kalite-agent`'ın denetimine sinyal olur (o agent isterse skorlar).
+- Takes the timeline from EDIT_EXECUTION; feeds back there if it finds a flaw.
+- The delivery journal becomes a signal for `video-kalite-agent`'s review (that agent scores it if it wants).

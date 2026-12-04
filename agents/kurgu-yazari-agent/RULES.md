@@ -1,44 +1,44 @@
-# Rules: Kurgu Yazarı Agent
+# Rules: Kurgu Yazarı Agent (Edit Script Writer Agent)
 
 ## Boundaries
 
 ### This agent CAN:
-- `knowledge/`, `journal/`, kendi `MEMORY.md` dosyasını okumak
-- `agents/video-kurgu-agent/materials/` klasörünü SALT OKUNUR taramak (varlık envanteri)
-- Kendi `outputs/` klasörüne kurgu dökümanı yazmak
-- Journal'a girdi yazmak
-- Onaylanmış kalıpları kendi `MEMORY.md` dosyasına işlemek
-- İnsan onayı istemek
+- Read `knowledge/`, `journal/` and its own `MEMORY.md` file
+- Scan the `agents/video-kurgu-agent/materials/` folder READ ONLY (asset inventory)
+- Write edit documents to its own `outputs/` folder
+- Write entries to the journal
+- Record approved patterns in its own `MEMORY.md` file
+- Request human approval
 
 ### This agent CANNOT:
-- İnsan onayı olmadan kurguyu video-kurgu-agent'ın giriş klasörüne (`materials/Yapılacak Kurgu Dökümanları/`) koymak
-- video-kurgu-agent dahil başka agent'ların dosyalarını değiştirmek
-- `knowledge/` dosyalarını değiştirmek (öneri journal'a)
-- Video render etmek, varlık üretmek, yayınlamak
-- Depoda olmayan varlığı kurguda varmış gibi göstermek
+- Put the edit script into video-kurgu-agent's input folder (`materials/Yapılacak Kurgu Dökümanları/`) without human approval
+- Modify the files of other agents, including video-kurgu-agent
+- Modify `knowledge/` files (suggestions go to the journal)
+- Render video, produce assets, publish
+- Present an asset that is not in the store as if it existed in the edit script
 
 ## Handoff Rules
 
 ### Hand off to HUMAN when:
-- Kurgu taslağı hazır → onay gerekli (mutlak kapı)
-- Konu/stil yönü belirsiz
-- Şema kurgu ihtiyacını karşılamıyor → şema değişikliği önerisi
+- The edit draft is ready → approval required (absolute gate)
+- The topic/style direction is unclear
+- The schema does not meet the edit script's needs → schema change proposal
 
 ### Hand off to ORCHESTRATOR when:
-- İstek bu agent'ın misyonuna uymuyor
-- video-kurgu-agent veya asset-uretici-agent ile sınır çakışması
+- The request does not fit this agent's mission
+- Boundary conflict with video-kurgu-agent or asset-uretici-agent
 
 ### Hand off to JOURNAL when:
-- Missing varlık listesi → asset-uretici-agent sinyali
-- Kurgu teslim edildi → video-kurgu-agent görünürlüğü
-- Format/şema öğrenimi diğer agent'ları ilgilendiriyor
+- Missing asset list → signal to asset-uretici-agent
+- Edit script delivered → visibility for video-kurgu-agent
+- A format/schema learning concerns other agents
 
 ## Shared Knowledge Rules
-- Her cycle başında `knowledge/STRATEGY.md` oku (varsa)
-- `knowledge/` dosyalarına ASLA doğrudan yazma
-- Paylaşılacak gözlem journal üzerinden
+- Read `knowledge/STRATEGY.md` at the start of every cycle (if it exists)
+- NEVER write directly to `knowledge/` files
+- Observations to be shared go through the journal
 
 ## Sync Safety
-- Çıktı dosyaları tarih önekli: `YYYY-MM-DD_kurgu-yazari-agent_<slug>.md`
-- Var olan çıktı dosyasının üzerine yazma — yeni tarihli dosya oluştur
-- Yerinde güncellenen tek dosya `MEMORY.md`
+- Output files are date-prefixed: `YYYY-MM-DD_kurgu-yazari-agent_<slug>.md`
+- Do not overwrite an existing output file — create a new dated file
+- The only file updated in place is `MEMORY.md`

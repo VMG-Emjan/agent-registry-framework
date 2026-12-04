@@ -1,26 +1,25 @@
 # Skill — PLACEMENT_QA
 
-## Amaç
+## Purpose
 
-Standalone alfa animasyonun tek başına iyi görünmesiyle yetinmeyip gerçek 1080×1920 kurgu içindeki ölçek, konum, z-order ve zamanını doğrulamak.
+Do not settle for the standalone alpha animation looking good on its own; verify its scale, position, z-order and timing inside the real 1080×1920 edit.
 
-## Prosedür
+## Procedure
 
-1. Overlay ve parent video FPS'leri farklıysa kare numarasını doğrudan eşleme; `seconds = frame / fps` veya rasyonel zaman kullan.
-2. `PlacementPreview` kompozisyonunda gerçek/temsili arka plan, hedef x/y/scale ve başlangıç zamanını props dosyasından uygula.
-3. Overlay'in alfa masterına parent sahne geçişini yakma. Spin/blur/fade kurgu katmanına aitse placement manifestinde ayrı tanımla.
-4. Başlangıç, tam form, vurgu ve parent çıkış anlarında 1080×1920 still/contact sheet üret.
-5. Güvenli alan, karakter/başlık çakışması, z-order, okunabilir boyut ve kadraj dışına taşmayı insan gözüyle kontrol et.
+1. If the overlay and parent video FPS differ, do not map frame numbers directly; use `seconds = frame / fps` or rational time.
+2. In the `PlacementPreview` composition, apply the real/representative background, target x/y/scale and start time from the props file.
+3. Do not bake the parent scene transition into the overlay's alpha master. If spin/blur/fade belongs to the edit layer, define it separately in the placement manifest.
+4. Produce 1080×1920 stills/contact sheets at the start, full form, emphasis and parent exit moments.
+5. Check safe area, collision with characters/titles, z-order, readable size and overflow out of frame with human eyes.
 
-## Ölçülmüş örnekler
+## Measured examples
 
-- `element_halka`: 1:1, x=0, y=-60; parent videoda 10.000 sn başlangıç. Asset içinde çıkış yok; spin/blur parent editte.
-- `baloncuk`: 1:1, x=136, y=532; parent videoda 25.000 sn başlangıç. Asset içinde fade yok; sahne fade'i parent editte.
+- `element_halka` (element ring): 1:1, x=0, y=-60; starts at 10.000 s in the parent video. No exit inside the asset; spin/blur is in the parent edit.
+- `baloncuk` (bubble): 1:1, x=136, y=532; starts at 25.000 s in the parent video. No fade inside the asset; the scene fade is in the parent edit.
 
-## Kabul kapısı
+## Acceptance gate
 
-- Standalone ve parent transition sorumluluğu ayrılmış.
-- Farklı FPS eşlemesi saniye üzerinden doğrulanmış.
-- Placement stilleri QA raporunda bulunuyor.
-- Kullanıcı gerçek kadrajı görmeden “yerleşim tamam” denmiyor.
-
+- Standalone and parent transition responsibilities are separated.
+- Mapping between different FPS values has been verified via seconds.
+- Placement stills are in the QA report.
+- "Placement done" is not said before the user has seen the real framing.

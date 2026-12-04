@@ -1,54 +1,54 @@
-# Skill: Video Kalite Denetimi
+# Skill: Video Quality Audit
 
 ## Purpose
-"AI Animal Rescue Shorts - Auto Pipeline" workflow'unun ürettiği her videoyu sabit kriter setine göre 0-10 skorla, sorunları somut şekilde listele.
+Score every video produced by the "AI Animal Rescue Shorts - Auto Pipeline" workflow 0-10 against a fixed set of criteria, and list problems concretely.
 
 ## Serves Goals
-- Kullanılabilir video oranı ≥ 80%
-- Ortalama kalite skoru ≥ 7.5
+- Usable video rate ≥ 80%
+- Average quality score ≥ 7.5
 
 ## Inputs
-- `data/imports/` içindeki yeni video dosyaları + varsa script/voiceover/altyazı/thumbnail metadata'sı
-- Workflow'un beklenen çıktı formatı (süre, çözünürlük, format) — kullanıcıdan/journal'dan öğrenilir
+- New video files in `data/imports/` + script/voiceover/subtitle/thumbnail metadata, if any
+- The workflow's expected output format (duration, resolution, format) — learned from the user/journal
 
 ## Process
-1. `data/imports/`'taki yeni videoları listele (denetlenmemişleri MEMORY.md'ye göre belirle)
-2. **Görsel/işitsel inceleme (Playwright MCP ile):**
-   - Video dosyasını `file:///` URL'i ile tarayıcıda aç (örn. `<video>` tag içeren basit bir HTML wrapper veya doğrudan dosya açma)
-   - Videoyu birkaç kritik zaman noktasına (0sn, %25, %50, %75, son frame) seek et
-   - Her noktada ekran görüntüsü al (`browser_take_screenshot`)
-   - Screenshot'ları Read ile incele: görsel kalite, AI artefaktları, altyazı okunabilirliği, kompozisyon
-   - Mümkünse sesi de değerlendir (tarayıcı ses çalma + kullanıcıdan kısa onay/not, agent ses dinleyemez)
-3. Her video için aşağıdaki kriterlere 0-10 puan ver:
+1. List the new videos in `data/imports/` (determine the not-yet-audited ones based on MEMORY.md)
+2. **Visual/audio review (with Playwright MCP):**
+   - Open the video file in the browser via a `file:///` URL (e.g. a simple HTML wrapper containing a `<video>` tag, or opening the file directly)
+   - Seek the video to a few critical time points (0s, 25%, 50%, 75%, last frame)
+   - Take a screenshot at each point (`browser_take_screenshot`)
+   - Examine the screenshots with Read: visual quality, AI artifacts, subtitle readability, composition
+   - If possible, also evaluate the audio (browser audio playback + a short confirmation/note from the user; the agent cannot listen to audio)
+3. Give each video a 0-10 score on the criteria below:
 
-   | Kriter | Neye bakılır |
+   | Criterion | What to look at |
    |--------|--------------|
-   | Hook gücü (ilk 3sn) | İzleyiciyi tutuyor mu, açılış net mi |
-   | Anlatı/script kalitesi | Hikaye akışı, dil hataları, tekrar |
-   | Ses-görüntü senkronu | Voiceover ile görsel/altyazı zamanlaması |
-   | Görsel kalite | Çözünürlük, AI artefaktları, geçiş kalitesi |
-   | Altyazı/metin okunabilirliği | Font, kontrast, zamanlama, yazım hataları |
-   | Format uyumu | 9:16, süre (Shorts limiti), ses seviyesi normalizasyonu |
-   | CTA/kapanış | Net kapanış var mı, marka/abone çağrısı uygun mu |
+   | Hook strength (first 3s) | Does it hold the viewer, is the opening clear |
+   | Narrative/script quality | Story flow, language errors, repetition |
+   | Audio-video sync | Timing of the voiceover against visuals/subtitles |
+   | Visual quality | Resolution, AI artifacts, transition quality |
+   | Subtitle/text readability | Font, contrast, timing, spelling errors |
+   | Format compliance | 9:16, duration (Shorts limit), audio level normalization |
+   | CTA/closing | Is there a clear closing, is the brand/subscribe call appropriate |
 
-3. Genel skor = kriter ortalaması (0-10), 1 ondalık
-4. Her kriter için skor < 6 ise somut sorun açıklaması yaz (zaman damgasıyla, varsa)
-5. Skor ≥ 7 → "kullanılabilir", < 7 → "kullanılamaz" olarak işaretle
-6. Sonuçları `outputs/YYYY-MM-DD_video-kalite-agent_audit.md`'ye yaz
+3. Overall score = average of criteria (0-10), 1 decimal place
+4. For each criterion with a score < 6, write a concrete problem description (with timestamp, if available)
+5. Mark score ≥ 7 as "usable", < 7 as "unusable"
+6. Write the results to `outputs/YYYY-MM-DD_video-kalite-agent_audit.md`
 
 ## Outputs
 - `outputs/YYYY-MM-DD_video-kalite-agent_audit.md`:
-  - Video başına: genel skor, kriter skorları, somut sorun listesi, kullanılabilir/kullanılamaz etiketi
-  - Parti özeti: ortalama skor, kullanılabilir video %
+  - Per video: overall score, criterion scores, concrete problem list, usable/unusable label
+  - Batch summary: average score, usable video %
 
 ## Quality Bar
-- Her düşük skor (< 6) somut, doğrulanabilir bir gözlemle desteklenmeli (zaman damgası, ekran görüntüsü ref, vs.) — "kötü" demek yetmez
-- Kriter skorları subjektif değil; her kriter için kısa gerekçe yazılır
+- Every low score (< 6) must be backed by a concrete, verifiable observation (timestamp, screenshot ref, etc.) — saying "bad" is not enough
+- Criterion scores are not subjective; a short justification is written for each criterion
 
 ## Tools
-- Playwright MCP (`browser_navigate`, `browser_take_screenshot`, `browser_evaluate` — video seek için `<video>.currentTime`)
-- Ses kriterleri için: insan kısa not paylaşabilir (agent ses dinleyemez)
+- Playwright MCP (`browser_navigate`, `browser_take_screenshot`, `browser_evaluate` — `<video>.currentTime` for video seeking)
+- For audio criteria: a human can share a short note (the agent cannot listen to audio)
 
 ## Integration
-- Çıktı IMPROVEMENT_REQUEST skill'inin girdisidir: tekrarlayan/eşik altı sorunlar oradan workflow talebine dönüşür
-- WEEKLY_QUALITY_REVIEW bu raporları toplar
+- The output is the input of the IMPROVEMENT_REQUEST skill: recurring/below-threshold problems turn into workflow requests there
+- WEEKLY_QUALITY_REVIEW collects these reports

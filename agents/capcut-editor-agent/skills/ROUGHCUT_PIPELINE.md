@@ -1,27 +1,27 @@
 # Skill: ROUGHCUT_PIPELINE
 
 ## Purpose
-Bu skill bir işaretçidir. Tüm çalışan mantık, komutlar ve tuzaklar Claude Code skill'inde:
+This skill is a pointer. All the working logic, commands and pitfalls are in the Claude Code skill:
 
 **`.claude/skills/capcut-jianying-roughcut/SKILL.md`**
 
 ## Serves Goals
-Hepsi — bu agent'ın teknik temeli o skill'dir.
+All of them — that skill is this agent's technical foundation.
 
-## İçindekiler (özet)
+## Contents (summary)
 
-| Bölüm | Ne var |
+| Section | What it covers |
 |---|---|
-| Şifreleme yaşam döngüsü | Jianying kapalıyken yaz / kapanınca şifrelenir → draft tek yönlü artefakt |
-| Manuel mod | Otomatik kurgu 1/5 aldı; varsayılan `init` + `revise` |
-| Patch sözlüğü | Türkçe cümle → op eşlemesi (zoom/cut/insert/speed/caption/text/marker) |
-| roughcut.json sözleşmesi | µs zaman tabanı, kare snap, süre-hız tutarlılığı |
-| Ölçülebilen/ölçülemeyen | Kesim ritmi ölçülür; **zoom oranı ölçülemez** |
-| Tuzaklar | 8 kalem — deepcopy, kare hizası, görünmez cut, AAC sapması, PowerShell tırnak |
-| Güvenlik | Jianying açıkken yazma, üzerine yazma, yarım revizyon yasakları |
-| Mimari ayrım | models (sözleşme) / decision (karar) / builder (editör) |
+| Encryption lifecycle | Write while Jianying is closed / it encrypts when closed → the draft is a one-way artifact |
+| Manual mode | Automatic editing got 1/5; default is `init` + `revise` |
+| Patch dictionary | Turkish sentence → op mapping (zoom/cut/insert/speed/caption/text/marker) |
+| roughcut.json contract | µs time base, frame snap, duration-speed consistency |
+| Measurable/unmeasurable | Cut rhythm is measured; **zoom ratio cannot be measured** |
+| Pitfalls | 8 items — deepcopy, frame alignment, invisible cut, AAC drift, PowerShell quoting |
+| Safety | Prohibitions on writing while Jianying is open, overwriting, half revisions |
+| Architectural separation | models (contract) / decision (decision) / builder (editor) |
 
-## Komut özeti
+## Command summary
 
 ```powershell
 $RC = '...\c-users-user-desktop-capcut-pro\work\.venv\Scripts\roughcut-agent.exe'
@@ -32,7 +32,7 @@ $RC = '...\c-users-user-desktop-capcut-pro\work\.venv\Scripts\roughcut-agent.exe
 ```
 
 ## Quality Bar
-Detay için SKILL.md oku. Kısa hali: Jianying kapalı olacak, her revizyon yeni sürüm, doğrulama tamamı yeşil olmadan teslim yok, ölçülmemiş sayı yazılmaz.
+Read SKILL.md for details. Short version: Jianying must be closed, every revision is a new version, no delivery unless validation is entirely green, no unmeasured number is written.
 
 ## Integration
-`PROJECT_INIT`, `REVISION_APPLY`, `STYLE_EXTRACT`, `DELIVER_QC` — dördü de bu skill'deki komutları ve kuralları kullanır.
+`PROJECT_INIT`, `REVISION_APPLY`, `STYLE_EXTRACT`, `DELIVER_QC` — all four use the commands and rules in this skill.

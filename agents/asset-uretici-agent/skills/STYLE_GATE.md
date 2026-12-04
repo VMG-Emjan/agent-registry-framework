@@ -1,18 +1,18 @@
 # STYLE_GATE
 
-## Amaç
-Adayları stil referanslarına karşı puanlamak; insana temiz seçim sunmak. Serves: Stil tutarlılığı + onaysız depo girişi 0.
+## Purpose
+Score candidates against the style references; present the human with a clean choice. Serves: Style consistency + 0 unapproved store entries.
 
-## Adımlar
-1. Karşılaştırma sayfası üret: adaylar + aynı kategoriden 3 mevcut varlık yan yana tek PNG (ffmpeg hstack/vstack).
-2. Puanla (aday başına, 10):
-   - Palet uyumu (mevcut varlıklarla renk ailesi) — 3
-   - Pixel yoğunluğu (aynı grid hissi; 32px karakter yanında 256px detay sırıtır) — 3
-   - Çizgi dili (1px outline var/yok tutarlılığı) — 2
-   - Kimlik (varyantsa: aynı karakter okunuyor mu) — 2
-3. ≥7 alan adayları insana sun (karşılaştırma sayfasıyla); hiçbiri ≥7 değilse yeni prompt turu (max 2) → sonra eskalasyon.
-4. İnsan seçti → dosyayı kategori kuralı adıyla `../video-kurgu-agent/materials/<kategori>/` içine kopyala + journal'a teslim notu.
-5. İnsan reddetti → red nedeni MEMORY.md'ye (prompt kalıbı güncelle).
+## Steps
+1. Produce a comparison page: candidates + 3 existing assets from the same category side by side in a single PNG (ffmpeg hstack/vstack).
+2. Score (per candidate, out of 10):
+   - Palette match (color family vs. existing assets) — 3
+   - Pixel density (same grid feel; 256px detail sticks out next to a 32px character) — 3
+   - Line language (consistency of 1px outline present/absent) — 2
+   - Identity (if a variant: does it read as the same character) — 2
+3. Present candidates scoring ≥7 to the human (with the comparison page); if none is ≥7, a new prompt round (max 2) → then escalation.
+4. Human picked → copy the file with the category-rule name into `../video-kurgu-agent/materials/<kategori>/` (category) + a delivery note in the journal.
+5. Human rejected → rejection reason into MEMORY.md (update the prompt pattern).
 
-## Mutlak kural
-İnsan seçimi olmadan materials/'a dosya GİRMEZ. Skor kaç olursa olsun.
+## Absolute rule
+NO file ENTERS materials/ without a human selection. No matter what the score is.

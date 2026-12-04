@@ -1,35 +1,35 @@
 # final-sablonlar
 
-Buraya **kendi bitirdiğin** (elle kurguladığın) videoları at. Agent bunları okur, ölçer, kurgu ritmini öğrenir.
+Drop the videos **you finished yourself** (edited by hand) here. The agent reads them, measures them, and learns your editing rhythm.
 
-## Nasıl kullanılır
+## How to use
 
-1. Bitmiş videoyu bu klasöre kopyala (mp4 / mov / mkv / webm)
-2. "şablonu güncelle" de
-3. Agent `STYLE_EXTRACT` çalıştırır, `outputs/style_report.json` + markdown özet üretir
+1. Copy the finished video into this folder (mp4 / mov / mkv / webm)
+2. Say "şablonu güncelle" ("update the template")
+3. The agent runs `STYLE_EXTRACT` and produces `outputs/style_report.json` + a markdown summary
 
-## Ne ölçülüyor
+## What is measured
 
-| Ölçü | Anlamı |
+| Measure | Meaning |
 |---|---|
-| Medyan plan süresi | Tipik kesim aralığın |
-| Dakikada kesim | Kurgu temposun |
-| Hızlı plan oranı (<1sn) | Ne kadar sık şok kesim yapıyorsun |
-| Uzun plan oranı (>6sn) | Nefes alma payı |
-| Açılış plan süresi | İlk 5 saniyeyi nasıl kurguluyorsun |
+| Median shot length | Your typical cut interval |
+| Cuts per minute | Your editing tempo |
+| Fast shot ratio (<1s) | How often you make shock cuts |
+| Long shot ratio (>6s) | Breathing room |
+| Opening shot length | How you edit the first 5 seconds |
 
-## Ne ÖLÇÜLEMİYOR (dürüst sınır)
+## What CANNOT be measured (honest limit)
 
-- **Zoom oranı ve kadraj kaymaları** — bitmiş kareden güvenilir çıkarılamaz, uydurma sayı üretmez
-- Geçiş/efekt tipleri
-- Kesimin ses mi görüntü mü tarafından motive edildiği
+- **Zoom ratio and framing shifts** — cannot be reliably extracted from a finished frame; no made-up numbers are produced
+- Transition/effect types
+- Whether a cut was motivated by the audio or the picture
 
-Bunlar için ya tarif edersin ("hep %118 zoom kullanırım"), ya da revizyon geçmişinden zamanla öğrenilir.
+For these, either you describe them ("I always use 118% zoom"), or they are learned over time from the revision history.
 
-## Kaç video gerekli
+## How many videos are needed
 
-En az **3**. Tek videodan "senin tarzın bu" denmez — o video o içeriğe özel olabilir.
+At least **3**. "This is your style" is not concluded from a single video — that video may be specific to its content.
 
-## Agent bu dosyalara dokunmaz
+## The agent does not touch these files
 
-Sadece okur. Değiştirmez, silmez, taşımaz.
+It only reads them. It does not modify, delete or move them.

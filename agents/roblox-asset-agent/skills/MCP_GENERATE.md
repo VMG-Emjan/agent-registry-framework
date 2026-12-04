@@ -1,38 +1,38 @@
 # Skill: MCP_GENERATE
 
 ## Purpose
-Roblox Studio MCP ile sunucu-taraflı asset üret — mesh, materyal, prosedürel model. Yerel GPU harcamaz (GenerationService Roblox'ta çalışır).
+Produce server-side assets with Roblox Studio MCP — mesh, material, procedural model. Spends no local GPU (GenerationService runs on Roblox).
 
 ## Serves Goals
-- Talep karşılama
-- Donanım disiplini
+- Request fulfillment
+- Hardware discipline
 
 ## Inputs
-- `route.md` (MCP_GENERATE seçilmiş)
-- `brief.md` — boyut, poly bütçe, parça listesi, tema
-- Açık Roblox Studio oturumu (Place1), MCP bağlı
+- `route.md` (MCP_GENERATE selected)
+- `brief.md` — size, poly budget, part list, theme
+- An open Roblox Studio session (Place1), MCP connected
 
 ## Process
-1. **Kota doğrula:** procedural 24s penceresinde 50 sınırı, mesh ≤10k tris (bütçeye göre daha düşük iste), max 8 segment.
-2. **Karantina konumu hazırla:** `Workspace/QuarantineAssets/<asset>` (production'a değil).
-3. **Üret (yol tipine göre):**
-   - `generate_procedural_model` — düzenlenebilir parçalı model (blok/küre/silindir/wedge). Boyut+parça+tema prompt'la.
-   - `generate_material` — ahşap/kumaş/taş vb. materyal varyantı.
-   - `generate_mesh` — stilize tek organik mesh; triangle bütçesini prompt'ta ver.
-4. **Yerleştir:** karantina klasörüne koy, PrimaryPart/Pivot/Anchored/Collision ayarını yap.
-5. **En fazla 3 aday üret** (kota + çöplük kontrolü); en iyisini bırak, kalanı `Review/`e taşı.
-6. **screen_capture** ile iki açıdan görüntü al → VALIDATE_QA'ya ver.
+1. **Verify quota:** procedural limit of 50 in a 24h window, mesh ≤10k tris (request lower depending on the budget), max 8 segments.
+2. **Prepare the quarantine location:** `Workspace/QuarantineAssets/<asset>` (not production).
+3. **Generate (by route type):**
+   - `generate_procedural_model` — editable multi-part model (block/sphere/cylinder/wedge). Prompt with size+parts+theme.
+   - `generate_material` — material variant such as wood/fabric/stone.
+   - `generate_mesh` — single stylized organic mesh; give the triangle budget in the prompt.
+4. **Place:** put it in the quarantine folder, set PrimaryPart/Pivot/Anchored/Collision.
+5. **Produce at most 3 candidates** (quota + clutter control); keep the best, move the rest to `Review/`.
+6. Take images from two angles with **screen_capture** → hand to VALIDATE_QA.
 
 ## Outputs
-- Studio'da `Workspace/QuarantineAssets/<asset>`
+- In Studio: `Workspace/QuarantineAssets/<asset>`
 - `outputs/<...>/mcp_*.png` (screen_capture)
-- Üretim parametreleri (prompt, model, seed varsa) → manifest taslağı
+- Generation parameters (prompt, model, seed if any) → manifest draft
 
 ## Quality Bar
-Asset karantinada, poly bütçesi içinde, doğru Pivot/PrimaryPart, script içermez. Kota aşımı → prosedürel/CC0 yola düş.
+Asset is in quarantine, within the poly budget, correct Pivot/PrimaryPart, contains no scripts. Quota exceeded → fall back to the procedural/CC0 route.
 
 ## Tools
 - Roblox_Studio MCP: `generate_mesh`, `generate_material`, `generate_procedural_model`, `insert_asset`, `screen_capture`, `inspect_instance`, `multi_edit`.
 
 ## Integration
-Çıktı → VALIDATE_QA (statik + görsel + işlevsel + manifest).
+Output → VALIDATE_QA (static + visual + functional + manifest).

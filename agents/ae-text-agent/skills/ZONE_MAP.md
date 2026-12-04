@@ -1,62 +1,62 @@
 # Skill: ZONE_MAP
 
 ## Purpose
-Yazının nereye konacağını **videodan ölçerek** belirlemek: kurgunun zaten boş bıraktığı
-panelleri bulmak, kalan sahnelerde en boş yatay bandı taramak.
+Determine where the text goes **by measuring the video**: find the panels the edit
+already left empty, and scan for the emptiest horizontal band in the remaining scenes.
 
 ## Serves Goals
-- Yerleşim ölçülmüş olsun (ölçülmemiş zone 0, mutlak)
-- Yazı okunur kalsın
+- Placement must be measured (unmeasured zones 0, absolute)
+- Text must stay readable
 
 ## Inputs
 - Final video
-- WORD_SCRIPT'ten konuşma pencereleri (hangi aralıkta yazı olacak)
-- Kullanıcının yerleşim tercihi ("karakterin üstüne", "boş çerçevelere", "alta")
+- Speech windows from WORD_SCRIPT (which interval will have text)
+- The user's placement preference ("karakterin üstüne" (above the character), "boş çerçevelere" (in the empty frames), "alta" (at the bottom))
 
 ## Process
-1. **Panel tespiti:** `find_zones.py boxes FINAL.mp4`
-   Düz koyu dikdörtgenleri bbox + **görünür kare aralığıyla** verir.
-   - `FULL-FRAME` etiketli sonuç intro/outro kartıdır, caption evi değil.
-   - Panel **çok kısaysa (≲2s)** caption evi olamaz — not et, geç.
-2. **Boş bant taraması:** her konuşma penceresi için ayrı ayrı
-   `find_zones.py bands FINAL.mp4 T0 T1 [yükseklik]`
-   Pencere boyunca **worst-case** kenar enerjisi kullanır; shot ortasında beliren
-   bir ikon yüzünden yazının altında kalmasını engeller.
-3. Sonuçları karşılaştır:
-   - Farklı pencereler **farklı** bantlar veriyorsa → sahne başına zone.
-   - Hepsi **aynı** bandı veriyorsa → **tek zone**. Yazının yer değiştirmemesi
-     okunurluk açısından daha iyi; sırf zone tanımlayabiliyoruz diye gezdirme.
-4. Kullanıcının tercihini ölçümle eşle. "Karakterin üstüne" = karakterin kafasının
-   üstünde kalan, üstteki overlay panellerin altındaki bant — tarama bunu zaten
-   en boş bant olarak veriyor.
-5. Zone tablosunu yaz: her zone bir merkez `(x, y)` + maksimum kutu `(w, h)`,
-   artı `zoneAt` ile hangi zaman aralığında geçerli olduğu.
-6. Panel içine yazılıyorsa kutuyu panelden dar tut (kenar payı), merkez panelin merkezi.
-7. Texture/glow presetinde zone seçildikten sonra kelime başına konum düzeltmesi yapma.
-   `TEXTURE_GLOW_LAYOUT` bütün caption union bbox'ını zone merkezine otomatik yerleştirir.
+1. **Panel detection:** `find_zones.py boxes FINAL.mp4`
+   Returns flat dark rectangles with bbox + **visible frame range**.
+   - A result labelled `FULL-FRAME` is an intro/outro card, not a caption home.
+   - If a panel is **very short (≲2s)** it cannot be a caption home — note it and move on.
+2. **Empty-band scan:** separately for each speech window,
+   `find_zones.py bands FINAL.mp4 T0 T1 [height]`
+   It uses the **worst-case** edge energy across the window; this prevents text ending up under
+   an icon that appears mid-shot.
+3. Compare the results:
+   - If different windows give **different** bands → one zone per scene.
+   - If they all give the **same** band → **a single zone**. Text that does not move around is better
+     for readability; do not move it around just because we can define zones.
+4. Match the user's preference to the measurement. "Karakterin üstüne" (above the character) = the band that stays
+   above the character's head and below the overlay panels at the top — the scan already returns this
+   as the emptiest band.
+5. Write the zone table: each zone has a centre `(x, y)` + maximum box `(w, h)`,
+   plus `zoneAt` stating the time range in which it is valid.
+6. If writing inside a panel, keep the box narrower than the panel (margin), centred on the panel's centre.
+7. In the texture/glow preset, do not make per-word position corrections after the zone is chosen.
+   `TEXTURE_GLOW_LAYOUT` automatically places the whole caption union bbox at the zone centre.
 
 ## Outputs
-- `captions.json` içindeki `zones` ve `zoneAt` blokları
-- Rapora: her zone'un hangi ölçümden geldiği (panel bbox'ı mı, bant taraması mı) + sayılar
+- The `zones` and `zoneAt` blocks in `captions.json`
+- To the report: which measurement each zone came from (panel bbox or band scan) + numbers
 
 ## Quality Bar
-- Her zone bir ölçüme dayanıyor; "göz kararı" gerekçe yok.
-- Panel kullanılıyorsa caption'ın bitişi panelin görünür penceresini aşmıyor
-  (generator zorluyor — yoksa panel kaybolurken yazı havada kalır).
-- Yazı ekranın kenarına yapışmıyor, `hardWidth` tavanı aşılmıyor.
-- Aynı bant her pencerede çıkıyorsa tek zone kullanılmış (gereksiz sıçrama yok).
-- Presetli işte validator `zoneOverflowCount: 0` göstermiş.
+- Every zone is based on a measurement; no "by eye" justification.
+- If a panel is used, the caption's end does not exceed the panel's visible window
+  (enforced by the generator — otherwise the text is left hanging in the air as the panel disappears).
+- Text does not stick to the edge of the screen, and the `hardWidth` ceiling is not exceeded.
+- If the same band appears in every window, a single zone was used (no unnecessary jumps).
+- In a preset job, the validator showed `zoneOverflowCount: 0`.
 
 ## Tools
 - `.claude/skills/ae-text-caption/scripts/find_zones.py` (`boxes` / `bands`)
 
 ## Integration
-WORD_SCRIPT ile birlikte `captions.json`'ı tamamlar. Çıktısı CAPTION_BUILD'in punto
-fit'ini belirler — dar zone küçük punto demektir, o yüzden zone kutusu gereğinden dar
-tutulmaz.
+Completes `captions.json` together with WORD_SCRIPT. Its output determines CAPTION_BUILD's font-size
+fit — a narrow zone means a small font size, so the zone box is not kept narrower than
+necessary.
 
-## Kanıt
-| video | ölçüm | sonuç |
+## Evidence
+| video | measurement | result |
 |---|---|---|
-| `1-FİNAL5.mp4` | 2 panel: `y1376-1812` (16.67-24.07s), `y64-680` (24.50-30.50s) | konuşma satırlarıyla neredeyse birebir örtüştü — editör oraya yazı bekliyormuş; 5 zone |
-| `2-FİNAL-2.mp4` | 7 pencerenin **hepsinde** en boş bant `y1128-1384` | tek zone (`y1240`); tespit edilen panel yalnız 1.4s görünüyordu, elendi |
+| `1-FİNAL5.mp4` | 2 panels: `y1376-1812` (16.67-24.07s), `y64-680` (24.50-30.50s) | overlapped almost exactly with the speech lines — the editor expected text there; 5 zones |
+| `2-FİNAL-2.mp4` | in **all** 7 windows the emptiest band was `y1128-1384` | single zone (`y1240`); the detected panel was visible for only 1.4s, discarded |

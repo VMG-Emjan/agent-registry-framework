@@ -1,43 +1,43 @@
 # Skill: Kurgu Draft
 
-> **DURUM: İSKELET** — Process ve Quality Bar, insan şeması geldikten sonra doldurulacak.
+> **STATUS: SKELETON** — Process and Quality Bar will be filled in after the human's schema arrives.
 
 ## Purpose
-Verilen konu/ham fikirden, video-kurgu-agent'ın işleyebileceği şemaya uyan sahne sahne kurgu dökümanı yaz.
+From a given topic/raw idea, write a scene-by-scene edit document that matches the schema video-kurgu-agent can process.
 
 ## Serves Goals
-- İlk taslak isabeti
-- Downstream uyumluluk (SCRIPT_INGEST soru sormadan işleyebilmeli)
+- First-draft accuracy
+- Downstream compatibility (SCRIPT_INGEST must be able to process it without asking questions)
 
 ## Inputs
-- Konu / ham fikir (insan veya `orchestrator/PRIORITIES.md`)
-- Kurgu şeması `[ŞEMA BEKLENİYOR]`
-- Varlık envanteri: `agents/video-kurgu-agent/materials/` (salt okunur)
-- Stil referansı: `knowledge/` notları + Unshaped devlog stili (`Comp 1_2.mp4`)
-- `MEMORY.md` — onaylanmış kurgu kalıpları
+- Topic / raw idea (human or `orchestrator/PRIORITIES.md`)
+- Edit schema `[ŞEMA BEKLENİYOR]` ("schema pending")
+- Asset inventory: `agents/video-kurgu-agent/materials/` (read only)
+- Style reference: `knowledge/` notes + Unshaped devlog style (`Comp 1_2.mp4`)
+- `MEMORY.md` — approved edit-script patterns
 
 ## Process
-`[ŞEMA BEKLENİYOR]` — taslak akış, şema ile revize edilecek:
-1. Konuyu ve stil referansını oku; hedef süre/tempo belirle.
-2. Varlık envanterini tara — bu kurguda kullanılabilecek sprite/ikon/geçiş/SFX listesini çıkar.
-3. Sahne dökümünü şemaya göre yaz (sahne no, amaç, kullanılan varlıklar, süre tahmini, geçiş).
-4. Depoda olmayan ama gereken varlıkları `missing` bölümünde listele.
-5. Şema doğrulaması yap: zorunlu alanlar eksiksiz mi?
-6. Çıktıyı `outputs/` altına yaz, journal'a logla, insan onayına sun.
+`[ŞEMA BEKLENİYOR]` — draft flow, to be revised with the schema:
+1. Read the topic and the style reference; determine the target duration/tempo.
+2. Scan the asset inventory — list the sprites/icons/transitions/SFX that can be used in this edit.
+3. Write the scene breakdown according to the schema (scene no., purpose, assets used, estimated duration, transition).
+4. List assets that are needed but not in the store in the `missing` section.
+5. Validate against the schema: are all mandatory fields complete?
+6. Write the output under `outputs/`, log it to the journal, submit it for human approval.
 
 ## Outputs
-- `outputs/YYYY-MM-DD_kurgu-yazari-agent_<slug>.md` — şemaya uyan kurgu dökümanı
-- Journal entry — teslim + missing varlık listesi
+- `outputs/YYYY-MM-DD_kurgu-yazari-agent_<slug>.md` — edit document matching the schema
+- Journal entry — delivery + missing asset list
 
 ## Quality Bar
-`[ŞEMA BEKLENİYOR]` — asgari taslak:
-- Şemanın tüm zorunlu alanları dolu
-- Referans verilen her varlık depoda mevcut veya `missing` işaretli
-- Metin overlay talimatı YOK (video-kurgu-agent metin render etmez — insan ekler)
+`[ŞEMA BEKLENİYOR]` — minimum draft:
+- All mandatory fields of the schema are filled
+- Every referenced asset exists in the store or is marked `missing`
+- NO text-overlay instructions (video-kurgu-agent does not render text — the human adds it)
 
 ## Tools
-- Dosya okuma/yazma (markdown); harici araç yok
+- File read/write (markdown); no external tools
 
 ## Integration
-- Çıktı → (insan onayı) → video-kurgu-agent `SCRIPT_INGEST`
-- Missing listesi → journal → asset-uretici-agent `REQUEST_INTAKE`
+- Output → (human approval) → video-kurgu-agent `SCRIPT_INGEST`
+- Missing list → journal → asset-uretici-agent `REQUEST_INTAKE`

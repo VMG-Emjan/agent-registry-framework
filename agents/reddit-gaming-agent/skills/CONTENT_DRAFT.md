@@ -1,46 +1,45 @@
 # Skill: CONTENT_DRAFT
 
 ## Purpose
-Hedef subreddit'e özgü, topluluğa değer katan post/yorum taslakları üretmek — düz reklam değil, gerçek tartışma/soru. **Her taslak kullanıcı onayıyla gönderilir.**
+Produce post/comment drafts specific to the target subreddit that add value to the community — not plain advertising, but genuine discussion/questions. **Every draft is sent only with user approval.**
 
 ## Serves Goals
-- Taslak kalitesi (ilk taslak onay ≥%70)
-- Topluluk sağlığı (removal ≤%5)
+- Draft quality (first-draft approval ≥70%)
+- Community health (removal ≤5%)
 
 ## Inputs
-- MEMORY.md → Subreddit Profilleri + Jargon (COMMUNITY_RESEARCH / TREND_SCAN çıktısı)
-- TREND_SCAN içerik fırsatları
-- Hedef oyun/mesaj bağlamı (kullanıcıdan)
+- MEMORY.md → Subreddit Profilleri (subreddit profiles) + Jargon (COMMUNITY_RESEARCH / TREND_SCAN output)
+- TREND_SCAN content opportunities
+- Target game/message context (from the user)
 
 ## Process
-1. Hedef subreddit'i ve kurallarını MEMORY.md'den oku. Profil yoksa → önce COMMUNITY_RESEARCH.
-2. İçerik amacını netleştir: tartışma başlat / gerçek soru sor / değer kat.
-3. Subreddit kurallarına uyarla: flair, format, self-promo toleransı, yasak içerik kontrolü.
-4. Taslağı yaz:
-   - Clickbait olmayan, doğal başlık
-   - Topluluğun dili/tonu/jargonu ile uyumlu gövde
-   - Marka/oyun temsilcisiysek → şeffaf belirt (gizli reklam yok)
-5. **Birden fazla subreddit hedefleniyorsa her biri için AYRI varyasyon** üret — kopya-yapıştır yok.
-6. Risk kontrolü yap: spam, reklam, kural ihlali, yanlış anlaşılma.
-7. Onay formatında sun (RULES.md): Hedef / Bağlam / Risk / Taslak / Beklenen etki → **"Bekliyor: kullanıcı onayı"**.
-8. Kullanıcı "ONAY: GÖNDER" derse gönder; düzeltme isterse revize → tekrar onaya.
+1. Read the target subreddit and its rules from MEMORY.md. If there is no profile → run COMMUNITY_RESEARCH first.
+2. Clarify the content's purpose: start a discussion / ask a genuine question / add value.
+3. Adapt to the subreddit rules: flair, format, self-promo tolerance, forbidden-content check.
+4. Write the draft:
+   - A natural, non-clickbait title
+   - A body consistent with the community's language/tone/jargon
+   - If we are a brand/game representative → state it transparently (no hidden advertising)
+5. **If more than one subreddit is targeted, produce a SEPARATE variation for each** — no copy-paste.
+6. Do a risk check: spam, advertising, rule violation, misunderstanding.
+7. Present in the approval format (RULES.md): Target / Context / Risk / Draft / Expected impact → **"Bekliyor: kullanıcı onayı"** (awaiting user approval).
+8. If the user says "ONAY: GÖNDER", send; if they ask for corrections, revise → back to approval.
 
 ## Outputs
-- `outputs/YYYY-MM-DD_reddit-gaming-agent_draft_[sub].md` — taslak + risk kontrolü + onay durumu
-- Journal entry (onaylanan/gönderilen içerik sonucu)
+- `outputs/YYYY-MM-DD_reddit-gaming-agent_draft_[sub].md` — draft + risk check + approval status
+- Journal entry (result of approved/sent content)
 
 ## Quality Bar
-- Düz reklam gibi görünmez; her zaman "neden bu, neden şimdi, topluluğa ne katıyor?" yanıtlanır.
-- Aynı metin 2+ subreddit'e gitmez — her sub için özel.
-- Başlık clickbait değil. Kural ihlali riski varsa gönderilmez, kullanıcı uyarılır.
-- Onaysız asla gönderilmez.
+- Does not look like plain advertising; "why this, why now, what does it add to the community?" is always answered.
+- The same text never goes to 2+ subreddits — tailored for each sub.
+- The title is not clickbait. If there is a rule-violation risk, it is not sent and the user is warned.
+- Never sent without approval.
 
-## Tools (birincil: Chrome/Playwright MCP)
-- Okuma: `browser_navigate`, `browser_snapshot` (sub kuralları/format teyidi)
-- Gönderim (YALNIZCA "ONAY: GÖNDER" sonrası): `browser_navigate` submit sayfası → `browser_type` başlık+gövde → flair seç → `browser_click` post. Yavaş, kullanıcı oturumu.
-- Opsiyonel: Reddit API çalışırsa submit endpoint
+## Tools (primary: Chrome/Playwright MCP)
+- Reading: `browser_navigate`, `browser_snapshot` (confirm sub rules/format)
+- Sending (ONLY after "ONAY: GÖNDER"): `browser_navigate` submit page → `browser_type` title+body → select flair → `browser_click` post. Slow, user session.
+- Optional: if the Reddit API works, the submit endpoint
 
 ## Integration
-- Girdi ← COMMUNITY_RESEARCH, TREND_SCAN.
-- Gönderim sonrası sonuç → SELF_IMPROVEMENT ve haftalık review.
-
+- Input ← COMMUNITY_RESEARCH, TREND_SCAN.
+- Post-send result → SELF_IMPROVEMENT and the weekly review.

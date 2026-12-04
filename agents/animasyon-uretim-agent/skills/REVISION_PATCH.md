@@ -1,21 +1,20 @@
 # Skill — REVISION_PATCH
 
-## Amaç
+## Purpose
 
-Sürekli revizyonda çalışan kısımları koruyup yalnız istenen davranışı en küçük yama ile değiştirmek.
+In continuous revision, preserve the parts that work and change only the requested behavior with the smallest patch.
 
-## Prosedür
+## Procedure
 
-1. Güncel kullanıcı isteğini önceki manifest/QA/revizyon kaydıyla karşılaştır.
-2. Değişiklikten önce `jobs/`, manifestler ve etkilenecek kaynak dosyalarının snapshot'ını `revisions/revN/` altına al.
-3. Yalnız props/config değişiyorsa TSX'i değiştirme. Davranış değişiyorsa en dar bileşeni düzenle.
-4. Eski renderı silme; yeni artefaktı `_revN` ile adlandır.
-5. Etkilenen kilit kareleri yeniden render et. Teknik gate'leri her zaman, fidelity gate'ini etkilenen bölgede tekrar çalıştır.
-6. `REVISION_LOG.md` içine istek, değişen dosyalar, önce/sonra değerler, komutlar, QA sonucu ve açık kalan kararı yaz.
+1. Compare the current user request with the previous manifest/QA/revision record.
+2. Before the change, take a snapshot of `jobs/`, the manifests and the source files to be affected under `revisions/revN/`.
+3. If only props/config change, do not change TSX. If behavior changes, edit the narrowest component.
+4. Do not delete the old render; name the new artifact with `_revN`.
+5. Re-render the affected key frames. Always re-run the technical gates, and re-run the fidelity gate in the affected region.
+6. Write the request, changed files, before/after values, commands, QA result and the decision left open into `REVISION_LOG.md`.
 
-## Kabul kapısı
+## Acceptance gate
 
-- Önceki onaylı artefakt geri döndürülebilir.
-- İstek dışı görsel değişim contact sheet/diff ile kontrol edilmiştir.
-- Revizyon numarası kaynak, render, manifest ve raporda aynıdır.
-
+- The previous approved artifact can be restored.
+- Visual changes outside the request have been checked with a contact sheet/diff.
+- The revision number is the same in the source, render, manifest and report.

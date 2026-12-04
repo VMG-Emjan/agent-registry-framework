@@ -1,39 +1,39 @@
 # Skill: PLAYTEST_FLOW
 
 ## Purpose
-Kurulan bölgeyi **akış** açısından doğrulamak — spawn→ilk-aksiyon yolu, gate erişimi, dolaşım, dead-end taraması, ölçek/çarpışma sağlığı. Mekanik/kod test etmez (o game-agent'in PLAYTEST_VERIFY'ı); bu skill uzamı test eder.
+Verify the built area in terms of **flow** — spawn→first-action path, gate access, circulation, dead-end scan, scale/collision health. Does not test mechanics/code (that is game-agent's PLAYTEST_VERIFY); this skill tests the space.
 
 ## Serves Goals
-- Akış doğruluğu (%100 akış-test geçen teslim)
+- Flow correctness (100% of deliveries passing the flow test)
 
 ## Inputs
-- Kurulu bölge (Workspace/Level/<Zon>)
-- Onaylı design.md (beklenen akış anlatısı — kontrol referansı)
-- Zorunlu uzam öğe listesi
+- The built area (Workspace/Level/<Zon>)
+- Approved design.md (expected flow narrative — check reference)
+- Mandatory spatial element list
 
 ## Process
-1. `start_stop_play` ile Play'e gir (veya Studio kamera ile dolaş).
-2. **Spawn testi:** oyuncu doğduğunda ilk-aksiyon (lift) görüş alanında mı? Yön belirsizliği var mı? `character_navigation`/kamera ile spawn→lift yürünür mü (engel yok)?
-3. **Gate/zon erişim testi:** her gate görünür mü, etiketi okunur mu, arkasındaki ödül/zon görünür mü? (Açma kodu game-agent'te olduğu için burada "kod açılıyor mu" değil, "yerleşim doğru mu, oyuncu ne yapacağını anlıyor mu" test edilir.)
-4. **Dead-end taraması:** her zona gir, aksiyon zonuna dönüş yolu var mı? Sıkışılan/çıkışsız yer var mı?
-5. **Ölçek/çarpışma sağlığı:** yollar ≥8 stud geniş mi, tavan ≥15 stud mi (kamera duvara girmiyor), boşluğa düşülen delik yok, gate/duvar CanCollide doğru.
-6. **Zorunlu öğe ✓/✗ tablosu** doldur — her madde fiziksel yerinde ve erişilebilir mi. ✗ varsa → BUILD_LAYOUT'a dön, düzelt, tekrar test.
-7. `screen_capture` ile birkaç açı yakala (spawn görünümü, apex sightline, gate) — rapora ekle. (screen_capture timeout verirse: kullanıcıdan gözle doğrulama iste — asset-manifest'te bilinen tuzak.)
-8. `get_console_output` — yerleşimden kaynaklı hata var mı.
+1. Enter Play with `start_stop_play` (or walk around with the Studio camera).
+2. **Spawn test:** when the player spawns, is the first action (lift) in view? Is there any direction ambiguity? Can spawn→lift be walked with `character_navigation`/camera (no obstacles)?
+3. **Gate/zone access test:** is every gate visible, is its label readable, is the reward/zone behind it visible? (Since the opening code is with game-agent, what is tested here is not "does the code open it" but "is the placement correct, does the player understand what to do".)
+4. **Dead-end scan:** enter every zone — is there a path back to the action zone? Is there anywhere you get stuck/with no exit?
+5. **Scale/collision health:** are paths ≥8 studs wide, ceiling ≥15 studs (the camera does not clip into walls), no holes to fall into the void, gate/wall CanCollide correct.
+6. Fill in the **mandatory element ✓/✗ table** — is each item physically in place and reachable. If any ✗ → go back to BUILD_LAYOUT, fix, test again.
+7. Capture a few angles with `screen_capture` (spawn view, apex sightline, gate) — add to the report. (If screen_capture times out: ask the user for visual verification — a known trap in the asset manifest.)
+8. `get_console_output` — are there errors caused by the placement.
 
 ## Outputs
-- `outputs/YYYY-MM-DD_roblox-level-agent_<bolge>_flowtest.md`: akış-test tablosu (spawn/gate/dead-end/ölçek), zorunlu-öğe ✓/✗, ekran görüntüleri, bulunan sorunlar + düzeltmeler.
-- ✗ varsa BUILD'e geri sinyal; hepsi ✓ ise SELF_IMPROVE'a teslim sinyali.
+- `outputs/YYYY-MM-DD_roblox-level-agent_<bolge>_flowtest.md`: flow-test table (spawn/gate/dead-end/scale), mandatory element ✓/✗, screenshots, issues found + fixes.
+- If any ✗, a signal back to BUILD; if all ✓, a delivery signal to SELF_IMPROVE.
 
 ## Quality Bar
-- Dead-end 0 (her zonun çıkışı doğrulandı).
-- Spawn→ilk-aksiyon engelsiz ve yönü net.
-- Her gate görünür + etiketli + ardılı görünür.
-- Ölçek/çarpışma sağlıklı (yol/tavan/delik kontrol edildi).
-- Zorunlu öğe tablosunda hepsi ✓ (✗ ile teslim yok).
+- Dead-ends 0 (every zone's exit verified).
+- Spawn→first action unobstructed with a clear direction.
+- Every gate visible + labeled + what follows it visible.
+- Scale/collision healthy (path/ceiling/holes checked).
+- All ✓ in the mandatory element table (no delivery with ✗).
 
 ## Tools
 - Roblox_Studio MCP: `start_stop_play`, `character_navigation`, `screen_capture`, `inspect_instance`, `get_console_output`
 
 ## Integration
-- BUILD_LAYOUT'tan gelir; ✗ varsa ona döner (döngü), ✓ ise SELF_IMPROVE'a gider.
+- Comes from BUILD_LAYOUT; if ✗, goes back to it (loop); if ✓, goes to SELF_IMPROVE.

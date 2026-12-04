@@ -1,69 +1,69 @@
 # Skill: PLAYTEST_VERIFY
 
 ## Purpose
-Kurulan oyunu canlı test et, zorunlu mekaniklerin gerçekten çalıştığını doğrula, mekanik kontrol listesini işaretle.
+Test the built game live, verify that the mandatory mechanics really work, and tick off the mechanics checklist.
 
 ## Serves Goals
-- Çalışırlık (%100 test-geçen)
-- Kalite çıtası (%100 mekanik tamlığı)
+- Working build (100% pass testing)
+- Quality bar (100% mechanics completeness)
 
 ## Inputs
-- BUILD_STUDIO çıktısı (kurulu oyun)
-- Onaylı tasarımın mekanik kontrol listesi
+- BUILD_STUDIO output (the built game)
+- The approved design's mechanics checklist
 - Roblox_Studio MCP
 
 ## Process
-1. **Play başlat.** `start_stop_play` (Play/Run modu).
-2. **Console izle.** `get_console_output` — runtime error 0 olmalı. Varsa BUILD_STUDIO'ya geri dön, düzelt, tekrar test.
-3. **Mekanikleri tek tek doğrula** (kontrol listesi):
-   - Her zorunlu mekanik için: gerçekten çalışıyor mu? (ör. aksiyon → para artıyor mu, shop satın alma çarpanı uyguluyor mu, rebirth sıfırlayıp çarpan veriyor mu, DataStore save/load tutuyor mu)
-   - Gerekirse `execute_luau` ile simüle et (oyuncu aksiyonunu tetikle, sonucu oku)
-   - `screen_capture` ile görsel kanıt al
-4. **Save/load döngüsü test et.** Değer set et → çıkış simüle → tekrar gir → değer korunuyor mu.
-5. **Deterministik sistem testleri çalıştır.** RNG ağırlık sınırları, pity eşiği, craft/upgrade atomikliği, orbit açısı/çift-bazlı hit cadence, spawn sınırı/cap/owner, damage-tint eşikleri/reset, doğrusal stage unlock, rebirth reset-persist tablosu ve schema migration testleri.
-6. **Abuse testleri çalıştır.** Yanlış type, NaN/∞, bilinmeyen ID, kapalı/sahte slot, sahte client temas/target/weapon pozisyonu/damage, kilitli stage zone bypass, cooldown bypass, paralel/tekrar istek ve RemoteEvent spam state'i değiştirmemeli; console error üretmemeli.
-7. **Çoklu oyuncu ve kapasite testi çalıştır.** En az 2 client ile kişisel enemy spawn bütçesi/owner izolasyonu, eşzamanlı orbit combat, farklı stage unlock/görünürlük state'leri, craft/roll/rebirth ve profil izolasyonu. Başka oyuncunun düşmanı saldırı/weapon hasarı/ödül/body-block üretememeli. Ayrıca design spec'teki hedef MaxPlayers/NPC cap altında MicroProfiler/Stats bütçesini ölç. Solo Play bunu karşılamaz.
-8. **Persistence seviyesini kaydet.** Mock test ile gerçek DataStore save/load testini ayır. Gerçek DataStore testi için ayrı test experience + Studio API erişimi hazır değilse ilgili kabul maddesini `BLOCKED_EXTERNAL` olarak işaretle; geçmiş sayma.
-9. **Ağ koşullarını test et.** Mümkünse gecikme/paket kaybı altında combat, roll ve transaction tekrarlarını kontrol et.
-10. **Play durdur.** `start_stop_play`.
-11. **Kontrol listesini işaretle.** Her madde ✓ / ✗ / BLOCKED_EXTERNAL. Kritik ✗ varsa teslim YOK — BUILD_STUDIO'ya dön. BLOCKED_EXTERNAL varsa kullanıcıya gereken dış adımı açıkça ver.
-12. **Test raporu yaz** → `agents/roblox-game-agent/outputs/`.
-13. SELF_IMPROVE'a devret.
+1. **Start Play.** `start_stop_play` (Play/Run mode).
+2. **Watch the console.** `get_console_output` — runtime errors must be 0. If there are any, go back to BUILD_STUDIO, fix, and test again.
+3. **Verify the mechanics one by one** (checklist):
+   - For each mandatory mechanic: does it really work? (e.g. does action → money increase, does a shop purchase apply the multiplier, does rebirth reset and grant a multiplier, does DataStore save/load hold)
+   - If needed, simulate with `execute_luau` (trigger the player action, read the result)
+   - Capture visual evidence with `screen_capture`
+4. **Test the save/load cycle.** Set a value → simulate leaving → rejoin → is the value preserved?
+5. **Run deterministic system tests.** RNG weight bounds, pity threshold, craft/upgrade atomicity, orbit angle/per-pair hit cadence, spawn boundary/cap/owner, damage-tint thresholds/reset, linear stage unlock, rebirth reset-persist table and schema migration tests.
+6. **Run abuse tests.** Wrong type, NaN/∞, unknown ID, closed/fake slot, fake client contact/target/weapon position/damage, locked stage zone bypass, cooldown bypass, parallel/repeated requests and RemoteEvent spam must not change state and must not produce console errors.
+7. **Run the multiplayer and capacity test.** With at least 2 clients: personal enemy spawn budget/owner isolation, concurrent orbit combat, different stage unlock/visibility states, craft/roll/rebirth and profile isolation. Another player's enemies must not be able to produce attacks/weapon damage/rewards/body-blocking. Also measure the MicroProfiler/Stats budget under the target MaxPlayers/NPC cap from the design spec. Solo Play does not satisfy this.
+8. **Record the persistence level.** Separate the mock test from the real DataStore save/load test. If a separate test experience + Studio API access are not ready for the real DataStore test, mark the related acceptance item as `BLOCKED_EXTERNAL`; do not count it as passed.
+9. **Test network conditions.** If possible, check combat, roll and transaction retries under latency/packet loss.
+10. **Stop Play.** `start_stop_play`.
+11. **Tick off the checklist.** Each item ✓ / ✗ / BLOCKED_EXTERNAL. If there is a critical ✗, NO delivery — go back to BUILD_STUDIO. If there is a BLOCKED_EXTERNAL, clearly give the user the required external step.
+12. **Write the test report** → `agents/roblox-game-agent/outputs/`.
+13. Hand off to SELF_IMPROVE.
 
 ## Minimum Fight RNG Test Matrix
 
-| ID | Test | Geçiş ölçütü |
+| ID | Test | Pass criterion |
 |---|---|---|
-| T01 | Fresh profile → ilk roll → ilk savaş | Başlangıç state'i doğru, soft-lock yok |
-| T02A | Sürekli orbit ve server temas hasarı | Hedef yokken 1-4 silah eşit aralıklı döner; maksimum orbit hızı + izinli koşu per-segment substep ile vuruş kaybetmez; teleport/hitch root bütçesini aşınca koridor hasarı yok; death/respawn geri kurulur; cooldown map temiz; client temas/damage etkisiz |
-| T02B | Oyuncu çevresi stage enemy spawn'ı | Bounded rejection sampling + floor raycast + overlap sonrası config halkası/clearance/stage sınırı korunur; owner+server cap aşılmaz, kilitli alana spawn yok; geçerli nokta yoksa tick atlanır; owner death/stage-exit/disconnect sonrası NPC ve cap state'i temizlenir |
-| T02C | HP yüzdesine bağlı enemy kırmızı tonu | Aktif config start/full/maxBlend değerleri monoton ve formülde sabit gömülü değil; health bar kalır; çok parçalı NPC'nin her özgün `BasePart.Color` değeri pool/reuse sonrası geri gelir |
-| T02D | Doğrusal karanlık stage → gold unlock | Yetersiz gold ve doğrudan N+2 sıfır mutasyon; yalnız N+1 tek atomik debit/cache ile açılır; eşzamanlı/tekrar istek tek debit; kişi-özel perde ve reconnect persistence doğru; server zone bypass ödül/spawn üretmez |
-| T03 | Seed'li RNG sınırları + pity | Ağırlıklar geçerli, pity tam eşikte çalışır ve kaydolur |
-| T04 | Inventory/craft yeterli-yetersiz-tekrar istek | Başarılı işlem tam debit+grant; başarısız işlem sıfır mutasyon |
-| T04B | Yalnız common material veren worst-case RNG | Common XP + salvage/Forge Essence ile baseline upgrade/craft ve hedef süreli stage ilerlemesi mümkün |
-| T05 | Weapon XP/cap/orbit slot+loadout + skill prerequisite | Fresh/Stage 2/Stage 3/ilk rebirth slot grant'leri doğru, kalıcı ve tekil; yalnız açık slotlarda sahip olunan benzersiz weapon'lar; damage doğru, etki rejoin'de katlanmaz |
-| T06 | Rebirth cap altı/üstü + çift istek | Reset-persist tablosuyla birebir, bonus bir kez |
-| T07 | Save → çıkış → tekrar giriş + shutdown | Tüm alanlar korunur, kayıp/dupe yok |
-| T08 | 2 client kişisel spawn/orbit/farklı stage state'i + eşzamanlı işlem | Owner/spawn cap/profiller/görünürlük karışmaz; cross-player weapon/enemy damage, body-block, ödül veya çift ödül yok; bir client çıkınca ona ait NPC/cooldown bütçesi temizlenir |
-| T08B | Hedef MaxPlayers + server NPC cap yük testi | Cap aşılmaz; AI/path tick'leri staggered; MicroProfiler/Stats design spec CPU/physics/network hedefini geçmez; cooldown/pool state uzun testte büyümez |
-| T09 | Invalid type/ID/NaN/∞, sahte slot/temas/konum, teleport delta, gate bypass, remote spam | Console error 0; state/ödül değişmez; swept koridor hasarı yok; server ayakta |
-| T10 | Gecikme/paket kaybı/server hitch | Server hit cadence doğru; ayrı root/dt discontinuity bütçesi ve per-segment bounded substep güvenli; orbit görseli yeniden hizalanır; çift işlem, kalıcı UI kilidi veya stage desync yok |
+| T01 | Fresh profile → first roll → first fight | Initial state correct, no soft-lock |
+| T02A | Continuous orbit and server contact damage | With no target, 1–4 weapons rotate evenly spaced; at maximum orbit speed + allowed running, per-segment substeps lose no hits; no corridor damage when a teleport/hitch exceeds the root budget; rebuilt on death/respawn; cooldown map clean; client contact/damage has no effect |
+| T02B | Stage enemy spawn around the player | After bounded rejection sampling + floor raycast + overlap, the config ring/clearance/stage boundary is respected; owner+server caps are not exceeded, no spawn in a locked area; if there is no valid point the tick is skipped; NPC and cap state are cleaned up after owner death/stage-exit/disconnect |
+| T02C | Enemy red tint based on HP percentage | Active config start/full/maxBlend values are monotonic and not hard-coded in the formula; the health bar remains; every original `BasePart.Color` value of a multi-part NPC is restored after pool/reuse |
+| T02D | Linear dark stage → gold unlock | Insufficient gold and direct N+2 cause zero mutation; only N+1 opens, with a single atomic debit/cache; concurrent/repeated requests = single debit; per-player curtain and reconnect persistence correct; server zone bypass produces no rewards/spawns |
+| T03 | Seeded RNG bounds + pity | Weights valid, pity triggers exactly at the threshold and is saved |
+| T04 | Inventory/craft sufficient-insufficient-repeated request | Successful operation = full debit+grant; failed operation = zero mutation |
+| T04B | Worst-case RNG giving only common materials | Baseline upgrade/craft and stage progression within the target time are possible with common XP + salvage/Forge Essence |
+| T05 | Weapon XP/cap/orbit slot+loadout + skill prerequisite | Fresh/Stage 2/Stage 3/first rebirth slot grants correct, persistent and unique; only owned unique weapons in open slots; damage correct, effect does not stack on rejoin |
+| T06 | Rebirth below/above cap + double request | Exactly matches the reset-persist table, bonus applied once |
+| T07 | Save → leave → rejoin + shutdown | All fields preserved, no loss/dupe |
+| T08 | 2 clients personal spawn/orbit/different stage state + concurrent operations | Owner/spawn cap/profiles/visibility do not mix; no cross-player weapon/enemy damage, body-block, reward or double reward; when a client leaves, its NPC/cooldown budget is cleaned up |
+| T08B | Target MaxPlayers + server NPC cap load test | Cap not exceeded; AI/path ticks staggered; MicroProfiler/Stats do not exceed the design spec CPU/physics/network targets; cooldown/pool state does not grow over a long test |
+| T09 | Invalid type/ID/NaN/∞, fake slot/contact/position, teleport delta, gate bypass, remote spam | Console error 0; state/rewards unchanged; no swept corridor damage; server stays up |
+| T10 | Latency/packet loss/server hitch | Server hit cadence correct; separate root/dt discontinuity budget and per-segment bounded substeps safe; orbit visual realigns; no double operations, permanent UI lock or stage desync |
 
 ## Outputs
-- `outputs/YYYY-MM-DD_roblox-game-agent_<oyun>_test.md` — kontrol listesi sonucu + console durumu + screenshot referansı.
-- Geçti/kaldı kararı.
+- `outputs/YYYY-MM-DD_roblox-game-agent_<oyun>_test.md` — checklist result + console status + screenshot references.
+- Pass/fail decision.
 
 ## Quality Bar
-- Console runtime error 0.
-- Zorunlu mekanik listesinde ✗ yok (hepsi canlı doğrulandı — "kod var" yetmez, "çalışıyor" lazım).
-- Kritik abuse ve en az 2-client testleri geçti.
-- Hedef MaxPlayers/NPC cap yük testinin MicroProfiler/Stats kanıtı design spec performans bütçesiyle karşılaştırıldı.
-- T02A-T02D ekran/runtime kanıtları orbit sürekliliği, spawn güvenliği, tint eşikleri ve oyuncuya özel stage kilidini ayrı ayrı gösteriyor.
-- Save/load gerçek DataStore ile doğrulanmadıysa mock sonucu gerçek persistence kanıtı gibi sunulmadı.
+- Console runtime errors 0.
+- No ✗ in the mandatory mechanics list (all verified live — "the code exists" is not enough, it must "work").
+- Critical abuse tests and tests with at least 2 clients passed.
+- MicroProfiler/Stats evidence from the target MaxPlayers/NPC cap load test compared against the design spec performance budget.
+- T02A–T02D screen/runtime evidence separately shows orbit continuity, spawn safety, tint thresholds and the player-specific stage lock.
+- If save/load was not verified with a real DataStore, the mock result was not presented as real persistence evidence.
 
 ## Tools
 - `start_stop_play`, `get_console_output`, `execute_luau`, `screen_capture`, `inspect_instance`
 
 ## Integration
-- BUILD_STUDIO'dan gelir; hata varsa ona geri döner. Geçince SELF_IMPROVE'a gider.
+- Comes from BUILD_STUDIO; goes back to it if there are errors. When it passes, it goes to SELF_IMPROVE.

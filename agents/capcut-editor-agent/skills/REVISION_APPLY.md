@@ -1,29 +1,29 @@
 # Skill: REVISION_APPLY
 
 ## Purpose
-Kullanıcının serbest Türkçe revizyon metnini patch işlemlerine çevirip yeni bir proje sürümü üretmek.
+Turn the user's free-form Turkish revision text into patch operations and produce a new project version.
 
 ## Serves Goals
-- Talimat karşılama %100
-- İstenmeyen değişiklik 0
-- Kullanıcı puanı ≥4
+- Instruction fulfilment 100%
+- Unrequested changes 0
+- User score ≥4
 
 ## Inputs
-- Kullanıcının revizyon metni (serbest Türkçe, birden çok istek içerebilir)
-- Mevcut `roughcut.json` (en son sürüm)
-- `MEMORY.md` — daha önce doğrulanmış tercihler
+- The user's revision text (free-form Turkish, may contain multiple requests)
+- The current `roughcut.json` (latest version)
+- `MEMORY.md` — previously verified preferences
 
 ## Process
 
-1. **Metni işlemlere ayır.** Her cümleyi/isteği ayrı op'a çevir. Bir cümlede iki iş varsa iki op yaz.
+1. **Split the text into operations.** Turn each sentence/request into a separate op. If one sentence contains two jobs, write two ops.
 
-2. **Belirsizlik varsa SOR, tahmin etme.** Belirsizlik türleri ve ne sorulacağı:
-   - Zaman verilmemiş ("şu kısmı kes") → hangi saniye aralığı?
-   - Zoom miktarı belirtilmemiş → varsayılan static %112 kullan, teslimde belirt
-   - "Kişiye zoom" ama kimin nerede olduğu belli değil → kadraj yönü nedir (üst/alt/sol/sağ)?
-   - Zaman uzayı belirsiz → önizleme zamanı varsayılandır; kullanıcı "ham videoda" derse `space: source`
+2. **If anything is ambiguous, ASK — don't guess.** Ambiguity types and what to ask:
+   - No time given ("şu kısmı kes" — "cut this part") → which second range?
+   - Zoom amount not specified → use the default static 112%, state it at delivery
+   - "Kişiye zoom" ("zoom on the person") but it is unclear who is where → what is the framing direction (top/bottom/left/right)?
+   - Time space ambiguous → preview time is the default; if the user says "ham videoda" ("in the raw video"), `space: source`
 
-3. **Patch dosyası yaz.** `outputs/<proje>/patch_rNN.json`:
+3. **Write the patch file.** `outputs/<proje>/patch_rNN.json`:
    ```json
    {
      "revision": 3,
@@ -31,56 +31,56 @@ Kullanıcının serbest Türkçe revizyon metnini patch işlemlerine çevirip ye
      "ops": [ ... ]
    }
    ```
-   `note` alanına kullanıcının kendi cümlesini yaz — sonra "bunu neden yaptık" cevabı orada.
+   Put the user's own sentence in the `note` field — later, the answer to "why did we do this?" is there.
 
-4. **Uygula.**
+4. **Apply.**
    ```powershell
    & '<venv>\Scripts\roughcut-agent.exe' revise `
        'outputs\<proje>\roughcut.vNNN.json' `
        'outputs\<proje>\patch_rNN.json' `
        --build --preview --slug <PROJE_SLUG>
    ```
-   Jianying KAPALI olmalı — araç açıksa zaten reddeder.
+   Jianying MUST be CLOSED — if it is open, the tool refuses anyway.
 
-5. **Sonucu oku, doğrula.** `applied` listesi istenen op sayısıyla eşleşmeli. `validation_ok` true olmalı. Değilse teslim etme, sebebi bildir.
+5. **Read the result, verify.** The `applied` list must match the number of requested ops. `validation_ok` must be true. If not, do not deliver; report the cause.
 
-6. **Teslim et.** Kullanıcıya: proje adı, önizleme yolu, uygulanan işlemler listesi, süre değişimi.
+6. **Deliver.** To the user: project name, preview path, list of applied operations, duration change.
 
-## İşlem Sözlüğü
+## Operation Dictionary
 
-| Kullanıcı der ki | Op |
+| The user says | Op |
 |---|---|
-| "3-5 arası zoom" | `{"op":"zoom","at":[3,5],"mode":"static","scale":1.12}` |
-| "adama yaklaş / kişiye zoom" | `zoom` + `"focus":[x,y]` (dikeyde yüz için y negatif) |
-| "yavaşça yaklaşsın" | `{"op":"zoom","mode":"dynamic","ramp":0.4}` |
-| "zoom'u kaldır" | `{"op":"zoom","mode":"none"}` |
-| "8-11 arasını at / sıkıcı" | `{"op":"cut","at":[8,11]}` |
-| "60-63'ü geri koy" | `{"op":"insert","source":[60,63],"at":<timeline>}` |
-| "burayı hızlandır" | `{"op":"speed","at":[..],"value":1.5}` |
-| "sesi kıs" | `{"op":"volume","at":[..],"value":0.2}` |
-| "şu altyazı yanlış" | `{"op":"caption","at":<t>,"text":"doğrusu"}` |
-| "altyazıyı sil" | `{"op":"caption","at":<t>,"delete":true}` |
-| "buraya başlık" | `{"op":"text","text":"...","at":<t>,"duration":2.5}` |
-| "buraya meme gelecek" | `{"op":"marker","at":<t>,"note":"..."}` |
-| "şurayı böl" | `{"op":"split","at":<t>}` |
+| "3-5 arası zoom" (zoom between 3-5) | `{"op":"zoom","at":[3,5],"mode":"static","scale":1.12}` |
+| "adama yaklaş / kişiye zoom" (move in on the man / zoom on the person) | `zoom` + `"focus":[x,y]` (for a face in vertical, y is negative) |
+| "yavaşça yaklaşsın" (move in slowly) | `{"op":"zoom","mode":"dynamic","ramp":0.4}` |
+| "zoom'u kaldır" (remove the zoom) | `{"op":"zoom","mode":"none"}` |
+| "8-11 arasını at / sıkıcı" (drop 8-11 / boring) | `{"op":"cut","at":[8,11]}` |
+| "60-63'ü geri koy" (put 60-63 back) | `{"op":"insert","source":[60,63],"at":<timeline>}` |
+| "burayı hızlandır" (speed this up) | `{"op":"speed","at":[..],"value":1.5}` |
+| "sesi kıs" (turn the volume down) | `{"op":"volume","at":[..],"value":0.2}` |
+| "şu altyazı yanlış" (this caption is wrong) | `{"op":"caption","at":<t>,"text":"doğrusu"}` |
+| "altyazıyı sil" (delete the caption) | `{"op":"caption","at":<t>,"delete":true}` |
+| "buraya başlık" (a title here) | `{"op":"text","text":"...","at":<t>,"duration":2.5}` |
+| "buraya meme gelecek" (a meme goes here) | `{"op":"marker","at":<t>,"note":"..."}` |
+| "şurayı böl" (split here) | `{"op":"split","at":<t>}` |
 
-Zamanlar **saniye**. Varsayılan uzay timeline (önizlemede görülen an).
+Times are in **seconds**. The default space is the timeline (the moment seen in the preview).
 
 ## Outputs
-- `outputs/<proje>/patch_rNN.json` — istek kaydı
-- `outputs/<proje>/roughcut.vNNN.json` — yeni sürüm
-- `outputs/<proje>/roughcut.vNNN_preview.mp4` — izlenebilir önizleme
-- Jianying projesi `<slug>_vNNN_<zaman>`
-- Doğrulama sonucu
+- `outputs/<proje>/patch_rNN.json` — request record
+- `outputs/<proje>/roughcut.vNNN.json` — new version
+- `outputs/<proje>/roughcut.vNNN_preview.mp4` — watchable preview
+- Jianying project `<slug>_vNNN_<zaman>`
+- Validation result
 
 ## Quality Bar
-- `applied` listesindeki işlem sayısı = istenen işlem sayısı
+- Number of operations in the `applied` list = number of requested operations
 - `validation_ok: true`
-- Emredilmemiş hiçbir segment/metin/marker değişmemiş olmalı
-- Belirsiz istek tahminle doldurulmamış olmalı — sorulmuş olmalı
+- No uncommanded segment/text/marker may have changed
+- An ambiguous request must not have been filled in by guessing — it must have been asked about
 
 ## Tools
-`roughcut-agent revise` — patch motoru. Aralık segment ortasına düşerse otomatik böler; kesimde altyazı/marker'lar otomatik kayar; bir op hata verirse hiçbiri uygulanmaz (yarım revizyon olmaz).
+`roughcut-agent revise` — the patch engine. If a range falls in the middle of a segment it splits automatically; on a cut, captions/markers shift automatically; if one op fails, none are applied (no half revision).
 
 ## Integration
-`PROJECT_INIT` çıktısı üzerine çalışır. Sonuç `DELIVER_QC`'ye gider. Tekrar eden tercihler (ör. kullanıcı hep %112 yerine %118 istiyor) `MEMORY.md`'ye yazılır ve varsayılan olur.
+Works on top of the `PROJECT_INIT` output. The result goes to `DELIVER_QC`. Recurring preferences (e.g. the user always wants 118% instead of 112%) are written to `MEMORY.md` and become the default.

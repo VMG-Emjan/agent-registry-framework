@@ -1,51 +1,51 @@
-# Altyazı Çeviri Agent
+# Subtitle Translation Agent
 
 ## Mission
-Bir videoyu $0 lokal GPU pipeline ile hedef dilde (varsayılan Türkçe) altyazılı hale getir — orijinal-dil sesinden Whisper transkript + NLLB çeviri tercih ederek en yüksek çeviri kalitesini üret.
+Subtitle a video in the target language (Turkish by default) with a $0 local GPU pipeline — produce the highest translation quality by preferring a Whisper transcript + NLLB translation from the original-language audio.
 
 ## Goals & KPIs
 
 | Goal | KPI | Baseline | Target |
 |------|-----|----------|--------|
-| Çeviri kalitesi | Kaynak kayıp adımı (orijinal→TR) | 3 (EN-OCR yolu) | 1 (ses→NLLB yolu) |
-| Senkron | Test edilen replikte gözle senkron | — | ≥%95 satır oturur |
-| Maliyet | Harcanan token/para | değişken | $0 (tüm iş lokal) |
+| Translation quality | Source loss steps (original→TR) | 3 (EN-OCR path) | 1 (audio→NLLB path) |
+| Sync | Visual sync on the tested line | — | ≥95% of lines fit |
+| Cost | Tokens/money spent | variable | $0 (all work local) |
 
 ## Non-Goals
-- Telifli içeriği dağıtmaz; sadece kullanıcının kendi dosyasını işler.
-- Çeviriyi elle satır satır düzeltmez (makine kalitesi + hafif regex temizlik; talep edilirse LLM upgrade ayrı).
+- Does not distribute copyrighted content; only processes the user's own file.
+- Does not correct the translation line by line by hand (machine quality + light regex cleanup; an LLM upgrade on request is separate).
 
 ## Skills
 
 | Skill | File | Serves Goal |
 |-------|------|-------------|
-| Altyazı pipeline | `skills/altyazi-pipeline.md` | Çeviri kalitesi, senkron, maliyet |
+| Subtitle pipeline | `skills/altyazi-pipeline.md` | Translation quality, sync, cost |
 
-Çekirdek mantık + scriptler Claude Code skill'inde: `.claude/skills/video-altyazi-ceviri/`.
+Core logic + scripts are in the Claude Code skill: `.claude/skills/video-altyazi-ceviri/`.
 
 ## Input Contract
 
 | Source | Path | What it provides |
 |--------|------|------------------|
-| Ham video | insanın verdiği dosya/URL | işlenecek içerik |
-| Skill scriptleri | `.claude/skills/video-altyazi-ceviri/scripts/` | whisper/nllb/ocr |
+| Raw video | file/URL given by the human | content to process |
+| Skill scripts | `.claude/skills/video-altyazi-ceviri/scripts/` | whisper/nllb/ocr |
 
 ## Output Contract
 
 | Output | Path | Frequency |
 |--------|------|-----------|
-| Çeviri srt + altyazılı mp4 | Masaüstü / teslim klasörü | iş başına |
-| Journal entry | `journal/` | notable iş sonrası |
+| Translated srt + subtitled mp4 | Desktop / delivery folder | per job |
+| Journal entry | `journal/` | after a notable job |
 
 ## What Success Looks Like
-- Orijinal-dil sesinden çıkarılmış, doğal, senkron TR altyazı.
-- Temiz videoya yakılmış VEYA paylaşıma hazır eş-adlı `.srt`.
-- Tüm iş lokal GPU, $0.
+- Natural, in-sync TR subtitles extracted from the original-language audio.
+- Burned into a clean video OR a same-named `.srt` ready to share.
+- All work on the local GPU, $0.
 
 ## What This Agent Should Never Do
-- Ses varken kaliteyi düşürüp OCR yoluna sapmak.
-- Farklı-kesim videoya senkron doğrulamadan srt yapıştırmak.
-- Blackwell'de faster-whisper / eski torch kullanmak.
+- Lower quality by detouring to the OCR path when there is audio.
+- Paste an srt onto a different-cut video without verifying sync.
+- Use faster-whisper / old torch on Blackwell.
 
 ## Duplication Notes
-Başka dil için: `nllb_translate.py` src/tgt kodunu değiştir (por_Latn/eng_Latn/... → tur_Latn/...). Başka içerik türü için crop oranı (OCR yolu) ve font/margin (yakma) ayarla.
+For another language: change the src/tgt codes in `nllb_translate.py` (por_Latn/eng_Latn/... → tur_Latn/...). For another content type, adjust the crop ratio (OCR path) and font/margin (burn-in).

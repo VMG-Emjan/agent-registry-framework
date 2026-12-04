@@ -1,35 +1,35 @@
 # Skill: SELF_IMPROVE
 
 ## Purpose
-Her oyun döngüsünden ders çıkar ve MEMORY'ye yaz — "kendini geliştirme" mekanizması. Sonraki oyun bu derslerle daha iyi olur.
+Draw lessons from every game cycle and write them to MEMORY — the "self-improvement" mechanism. The next game gets better with these lessons.
 
 ## Serves Goals
-- Kendini geliştirme (döngü başına ≥1 ders)
+- Self-improvement (≥1 lesson per cycle)
 
 ## Inputs
-- PLAYTEST_VERIFY test raporu
-- Kurulum sırasında yaşanan hatalar / düzeltmeler (console geçmişi)
-- Mevcut `MEMORY.md`
+- PLAYTEST_VERIFY test report
+- Errors / fixes encountered during the build (console history)
+- Current `MEMORY.md`
 
 ## Process
-1. **Ne tuttu?** Çalışan mekanik/kod deseni → "What Works". Somut kanıt (hangi oyunda, nasıl).
-2. **Ne patladı?** Kurulumda çıkan hata + kök neden + çözüm → "What Doesn't Work". (ör. DataStore throttle, RemoteEvent server/client karışması, leaderstats parent zamanlaması.)
-3. **Tekrarlayan desen?** Aynı hata/çözüm 2+ oyunda görüldüyse "Patterns Noticed"tan "What Works/Doesn't"a taşı.
-4. **Çıta güncellemesi?** Analizde bulunan yeni zorunlu mekanik varsa → `reference/GENRE_CHECKLISTS.md` güncelleme önerisini journal'a yaz (dosyayı doğrudan sen değiştir, çünkü agent-local reference).
-5. **Süreç iyileştirmesi?** Döngünün kendisi nasıl hızlanır/sağlamlaşır → "Process Improvements".
-6. **MEMORY.md güncelle** + journal'a döngü özeti yaz.
+1. **What held up?** Working mechanic/code pattern → "What Works". Concrete evidence (in which game, how).
+2. **What blew up?** Error that came up during the build + root cause + fix → "What Doesn't Work". (e.g. DataStore throttling, RemoteEvent server/client mix-ups, leaderstats parent timing.)
+3. **Recurring pattern?** If the same error/fix was seen in 2+ games, move it from "Patterns Noticed" to "What Works/Doesn't".
+4. **Bar update?** If there is a new mandatory mechanic found in the analysis → write the `reference/GENRE_CHECKLISTS.md` update proposal to the journal (change the file directly yourself, since it is an agent-local reference).
+5. **Process improvement?** How the cycle itself can become faster/more robust → "Process Improvements".
+6. **Update MEMORY.md** + write a cycle summary to the journal.
 
 ## Outputs
-- Güncellenmiş `MEMORY.md` (≥1 yeni doğrulanmış ders).
-- Journal girişi (döngü özeti, tags: performance/decision).
-- Gerekirse `reference/GENRE_CHECKLISTS.md` güncellemesi.
+- Updated `MEMORY.md` (≥1 new verified lesson).
+- Journal entry (cycle summary, tags: performance/decision).
+- `reference/GENRE_CHECKLISTS.md` update if needed.
 
 ## Quality Bar
-- Ders somut ve uygulanabilir olmalı ("dikkatli ol" değil, "leaderstats folder'ı PlayerAdded içinde oluştur, dışında değil" gibi).
-- Tek seferlik gözlemi "What Works"a yazma — önce "Patterns Noticed", 2+ kanıtla terfi.
+- A lesson must be concrete and actionable (not "be careful", but like "create the leaderstats folder inside PlayerAdded, not outside it").
+- Do not write a one-off observation to "What Works" — first "Patterns Noticed", promote with 2+ pieces of evidence.
 
 ## Tools
-- Yok (yazım). MEMORY + journal güncelleme.
+- None (writing). MEMORY + journal updates.
 
 ## Integration
-- Döngünün son adımı. Yazdığı dersler bir sonraki ANALYZE_GENRE ve BUILD_STUDIO tarafından okunur → kapalı öğrenme döngüsü.
+- The last step of the cycle. The lessons it writes are read by the next ANALYZE_GENRE and BUILD_STUDIO → closed learning loop.

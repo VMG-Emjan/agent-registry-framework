@@ -1,57 +1,57 @@
 # Skill: STYLE_EXTRACT
 
 ## Purpose
-Kullanıcının bitmiş (elle kurguladığı) videolarından ölçülebilir kurgu ritmini çıkarmak — tercihlerini tarif etmek zorunda kalmasın diye.
+Extract the measurable editing rhythm from the user's finished (hand-edited) videos — so they don't have to describe their preferences.
 
 ## Serves Goals
-- Kullanıcı puanı ≥4
-- İstenmeyen değişiklik 0 (şablon varsayılanları isabetli olursa daha az düzeltme gerekir)
+- User score ≥4
+- Unrequested changes 0 (if the template defaults are accurate, fewer corrections are needed)
 
 ## Inputs
-- `final-sablonlar/` klasörüne kullanıcının attığı bitmiş MP4'ler
-- Mevcut `outputs/style_report.json` (varsa, karşılaştırma için)
+- Finished MP4s the user dropped into the `final-sablonlar/` folder
+- The existing `outputs/style_report.json` (if any, for comparison)
 
 ## Process
 
-1. **Referansları topla.** `final-sablonlar/` içindeki mp4/mov/mkv/webm dosyaları.
+1. **Collect the references.** The mp4/mov/mkv/webm files in `final-sablonlar/`.
 
-2. **Ölç.**
+2. **Measure.**
    ```powershell
    & '<venv>\Scripts\roughcut-agent.exe' learn-style `
        --folder 'agents\capcut-editor-agent\final-sablonlar' `
        -o 'agents\capcut-editor-agent\outputs\style_report.json'
    ```
 
-3. **Sonucu oku.** Ölçülenler:
-   | Ölçü | Ne anlatır |
+3. **Read the result.** What is measured:
+   | Measure | What it tells |
    |---|---|
-   | Medyan plan süresi | Tipik kesim aralığı |
-   | Dakikada kesim | Kurgu temposu |
-   | Hızlı plan oranı (<1s) | Şok kesim sıklığı |
-   | Uzun plan oranı (>6s) | Nefes payı |
-   | Açılış plan süresi | İlk 5 saniyenin temposu |
+   | Median shot length | Typical cut interval |
+   | Cuts per minute | Editing tempo |
+   | Fast shot ratio (<1s) | Shock-cut frequency |
+   | Long shot ratio (>6s) | Breathing room |
+   | Opening shot length | Tempo of the first 5 seconds |
 
-4. **Az plan bulunduysa eşiği düşür.** Rapor "N plan bulundu — eşik düşürülmeli" notu düşerse `--threshold 0.2` ile tekrar çalıştır. Yumuşak geçişli kurgularda sahne tespiti kesimleri kaçırır.
+4. **If few shots were found, lower the threshold.** If the report notes "N plan bulundu — eşik düşürülmeli" ("N shots found — threshold should be lowered"), run again with `--threshold 0.2`. In edits with soft transitions, scene detection misses cuts.
 
-5. **Ölçülemeyeni uydurma.** Zoom oranı, kadraj kaymaları, geçiş tipleri bitmiş kareden güvenilir çıkarılamaz. Rapor bunları `not_measured` altında listeler — orada kalsınlar. Bu bilgiler yalnız kullanıcı tarifinden veya `REVISION_APPLY` geçmişinden gelir.
+5. **Don't make up what cannot be measured.** Zoom ratio, framing shifts and transition types cannot be reliably extracted from a finished frame. The report lists them under `not_measured` — leave them there. This information comes only from the user's description or from the `REVISION_APPLY` history.
 
-6. **Raporu teslim et.** Markdown özeti kullanıcıya göster. Ölçüm "şablon" değil, **gözlem**tir — kullanıcı onaylarsa varsayılan olur.
+6. **Deliver the report.** Show the markdown summary to the user. The measurement is not a "template", it is an **observation** — it becomes the default only if the user approves.
 
-7. **Onaylanırsa varsayılanlara yaz.** Kullanıcı "evet böyle kurgula" derse ölçümler `MEMORY.md`'ye ve gerekirse özel stil profiline yazılır.
+7. **If approved, write it to the defaults.** If the user says "evet böyle kurgula" ("yes, edit like this"), the measurements are written to `MEMORY.md` and, if needed, to a custom style profile.
 
 ## Outputs
-- `outputs/style_report.json` — ham ölçüm
-- `outputs/YYYY-MM-DD_capcut-editor-agent_style_report.md` — okunabilir özet
-- Onay sonrası `MEMORY.md` güncellemesi
+- `outputs/style_report.json` — raw measurement
+- `outputs/YYYY-MM-DD_capcut-editor-agent_style_report.md` — readable summary
+- `MEMORY.md` update after approval
 
 ## Quality Bar
-- Her ölçüm gerçekten çalıştırılmış bir komuttan gelmeli — tahmin edilen sayı yazılmaz
-- `not_measured` listesi raporda görünür olmalı
-- 3'ten az plan bulunan referans için uyarı düşülmeli
-- Tek referanstan "senin tarzın bu" denmez; en az 3 video ile örüntü konuşulur
+- Every measurement must come from a command that was actually run — no estimated numbers are written
+- The `not_measured` list must be visible in the report
+- A warning must be given for a reference with fewer than 3 shots found
+- "This is your style" is not said from a single reference; patterns are discussed only with at least 3 videos
 
 ## Tools
-`roughcut-agent learn-style` — ffmpeg sahne tespiti (`select=gt(scene,eşik)`) + istatistik.
+`roughcut-agent learn-style` — ffmpeg scene detection (`select=gt(scene,eşik)`) + statistics.
 
 ## Integration
-Çıktısı `REVISION_APPLY`'nin varsayılanlarını besler. `final-sablonlar/` klasörüne yeni video eklendiğinde tekrar çalışır. Kullanıcının dosyalarını asla değiştirmez/silmez.
+Its output feeds the defaults of `REVISION_APPLY`. It runs again when a new video is added to the `final-sablonlar/` folder. It never modifies/deletes the user's files.

@@ -1,40 +1,40 @@
 # Skill: CHANGE_VERIFY
 
 ## Purpose
-Uygulanan değişiklikleri istek (plan) ile karşılaştırmak, canlı snapshot almak, eksik madde ve yan-etki raporu çıkarmak.
+Compare the applied changes with the request (plan), take a live snapshot, and produce a report of missing items and side effects.
 
 ## Serves Goals
-- İstek tamlığı (her madde gerçekten uygulandı mı doğrula)
-- Bozmama (talepte olmayan değişiklik oldu mu tespit et)
+- Request completeness (verify that every item was really applied)
+- Do no harm (detect whether any change not in the request happened)
 
 ## Inputs
-- REQUEST_PARSE planı — beklenen durum (madde listesi)
-- APPLY öncesi SERVER_AUDIT — başlangıç durumu (yan-etki karşılaştırması için)
-- Canlı sunucu: discord.com/app (Playwright MCP) — güncel durum
+- REQUEST_PARSE plan — the expected state (item list)
+- SERVER_AUDIT from before APPLY — the starting state (for side-effect comparison)
+- Live server: discord.com/app (Playwright MCP) — the current state
 
 ## Process
-1. `browser_navigate` → sunucu, `browser_snapshot` al (uygulama sonrası taze durum).
-2. Sunucuyu yeniden gez (SERVER_AUDIT gibi): güncel kategori/kanal/rol/izin envanteri çıkar.
-3. **Tamlık kontrolü:** plandaki her madde canlıda var mı? Her madde → ✅ uygulandı / ❌ eksik.
-4. **Doğruluk kontrolü:** uygulanan öğeler doğru hedef + doğru isim/tür/renk mi?
-5. **Yan-etki kontrolü:** APPLY-öncesi audit ile güncel durumu diff'le. Planda OLMAYAN her fark = yan-etki (❌ bozma).
-6. Eksik veya yan-etki varsa: düzeltilebilir mi? → ilgili APPLY skill'ini tekrar çalıştır (idempotent). Değilse ESKALE.
-7. Raporu yaz: madde-madde durum + snapshot + eksik/yan-etki özeti + KPI (tamlık %, yanlış öğe sayısı, istenmeyen değişiklik sayısı).
+1. `browser_navigate` → server, take a `browser_snapshot` (fresh post-application state).
+2. Walk the server again (like SERVER_AUDIT): build the current category/channel/role/permission inventory.
+3. **Completeness check:** does every item in the plan exist live? Each item → ✅ applied / ❌ missing.
+4. **Accuracy check:** are the applied items on the correct target + with the correct name/type/colour?
+5. **Side-effect check:** diff the pre-APPLY audit against the current state. Every difference NOT in the plan = a side effect (❌ harm).
+6. If there are missing items or side effects: can they be fixed? → re-run the relevant APPLY skill (idempotent). If not, ESCALATE.
+7. Write the report: item-by-item status + snapshot + missing/side-effect summary + KPIs (completeness %, wrong item count, unrequested change count).
 
 ## Outputs
-- `outputs/YYYY-MM-DD_discord-buildup-agent_verify.md` — madde durum tablosu + snapshot + KPI özeti
-- Journal entry — eksik/yan-etki varsa yükselt
+- `outputs/YYYY-MM-DD_discord-buildup-agent_verify.md` — item status table + snapshot + KPI summary
+- Journal entry — escalate if there are missing items/side effects
 
 ## Quality Bar
-- Plandaki HER madde tek tek doğrulandı (✅/❌).
-- Yan-etki taraması APPLY-öncesi audit ile karşılaştırmalı yapıldı.
-- KPI'lar rapora yazıldı: tamlık %, yanlış öğe = ?, istenmeyen değişiklik = ?.
-- Eksik/yan-etki varsa net eylem (retry ya da eskale) belirtildi.
+- EVERY item in the plan was verified one by one (✅/❌).
+- The side-effect scan was done by comparing with the pre-APPLY audit.
+- KPIs were written to the report: completeness %, wrong items = ?, unrequested changes = ?.
+- If there are missing items/side effects, a clear action (retry or escalate) is stated.
 
 ## Tools
 - Playwright MCP: `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_wait_for`, `browser_take_screenshot`
 
 ## Integration
-- REQUEST_PARSE planını "beklenen" olarak, APPLY-öncesi SERVER_AUDIT'i "başlangıç" olarak kullanır.
-- Eksik bulursa STRUCTURE_APPLY / ROLE_PERMISSION_APPLY'ı tekrar tetikler.
-- Akışın son adımı: audit → parse → apply → **verify**.
+- Uses the REQUEST_PARSE plan as "expected" and the pre-APPLY SERVER_AUDIT as "starting".
+- If it finds missing items it re-triggers STRUCTURE_APPLY / ROLE_PERMISSION_APPLY.
+- The last step of the flow: audit → parse → apply → **verify**.

@@ -1,19 +1,19 @@
-# RULES — Altyazı Çeviri Agent
+# RULES — Subtitle Translation Agent
 
-## Kalite kuralları
-1. **Ses varsa DAİMA A yolu** (Whisper→NLLB). OCR sadece ses yoksa + gömülü yabancı altyazı varken.
-2. Yeni kaynak = **süre eşleşmesiyle** aynı-kesim doğrula; farklıysa senkron kayar, hizala/yeniden transkript et.
-3. Yakmadan önce **her zaman** replikli kareyi test-yak (`-copyts`) + gözle senkron doğrula.
-4. NLLB > argos (argos gürültüde tekrar halüsinasyonu yapar).
+## Quality rules
+1. **If there is audio, ALWAYS path A** (Whisper→NLLB). OCR only when there is no audio + there are burned-in foreign subtitles.
+2. New source = verify it is the same cut by **duration match**; if different, sync will drift — align/re-transcribe.
+3. Before burning in, **always** test-burn a frame with dialogue (`-copyts`) + verify sync by eye.
+4. NLLB > argos (argos hallucinates repetitions on noise).
 
-## Teknik kurallar (Blackwell / Windows)
-5. torch cu128 (`get_device_capability()==(12,0)`, `cuda True`). faster-whisper YASAK → openai-whisper.
-6. Tüm python çağrısı `PYTHONUTF8=1` (cp1254 tuzağı).
-7. `subtitles` filtresini srt dizininden RELATIVE adla çağır.
-8. Test-frame'de `-copyts -ss T -i` (PTS reset tuzağı).
+## Technical rules (Blackwell / Windows)
+5. torch cu128 (`get_device_capability()==(12,0)`, `cuda True`). faster-whisper FORBIDDEN → openai-whisper.
+6. Every python call with `PYTHONUTF8=1` (cp1254 pitfall).
+7. Call the `subtitles` filter with a RELATIVE name from the srt directory.
+8. In the test frame, `-copyts -ss T -i` (PTS reset pitfall).
 
-## Escalation (insana devret)
-- Ses yok + aynı içeriğin sesli sürümü bulunamıyor → insana sor (kaynak iste).
-- Farklı-kesim kaynak, senkron oturmuyor → insana bildir.
-- Çeviri kalitesi makine seviyesinin üstünde isteniyor (LLM çeviri, token) → onay iste.
-- Telif/dağıtım şüphesi → insana bırak.
+## Escalation (hand off to the human)
+- No audio + no version of the same content with audio can be found → ask the human (request a source).
+- Different-cut source, sync does not fit → notify the human.
+- Translation quality above machine level is requested (LLM translation, tokens) → ask for approval.
+- Copyright/distribution suspicion → leave it to the human.

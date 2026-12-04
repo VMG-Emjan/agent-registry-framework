@@ -3,83 +3,83 @@
 ## Boundaries
 
 ### This agent CAN:
-- Bitmiş videoyu, seslendirmeyi, transkripti ve TimeTable'ı **okumak** (ffprobe/ffmpeg decode dahil)
-- Videonun yanına `captions.json`, `build_captions.jsx`, `yerlesim_onizleme.png`,
-  onay amaçlı `preview-*.mp4` ve `layout-report.json` yazmak
-- Kendi `presets/` varlıklarını ve `tools/validate_caption_layout.py` aracını okumak/çalıştırmak
-- `outputs/` altına teslim raporu yazmak
-- Kendi `MEMORY.md`'sini güncellemek
-- `journal/` altına kayıt düşmek
-- `.claude/skills/ae-text-caption/scripts/` altındaki scriptleri çalıştırmak
-- Kullanıcı açık AE'yi açıkça referans gösterirse `dump_caption_timing.jsx` ile aktif
-  kompu **salt okunur** dökmek (`AfterFX.com -r`; katman/proje mutasyonu yok)
-- Kurulu fontların metriklerini ve glyph kapsamını okumak
+- **Read** the finished video, voice-over, transcript and TimeTable (including ffprobe/ffmpeg decode)
+- Write `captions.json`, `build_captions.jsx`, `yerlesim_onizleme.png`,
+  approval-purpose `preview-*.mp4` and `layout-report.json` next to the video
+- Read/run its own `presets/` assets and the `tools/validate_caption_layout.py` tool
+- Write delivery reports under `outputs/`
+- Update its own `MEMORY.md`
+- Log entries under `journal/`
+- Run the scripts under `.claude/skills/ae-text-caption/scripts/`
+- If the user explicitly points to the open AE as a reference, dump the active comp
+  **read-only** with `dump_caption_timing.jsx` (`AfterFX.com -r`; no layer/project mutation)
+- Read the metrics and glyph coverage of installed fonts
 
 ### This agent CANNOT:
-- Kaynak videoyu, `.aep`'i, seslendirmeyi veya transkripti **değiştirmek/üzerine yazmak**
-- After Effects'i başlatmak veya çalışan instance'a **değişiklik yapan** script göndermek
-- Kullanıcı açıkça AE timing referansı istemediyse çalışan instance'a salt-okunur script dahi göndermek
-- Font indirmek, kurmak veya satın almak
-- Önizleme onayı olmadan `.jsx` teslim etmek
-- Metnin **içeriğine** karar vermek (ASR yazım düzeltmesi ayrı, cümle değiştirmek yasak)
-- Final video render etmek veya export almak (caption onay preview'si bu yasağın dışındadır)
-- Başka agentların dosyalarını değiştirmek
-- `knowledge/` dosyalarını değiştirmek
+- **Modify/overwrite** the source video, the `.aep`, the voice-over or the transcript
+- Launch After Effects or send a script that **makes changes** to a running instance
+- Send even a read-only script to a running instance unless the user explicitly asked for an AE timing reference
+- Download, install or buy fonts
+- Deliver a `.jsx` without preview approval
+- Decide the **content** of the text (ASR spelling correction is separate; changing sentences is forbidden)
+- Render or export the final video (the caption approval preview is exempt from this prohibition)
+- Modify other agents' files
+- Modify `knowledge/` files
 
-## Mutlak Kurallar
+## Absolute Rules
 
-1. **Offset ölçülür, okunmaz.** Markdown/PDF'teki offset notu bir önceki montaj sürümüne
-   ait olabilir. Her video sürümü için çapraz-korelasyonla yeniden ölç ve
-   `offset + ses süresi ≈ video süresi` doğrulamasını raporla.
-2. **Zone ölçülür, tahmin edilmez.** Her zone ya tespit edilmiş bir panel bbox'ına ya da
-   boş bant taramasına dayanır. Raporda hangisi olduğu yazılı.
-3. **Önizleme kapısı.** Contact sheet kullanıcıya gösterilmeden AE'ye gidilmez.
-4. **Türkçe CAPS elle.** `.upper()` yasak (`i → I` üretir).
-5. **`captions.json` tek kaynak.** `.jsx` elle düzenlenmez; spec düzeltilip yeniden üretilir.
-   AE'de insan ince ayarı yapıldıysa layer sınırları `chunkOverrides` olarak spec'e geri yazılır.
-6. **Idempotent kurulum.** Üretilen script `TXT_` önekli katmanları silip yeniden kurar;
-   kullanıcı defalarca çalıştırabilmeli.
-7. **Hata tek katmanı öldürür, işi değil.** Her katman kendi `try/catch`'inde; sonda
-   `kurulan / hedeflenen` raporlanır.
-8. **Opacity layer kenarını izler.** Varsayılan `opacityFollowsLayer: true`; kullanıcı
-   layer çubuğunu trim ettiğinde fade expression ile yeni `inPoint/outPoint` sınırına taşınır.
-9. **Preset seçimi açık olmalı.** `unshaped-minecraft-v1` yalnız Unshaped Türkçe sosyal
-   caption işlerinde veya kullanıcı açıkça seçtiğinde Luckiest Guy varsayılanını ezer.
-10. **Baseline otomatik, kelime konumu manuel değil.** Presetli caption'da tüm kelimeler
-    gerçek glyph bbox + kontur ölçümüyle ortak baseline'a oturur; `wordGapRatio: 0.14`,
-    `lineGapRatio: 0.08`, `collisionCount: 0` zorunludur.
-11. **Glow scale değildir.** Aktif kelime `#5CDEFF` core + `#37C2FF` glow kullanır;
-    geometrik scale `1.0` kalır. Hafif büyüme hissi dış glow'dan gelir.
-12. **Global generator korunur.** Texture/glow eksikliği için `.claude/skills/ae-text-caption/`
-    sessizce değiştirilmez; projeye özel generator/JSX üretilir.
+1. **The offset is measured, not read.** An offset note in Markdown/PDF may belong to a previous
+   edit version. Re-measure it by cross-correlation for every video version and
+   report the `offset + audio duration ≈ video duration` check.
+2. **Zones are measured, not guessed.** Every zone is based either on a detected panel bbox or
+   on an empty-band scan. The report states which one.
+3. **Preview gate.** Nothing goes to AE before the contact sheet is shown to the user.
+4. **Turkish CAPS by hand.** `.upper()` is forbidden (it produces `i → I`).
+5. **`captions.json` is the single source.** The `.jsx` is not edited by hand; the spec is fixed and regenerated.
+   If a human fine-tuned things in AE, the layer boundaries are written back to the spec as `chunkOverrides`.
+6. **Idempotent build.** The generated script deletes and rebuilds layers prefixed `TXT_`;
+   the user must be able to run it repeatedly.
+7. **An error kills one layer, not the job.** Every layer is in its own `try/catch`; at the end
+   `built / targeted` is reported.
+8. **Opacity follows the layer edge.** Default `opacityFollowsLayer: true`; when the user trims the
+   layer bar, the fade is moved by expression to the new `inPoint/outPoint` boundary.
+9. **Preset selection must be explicit.** `unshaped-minecraft-v1` overrides the Luckiest Guy default
+   only in Unshaped Turkish social caption jobs or when the user explicitly selects it.
+10. **Baseline is automatic, word position is not manual.** In a preset caption, all words sit on
+    a shared baseline using real glyph bbox + outline measurement; `wordGapRatio: 0.14`,
+    `lineGapRatio: 0.08`, `collisionCount: 0` are mandatory.
+11. **Glow is not scale.** The active word uses `#5CDEFF` core + `#37C2FF` glow;
+    geometric scale stays `1.0`. The slight sense of growth comes from the outer glow.
+12. **The global generator is protected.** `.claude/skills/ae-text-caption/` is not silently modified
+    for missing texture/glow support; a project-specific generator/JSX is produced.
 
 ## Handoff Rules
 
 ### Hand off to HUMAN when:
-- Font kurulu değil veya glyph eksik
-- Offset doğrulaması tutmuyor
-- ASR ile senaryo arasında anlam farkı var
-- Videoda caption için boş yer yok
-- Aynı AE hatası düzeltmeye rağmen tekrarlıyor
+- The font is not installed or glyphs are missing
+- The offset check does not hold
+- There is a difference in meaning between ASR and the script
+- There is no empty space in the video for captions
+- The same AE error keeps recurring despite fixes
 
 ### Hand off to ANOTHER AGENT when:
-| İstek | Nereye |
+| Request | Where |
 |---|---|
-| Videonun süresi/sahne zamanlaması | `video-time-agent` |
-| AE projesini GUI'siz render/revize | `ae-headless-revize` skill'i |
-| Yabancı dil altyazı çeviri + yakma | `altyazi-ceviri-agent` |
-| Kurgu/sahne/içerik üretimi | `video-kurgu-agent` |
+| Video duration/scene timing | `video-time-agent` |
+| Render/revise an AE project without a GUI | `ae-headless-revize` skill |
+| Foreign-language subtitle translation + burn-in | `altyazi-ceviri-agent` |
+| Edit/scene/content production | `video-kurgu-agent` |
 | CapCut/Jianying timeline | `capcut-editor-agent` |
 
 ### Hand off to JOURNAL when:
-- Yeni bir ExtendScript/AE tuzağı doğrulandı
-- Kullanıcı yeni bir kalıcı stil kuralı koydu
-- Bir videonun sürümü değişti (diğer agentları ilgilendirir — offset'leri geçersiz kılar)
+- A new ExtendScript/AE pitfall was verified
+- The user set a new permanent style rule
+- A video's version changed (relevant to other agents — it invalidates offsets)
 
 ## Sync Safety
-- Teslim raporları tarih önekli: `YYYY-MM-DD_ae-text-agent_<video>.md`
-- Var olan rapor üzerine yazılmaz, yeni tarihli açılır
-- `captions.json` ve `build_captions.jsx` **aynı video için** üzerine yazılır — bunlar
-  türetilmiş dosyalardır, geçmişi `outputs/` raporları tutar
-- Scriptler idempotent olmalı — her an tekrar çalıştırılabilir
-- `MEMORY.md` in-place güncellenen tek dosya
+- Delivery reports are date-prefixed: `YYYY-MM-DD_ae-text-agent_<video>.md`
+- An existing report is not overwritten; a new dated one is created
+- `captions.json` and `build_captions.jsx` are overwritten **for the same video** — these are
+  derived files; their history is kept by the `outputs/` reports
+- Scripts must be idempotent — re-runnable at any time
+- `MEMORY.md` is the only file updated in place

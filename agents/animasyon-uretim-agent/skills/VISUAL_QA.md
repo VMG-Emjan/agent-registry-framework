@@ -1,36 +1,35 @@
 # Skill — VISUAL_QA
 
-## Amaç
+## Purpose
 
-Kaliteyi metadata kontrolüne indirgemeden teknik bütünlük, referans sadakati ve insan estetik onayını ayrı kapılarda doğrulamak.
+Verify technical integrity, reference fidelity and human aesthetic approval at separate gates, without reducing quality to a metadata check.
 
-## Gate 1 — Teknik
+## Gate 1 — Technical
 
-- Typecheck ve composition discovery başarılı.
-- Render decode ediliyor; width/height/FPS/kare sayısı job spec ile aynı.
-- Codec/profil, alfa ve ses politikası geçiyor.
-- İlk/son kare, loop seam ve istemsiz boş/tek-kare sıçrama kontrol edildi.
+- Typecheck and composition discovery succeeded.
+- The render decodes; width/height/FPS/frame count match the job spec.
+- Codec/profile, alpha and audio policy pass.
+- First/last frame, loop seam and unintended empty/single-frame jumps were checked.
 
 ## Gate 2 — Fidelity
 
-`MATCH_REFERENCE` için zorunlu; `ADAPT_REFERENCE` için diagnostik:
+Mandatory for `MATCH_REFERENCE`; diagnostic for `ADAPT_REFERENCE`:
 
-- Aynı kilit karelerde alfa IoU, bbox kenar farkı, görünür RGBA hatası ve olay karesi farkı ölçülür.
-- Varsayılan eşik: alfa IoU ≥ 0.94, her bbox kenarı ≤ 4 px, görünür RGB MAE ≤ 10/255, ana olaylar ±2 kare.
-- Golden spec bir kompozisyon için daha uygun eşik verirse o eşik kullanılır ve raporda kaynak belirtilir.
-- Eşik geçmeyen kareler overlay/diff görseliyle raporlanır; “eşleşti” denmez.
+- On the same key frames, alpha IoU, bbox edge difference, visible RGBA error and event-frame difference are measured.
+- Default thresholds: alpha IoU ≥ 0.94, each bbox edge ≤ 4 px, visible RGB MAE ≤ 10/255, main events ±2 frames.
+- If the golden spec gives a more suitable threshold for a composition, that threshold is used and its source is stated in the report.
+- Frames that fail the threshold are reported with an overlay/diff image; "matched" is not said.
 
-## Gate 3 — İnsan görsel incelemesi
+## Gate 3 — Human visual review
 
-Contact sheet şu fonlarda hazırlanır:
+The contact sheet is prepared on these backgrounds:
 
-1. şeffaf checkerboard,
-2. siyah,
-3. beyaz.
+1. transparent checkerboard,
+2. black,
+3. white.
 
-İncele: kompozisyon dengesi, hareket okunabilirliği, pixel-art keskinliği, renk, halo/fringing, titreme, overshoot, boşluk ve referans hissi. Otomatik skor bu gate'in yerine geçmez.
+Review: composition balance, motion readability, pixel-art sharpness, color, halo/fringing, flicker, overshoot, spacing and reference feel. An automatic score does not replace this gate.
 
-## Teslim raporu
+## Delivery report
 
-`QA_REPORT.md` ve `qa-report.json` içinde her gate ayrı `PASS/FAIL/NEEDS_USER_REVIEW` olur. Genel durum yalnız tüm zorunlu gate'ler geçtiğinde `PASS`; estetik onay bekliyorsa `NEEDS_USER_REVIEW` olur.
-
+In `QA_REPORT.md` and `qa-report.json`, each gate is separately `PASS/FAIL/NEEDS_USER_REVIEW`. The overall status is `PASS` only when all mandatory gates pass; if aesthetic approval is pending, it is `NEEDS_USER_REVIEW`.

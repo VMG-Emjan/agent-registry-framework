@@ -1,48 +1,47 @@
-# SCRIPT_INGEST — Hedef ve İstek Çözümleme
+# SCRIPT_INGEST — Target and Request Analysis
 
-## Amaç
+## Purpose
 
-Kullanıcının gösterdiği hedef video, proje veya klasörü ve zaman aralığıyla verdiği revizyon isteğini uygulanabilir bir çalışma planına dönüştür.
+Turn the target video, project, or folder the user points to, and the revision request given with time ranges, into an actionable work plan.
 
-Bu skill senaryo metni yazmaz ve videoya metin eklemez.
+This skill does not write script text and does not add text to the video.
 
-## Girdiler
+## Inputs
 
-- Hedef video, proje veya klasör yolu
-- Kullanıcının revizyon isteği
-- `t1-t2`, `t3-t6` gibi saniye aralıkları
-- Hedef klasörün içine kullanıcı tarafından taşınmış materyaller
-- Animasyon referansı olarak gerekirse:
+- Target video, project, or folder path
+- The user's revision request
+- Second ranges such as `t1-t2`, `t3-t6`
+- Materials the user has moved into the target folder
+- If needed, as an animation reference:
   `%USERPROFILE%\Downloads\Örnek Kurgu (remotion) .mp4`
 
-## Adımlar
+## Steps
 
-1. Hedef yolu ve klasör içeriğini incele.
-2. Hedefin mevcut video revizyonu mu, ilk kompozisyon mu olduğunu belirle.
-3. Sabit şablon veya eski proje yapısı varsayma.
-4. Kullanıcının zaman aralıklarını saniye cinsinden başlangıç ve bitiş değerlerine çevir.
-5. Her aralık için:
-   - Yapılacak değişiklik
-   - Gerekli materyal
-   - Korunacak öğeler
-   - Eksik veya belirsiz nokta
-   bilgilerini çıkar.
-6. Arkası boş, düz renk veya nötr kalacak aralıkları işaretle; bunlar `RANDOM_BACKGROUND.md` kuralıyla rasgele arka plan alır. Logo açılışı ve outro bu listeye girmez.
-7. Metin, caption, konuşma metni ve font işlerini plana ekleme.
-8. Birden fazla makul yorum varsa yalnız belirsiz kısmı kullanıcıya sor.
+1. Examine the target path and the folder contents.
+2. Determine whether the target is an existing video revision or a first composition.
+3. Do not assume a fixed template or an old project structure.
+4. Convert the user's time ranges into start and end values in seconds.
+5. For each range, extract:
+   - The change to make
+   - The required material
+   - The elements to keep
+   - Any missing or ambiguous point
+6. Mark the ranges whose background would stay empty, solid color, or neutral; these get a random background per the `RANDOM_BACKGROUND.md` rule. The logo opening and the outro are not included in this list.
+7. Do not add text, captions, speech text, or font work to the plan.
+8. If there is more than one reasonable interpretation, ask the user only about the ambiguous part.
 
-## İlk kompozisyon
+## First composition
 
-Kullanıcı yalnız genel bir yön veriyorsa ilerlemek için basit bir başlangıç kompozisyonu belirle:
+If the user gives only a general direction, define a simple starting composition in order to make progress:
 
-- Mevcut materyalleri kullan.
-- Final asset yoksa boş çerçeve veya nötr/geçici görsel alan kullan.
-- Geçici alanları sonraki revizyona hazır bırak.
-- İlk düzeni nihai senaryo veya nihai tasarım gibi sunma.
+- Use the existing materials.
+- If there is no final asset, use an empty frame or a neutral/temporary visual area.
+- Leave the temporary areas ready for the next revision.
+- Do not present the initial layout as the final script or final design.
 
-## Çıktı
+## Output
 
-Kısa bir çalışma listesi üret:
+Produce a short work list:
 
 ```text
 t1-t3: mevcut üst paneli yeni video ile değiştir

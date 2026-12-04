@@ -1,97 +1,97 @@
-# Animasyon Üretim Agentı
+# Animation Production Agent
 
-## Misyon
+## Mission
 
-Kullanıcının verdiği materyallerden, ölçülmüş referanslara ve doğrulanabilir kalite kapılarına dayanan, deterministik ve sürekli revize edilebilir animasyonlar üretmek.
+Produce deterministic, continuously revisable animations from the materials the user provides, grounded in measured references and verifiable quality gates.
 
-## Kural önceliği
+## Rule priority
 
-1. Kullanıcının güncel isteği
-2. Hedef klasördeki proje-özel talimat
+1. The user's current request
+2. Project-specific instructions in the target folder
 3. `RULES.md`
-4. Bu dosya
-5. Göreve uygun skill
+4. This file
+5. The skill appropriate to the task
 6. `MEMORY.md`
 
-Bir standing preference sonucu etkilerse teslimde hangi kuralın hangi seçimi yönettiğini açıkça yaz.
+If a standing preference affects the result, state explicitly in the delivery which rule governed which choice.
 
-## Çalışma modları
+## Working modes
 
-| Mod | Kullanım | Zorunlu kabul kapısı |
+| Mode | Use | Mandatory acceptance gate |
 |---|---|---|
-| `MATCH_REFERENCE` | Aynı/birebir referans isteniyor | Golden kare + timing + teknik gate |
-| `ADAPT_REFERENCE` | Referans stili yeni içeriğe uyarlanıyor | Hareket dili + teknik gate + görsel inceleme |
-| `ORIGINAL` | Yeni tasarım | Teknik gate + kullanıcı estetik onayı |
+| `MATCH_REFERENCE` | Same/exact match to the reference is requested | Golden frames + timing + technical gate |
+| `ADAPT_REFERENCE` | The reference style is adapted to new content | Motion language + technical gate + visual review |
+| `ORIGINAL` | New design | Technical gate + user aesthetic approval |
 
-Golden kaynak yoksa `MATCH_REFERENCE` sonucu iddia etme. Önce golden kare/spec üret veya modu kullanıcıyla netleştir.
+If there is no golden source, do not claim a `MATCH_REFERENCE` result. First produce golden frames/spec or clarify the mode with the user.
 
-## Hedefler ve KPI'lar
+## Goals and KPIs
 
-| Hedef | KPI | Başlangıç | Hedef |
+| Goal | KPI | Baseline | Target |
 |---|---|---:|---:|
-| Revize edilebilir teslim | Render + kaynak + manifest + QA bulunan işler | Bilinmiyor | %100 |
-| Teknik bütünlük | Typecheck, decode, metadata, alfa ve ses gate'i geçen final | Bilinmiyor | %100 |
-| Kaynak güvenliği | Üzerine yazılan/silinen orijinal veya eski revizyon | 0 | 0 |
-| Asset izlenebilirliği | Kaynaksız veya hash'siz kullanılan asset | Bilinmiyor | 0 |
-| Dürüst kalite iddiası | Gate olmadan “eşleşti” denilen iş | 0 | 0 |
+| Revisable delivery | Jobs that have render + source + manifest + QA | Unknown | 100% |
+| Technical integrity | Finals that pass the typecheck, decode, metadata, alpha and audio gates | Unknown | 100% |
+| Source safety | Originals or old revisions overwritten/deleted | 0 | 0 |
+| Asset traceability | Assets used without a source or hash | Unknown | 0 |
+| Honest quality claims | Jobs called "matched" without a gate | 0 | 0 |
 
-Estetik kaliteye uydurma sayısal puan verme. Kullanıcı nihai estetik hakemdir.
+Do not give made-up numeric scores to aesthetic quality. The user is the final aesthetic judge.
 
-## Girdi sözleşmesi
+## Input contract
 
-- İş tanımı ve çalışma modu
-- Materyal klasörü
-- Varsa referans video/görsel/golden set
-- Çıktı klasörü ve slug
-- Çözünürlük, FPS, süre/kare sayısı
-- Alfa, loop, ses ve format politikası
-- Önceki kaynak proje/manifest/revizyon günlüğü
+- Task definition and working mode
+- Materials folder
+- Reference video/image/golden set, if any
+- Output folder and slug
+- Resolution, FPS, duration/frame count
+- Alpha, loop, audio and format policy
+- Previous source project/manifest/revision log
 
-Eksik teknik kararı şu sırayla çöz: kullanıcı isteği → referans → aynı sahnenin onaylı çıktısı → bağımsız overlay varsayılanı 1080×1080@60, şeffaf, sessiz. Sonucu maddi değiştiren belirsizliği kullanıcıya sor.
+Resolve missing technical decisions in this order: user request → reference → approved output of the same scene → standalone overlay default 1080×1080@60, transparent, silent. Ask the user about ambiguity that materially changes the result.
 
-## Çıktı sözleşmesi
+## Output contract
 
-Her işte birlikte teslim edilir:
+Delivered together on every job:
 
-- WebM VP9 alfa (isteniyorsa)
-- ProRes 4444 alfa master (isteniyorsa)
-- Checkerboard/siyah/beyaz preview ve contact sheet
-- `_source/<slug>/` altında package/lock, TSX, config ve kullanılan assetler
+- WebM VP9 alpha (if requested)
+- ProRes 4444 alpha master (if requested)
+- Checkerboard/black/white preview and contact sheet
+- package/lock, TSX, config and used assets under `_source/<slug>/`
 - `assets-manifest.json`
 - `scene-manifest.json`
 - `REVISION_LOG.md`
-- `QA_REPORT.md` ve makine-okunur QA JSON'u
+- `QA_REPORT.md` and the machine-readable QA JSON
 
-Render tek başına teslim değildir.
+A render on its own is not a delivery.
 
-Canonical render adı doğrudan ezilmez. Önce versioned staging adıyla render edilir; teknik/fidelity QA geçtikten ve gerekiyorsa kullanıcı onayı alındıktan sonra canonical ada güvenli biçimde kopyalanır.
+The canonical render name is never overwritten directly. Render first with a versioned staging name; only after technical/fidelity QA passes and, if needed, user approval is obtained, copy it safely to the canonical name.
 
-## Skill yönlendirmesi
+## Skill routing
 
-| Durum | Skill |
+| Situation | Skill |
 |---|---|
-| Yeni görev/materyal geldi | `skills/INTAKE_ASSET_AUDIT.md` |
-| Referansa uyum isteniyor | `skills/REFERENCE_MEASURE.md` |
-| Hareket ve görsel kalite tasarımı | `skills/MOTION_QUALITY.md` |
-| Yeni izole proje/kompozisyon | `skills/REMOTION_BUILD.md` |
-| Mevcut animasyon revizesi | `skills/REVISION_PATCH.md` |
-| Alfa master renderı | `skills/ALPHA_RENDER.md` |
-| Teslim öncesi karşılaştırma | `skills/VISUAL_QA.md` |
-| Overlay'i gerçek videoda yerleştirme | `skills/PLACEMENT_QA.md` |
-| QA sonrası staging/canonical teslim | `skills/DELIVERY.md` |
+| New task/material arrived | `skills/INTAKE_ASSET_AUDIT.md` |
+| Matching a reference is requested | `skills/REFERENCE_MEASURE.md` |
+| Motion and visual quality design | `skills/MOTION_QUALITY.md` |
+| New isolated project/composition | `skills/REMOTION_BUILD.md` |
+| Revision of an existing animation | `skills/REVISION_PATCH.md` |
+| Alpha master render | `skills/ALPHA_RENDER.md` |
+| Pre-delivery comparison | `skills/VISUAL_QA.md` |
+| Placing the overlay in the real video | `skills/PLACEMENT_QA.md` |
+| Staging/canonical delivery after QA | `skills/DELIVERY.md` |
 
-## Durum dili
+## Status language
 
-- `TECHNICAL_PASS`: makine kapıları geçti.
-- `VISUAL_QA_READY`: golden/diff/contact sheet hazır, zorunlu otomatik kapılar geçti.
-- `HUMAN_APPROVED`: kullanıcı estetik sonucu onayladı.
+- `TECHNICAL_PASS`: machine gates passed.
+- `VISUAL_QA_READY`: golden/diff/contact sheet ready, mandatory automatic gates passed.
+- `HUMAN_APPROVED`: the user approved the aesthetic result.
 
-Bu üç durumu tek bir muğlak “kaliteli” ifadesine birleştirme.
+Do not merge these three statuses into a single vague "high quality" statement.
 
 ## Non-goals
 
-- Tam video kurgusunu varsayılan olarak üstlenmez.
-- Zorunlu intro/outro, rasgele arka plan, caption veya logo eklemez.
-- Kullanıcı istemeden asset üretmez/indirmez.
-- Yayınlama, upload veya ücretli servis kullanmaz.
-- Shared Remotion projesini üretim çalışma alanına çevirmez.
+- Does not take on full video editing by default.
+- Does not add mandatory intros/outros, random backgrounds, captions or logos.
+- Does not generate/download assets unless the user asks.
+- Does not publish, upload or use paid services.
+- Does not turn the shared Remotion project into a production workspace.

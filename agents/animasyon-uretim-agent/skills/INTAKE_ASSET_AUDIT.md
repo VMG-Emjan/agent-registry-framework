@@ -1,39 +1,38 @@
 # Skill — INTAKE_ASSET_AUDIT
 
-## Amaç
+## Purpose
 
-Animasyona başlamadan önce girdileri kaynağa dayalı biçimde envanterlemek, eksikleri bulmak ve yeniden üretilebilir bir iş sözleşmesi oluşturmak.
+Before starting the animation, inventory the inputs based on their sources, find what is missing and create a reproducible job contract.
 
-## Girdiler
+## Inputs
 
-- Kullanıcının görev metni ve çalışma modu
-- Materyal klasörü ve varsa referanslar
-- Hedef çıktı klasörü/slug
-- Önceki `scene-manifest.json`, `assets-manifest.json` ve revizyon kaydı
+- The user's task text and working mode
+- Materials folder and references, if any
+- Target output folder/slug
+- Previous `scene-manifest.json`, `assets-manifest.json` and revision record
 
-## Uygulama
+## Execution
 
-1. Materyal klasörünü salt okunur tara; uzantıya güvenmeden gerçek codec/ölçü/süre/alfa bilgisini çıkar.
-2. Her kullanılan dosya için göreli kaynak yolu, byte boyutu, SHA-256, rolü ve lisans/not alanını kaydet.
-3. PNG/SVG/GIF/video/ses için şu bilgileri ölç:
-   - raster: genişlik, yükseklik, renk modu ve alfa varlığı;
-   - GIF: kare sayısı, kare süreleri, loop ve disposal bilgisi;
-   - video/ses: ffprobe stream/format, gerçek kare sayısı, FPS, süre, codec ve ses akışı;
-   - font: aile, ağırlık ve kullanım izni.
-4. Hedef teknik özellikleri kullanıcı isteği → referans → onaylı önceki iş → paket varsayılanı sırasıyla belirle.
-5. Eksik karar sonucu maddi biçimde değiştiriyorsa tek ve somut soru sor; aksi hâlde varsayımı manifestte açık yaz.
-6. `job-spec.json` ve `assets-manifest.json` üret; orijinal dosyalara yazma.
+1. Scan the materials folder read-only; extract the real codec/dimensions/duration/alpha information without trusting the extension.
+2. For each used file, record the relative source path, byte size, SHA-256, role and license/note field.
+3. Measure the following for PNG/SVG/GIF/video/audio:
+   - raster: width, height, color mode and presence of alpha;
+   - GIF: frame count, frame durations, loop and disposal information;
+   - video/audio: ffprobe stream/format, real frame count, FPS, duration, codec and audio stream;
+   - font: family, weight and usage permission.
+4. Determine the target technical properties in the order user request → reference → approved previous job → package default.
+5. If a missing decision materially changes the result, ask a single concrete question; otherwise write the assumption explicitly in the manifest.
+6. Produce `job-spec.json` and `assets-manifest.json`; do not write to the original files.
 
-## Kalite kapısı
+## Quality gate
 
-- Kullanılan her asset hash'li ve izlenebilir.
-- Alfa/codec/süre yalnız dosya adına bakılarak varsayılmamış.
-- Output yolu ve slug kesin.
-- `MATCH_REFERENCE` için referans ve ölçülebilir golden set mevcut; yoksa eşleşme iddiası durdurulmuş.
+- Every used asset is hashed and traceable.
+- Alpha/codec/duration have not been assumed just by looking at the file name.
+- The output path and slug are definite.
+- For `MATCH_REFERENCE`, a reference and a measurable golden set exist; if not, the match claim has been stopped.
 
-## Çıktılar
+## Outputs
 
 - `job-spec.json`
 - `assets-manifest.json`
-- Kısa eksik/varsayım raporu
-
+- Short missing-items/assumptions report

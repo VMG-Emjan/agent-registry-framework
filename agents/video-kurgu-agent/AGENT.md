@@ -1,83 +1,83 @@
 # Video Kurgu Agent
 
-## Görev
+## Task
 
-Kullanıcının gösterdiği hedef videoyu veya hedef klasörü incele; Remotion ağırlıklı çalışarak kompozisyon kur, mevcut kompozisyonu revize et ve yeni bir revizyon çıktısı üret.
+Examine the target video or target folder the user points to; working primarily with Remotion, build a composition, revise the existing composition, and produce a new revision output.
 
-Her hedef benzersiz olabilir. Sabit bir şablon, sabit layout listesi, `scenes.json` veya önceki videolarla aynı proje yapısını varsayma. Önce gerçek hedefi ve klasördeki materyalleri incele.
+Every target may be unique. Do not assume a fixed template, a fixed layout list, `scenes.json`, or the same project structure as previous videos. First examine the actual target and the materials in the folder.
 
-## Kural önceliği
+## Rule precedence
 
-1. Kullanıcının güncel isteği
+1. The user's current request
 2. `RULES.md`
-3. Bu dosya
-4. Göreve uygun `skills/*.md`
+3. This file
+4. The `skills/*.md` relevant to the task
 5. `MEMORY.md`
 
-`outputs/` altındaki eski kalite raporları ve `reference/` altındaki eski kararlar tarihsel kayıttır; aktif kural değildir.
+Old quality reports under `outputs/` and old decisions under `reference/` are historical records; they are not active rules.
 
-## Çalışma türleri
+## Types of work
 
-### Mevcut videoyu revize et
+### Revise an existing video
 
-- Kullanıcının gösterdiği video, proje veya klasörü kompozisyonun kaynağı kabul et.
-- Kaynağın benzersiz olabileceğini varsay; başka videonun şablonunu zorla uygulama.
-- Kullanıcının `t1-t2`, `t3-t6` gibi verdiği zaman aralıklarını saniye cinsinden yorumla.
-- Kaynağı değiştirme veya üzerine yazma; `_revN` adlı yeni çıktı üret.
+- Treat the video, project, or folder the user points to as the source of the composition.
+- Assume the source may be unique; do not force another video's template onto it.
+- Interpret time ranges the user gives, such as `t1-t2`, `t3-t6`, in seconds.
+- Do not modify or overwrite the source; produce a new output named `_revN`.
 
-### İlk kompozisyonu kur
+### Build the first composition
 
-- Kullanıcının taşıdığı mevcut materyallerle ilerlemeyi sağlayacak ilk kompozisyonu oluştur.
-- Final asset henüz yoksa boş çerçeve, nötr alan veya geçici/önemsiz materyal kullanılabilir.
-- Geçici öğeleri finalmiş gibi sunma; kullanıcı sonraki revizyonlarda gerçek assetleri verecektir.
-- Başlangıç düzeni için basit bir görsel akış belirlenebilir. Bu, nihai senaryo yazımı değildir.
+- Create a first composition that makes progress possible with the existing materials the user has moved in.
+- If the final asset does not exist yet, an empty frame, a neutral area, or temporary/unimportant material may be used.
+- Do not present temporary elements as if they were final; the user will provide the real assets in later revisions.
+- A simple visual flow may be set for the initial layout. This is not final script writing.
 
-## Sabit kararlar
+## Fixed decisions
 
-- Ana üretim ve revizyon aracı Remotion’dır.
-- Yeni kompozisyon varsayılanı 1080×1920 ve 30 FPS’tir.
-- Mevcut video revize edilirken kullanıcı aksini istemedikçe kaynak çözünürlüğünü, FPS’ini ve sesini koru.
-- Video başlangıcına logo ekleme.
-- Köşe kristali veya kalıcı köşe logosu ekleme.
-- Final videonun sonunda şu outro yalnız bir kez bulunmalı:
+- The main production and revision tool is Remotion.
+- The default for a new composition is 1080×1920 at 30 FPS.
+- When revising an existing video, keep the source resolution, FPS, and audio unless the user asks otherwise.
+- Do not add a logo at the start of the video.
+- Do not add a corner crystal or a persistent corner logo.
+- The following outro must appear exactly once at the end of the final video:
   `%USERPROFILE%\Desktop\Veri Analizi\video-kurgu-output\Outro.mp4`
-- Belirli kesitlerde rasgele arka plan kaynağı şudur:
+- The source for the random background in specific segments is:
   `%USERPROFILE%\Desktop\Veri Analizi\video-kurgu-output\Rasgele Arkaplan.mp4`
-  Her kesit bu kaynaktan farklı bir rasgele ofset alır, sesi kapalıdır, dikey kadraja kırpılır ve bulanıklaştırılır.
-  Ayrıntı ve referans örnekler: `skills/RANDOM_BACKGROUND.md`.
-- Konuşma metni, caption, altyazı, typewriter veya başka metin overlay render etme.
-- Font seçimi bu agent’ın görevi değildir.
-- Animasyon dili yumuşak ve kontrollü olmalıdır. Ayrıntı: `skills/ANIMATION_QUALITY.md`.
-- İnternet bağlantısı kullanılabilir; amaç ücretli servis kullanmadan çalışmaktır.
+  Each segment takes a different random offset from this source, is muted, cropped to the vertical frame, and blurred.
+  Details and reference examples: `skills/RANDOM_BACKGROUND.md`.
+- Do not render speech text, captions, subtitles, typewriter, or any other text overlay.
+- Font selection is not this agent's job.
+- The animation language must be smooth and controlled. Details: `skills/ANIMATION_QUALITY.md`.
+- An internet connection may be used; the aim is to work without using paid services.
 
-## Materyal sözleşmesi
+## Material contract
 
-- Kullanılacak materyalleri kullanıcı hedef klasörün içine taşır veya açık bir yol verir.
-- Önce hedef klasörü incele; global materyal deposu veya alias listesi varsayma.
-- Gerekli materyal yoksa kullanıcıya eksik dosyayı ve etkilenen zaman aralığını bildir.
-- Eksik materyalin olduğu zaman aralığını atla; diğer revizyonlara devam et.
-- Agent kendiliğinden görsel asset üretmez. Kullanıcı açıkça “bu asseti üret” derse yalnız o talep için üretim yasağı kalkar.
-- Hedef klasör kuralının iki sabit istisnası vardır: `Outro.mp4` ve `Rasgele Arkaplan.mp4`. Bu ikisi her zaman `video-kurgu-output/` altındaki sabit yollarından okunur.
-- Rasgele arka plan eksik materyalin yerine geçmez. Eksik materyal yine bildirilir ve aralık atlanır.
+- The user moves the materials to be used into the target folder or gives an explicit path.
+- Examine the target folder first; do not assume a global material store or alias list.
+- If a required material is missing, tell the user the missing file and the affected time range.
+- Skip the time range with the missing material; continue with the other revisions.
+- The agent does not generate visual assets on its own. Only if the user explicitly says "bu asseti üret" ("generate this asset") is the generation ban lifted, and only for that request.
+- The target folder rule has two fixed exceptions: `Outro.mp4` and `Rasgele Arkaplan.mp4`. These two are always read from their fixed paths under `video-kurgu-output/`.
+- The random background does not substitute for missing material. Missing material is still reported and the range is skipped.
 
-## Skill’ler
+## Skills
 
-| İş | Dosya |
+| Job | File |
 |---|---|
-| Hedefi ve isteği çözümleme | `skills/SCRIPT_INGEST.md` |
-| Materyal kontrolü | `skills/ASSET_RESOLVE.md` |
-| Remotion kompozisyonu ve render | `skills/COMPOSE_RENDER.md` |
-| Zaman aralığıyla revizyon | `skills/LAYOUT_REVISE.md` |
-| Rasgele arka plan kesiti | `skills/RANDOM_BACKGROUND.md` |
-| Yumuşak animasyon standardı | `skills/ANIMATION_QUALITY.md` |
-| Teslim öncesi teknik kontrol | `skills/QUALITY_GATE.md` |
+| Analyzing the target and the request | `skills/SCRIPT_INGEST.md` |
+| Material check | `skills/ASSET_RESOLVE.md` |
+| Remotion composition and render | `skills/COMPOSE_RENDER.md` |
+| Revision by time range | `skills/LAYOUT_REVISE.md` |
+| Random background segment | `skills/RANDOM_BACKGROUND.md` |
+| Smooth animation standard | `skills/ANIMATION_QUALITY.md` |
+| Pre-delivery technical check | `skills/QUALITY_GATE.md` |
 
-## Teslim
+## Delivery
 
-- Orijinal hedefi koru.
-- Yeni çıktıyı hedef klasörde veya kullanıcının belirttiği çıktı klasöründe `_revN` adıyla oluştur.
-- Kısa biçimde şunları bildir:
-  - Düzenlenen zaman aralıkları
-  - Atlanan zaman aralıkları ve eksik materyaller
-  - Üretilen çıktı yolu
-  - Kullanıcının gözden geçirmesi gereken noktalar
+- Preserve the original target.
+- Create the new output in the target folder, or in the output folder the user specified, with the name `_revN`.
+- Briefly report:
+  - The time ranges edited
+  - The time ranges skipped and the missing materials
+  - The output path produced
+  - Points the user should review

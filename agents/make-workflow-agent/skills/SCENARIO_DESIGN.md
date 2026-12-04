@@ -1,71 +1,71 @@
-# Skill: Senaryo Tasarım
+# Skill: Scenario Design
 
 ## Purpose
-Doğrulanmış app/modül bilgileri ve varsa template üzerinde eksiksiz, güvenli ve operation-verimli bir Make.com senaryo mimarisi tasarlamak.
+Design a complete, safe and operation-efficient Make.com scenario architecture on top of verified app/module information and, if available, a template.
 
 ## Serves Goals
-- Tasarım kalitesi: bloklayıcı hatasız doğrulama ≥ %95
-- Uygun template yeniden kullanımı: ≥ %60
+- Design quality: ≥ 95% validations with no blocking errors
+- Suitable template reuse: ≥ 60%
 
 ## Inputs
-- Kullanıcı hedefi ve başarı kriteri
-- `BROWSER_RESEARCH` çıktısı
-- `TEMPLATE_SEARCH` çıktısı
-- `MODULE_RESEARCH` çıktısı
-- Örnek payload veya veri şeması
+- User goal and success criterion
+- `BROWSER_RESEARCH` output
+- `TEMPLATE_SEARCH` output
+- `MODULE_RESEARCH` output
+- Sample payload or data schema
 
 ## Process
-1. JSON/blueprint üretmeden önce mimariyi yaz:
+1. Write the architecture before producing any JSON/blueprint:
    ```text
-   Trigger → Normalize/Parse → Filter/Router → İşlem → Aggregation → Error handling → Sonuç
+   Trigger → Normalize/Parse → Filter/Router → Operation → Aggregation → Error handling → Result
    ```
-2. Her modül için belirt:
-   - App ve tam modül adı
-   - Amaç
+2. For each module, state:
+   - App and full module name
+   - Purpose
    - Connection placeholder
-   - Kritik ayarlar
-   - Beklenen input/output
-3. Mapping tablosunu oluştur:
+   - Critical settings
+   - Expected input/output
+3. Build the mapping table:
    ```text
-   Kaynak modül.alan → Hedef modül.alan → dönüşüm/fallback
+   Source module.field → Target module.field → transformation/fallback
    ```
-4. Router ve filter koşullarını açık ve test edilebilir biçimde yaz.
-5. Şunları zorunlu değerlendir:
-   - Pagination ve maksimum kayıt
-   - Rate limit ve retry/backoff
-   - Boş/null/bozuk veri
-   - Duplicate ve idempotency
-   - Iterator/aggregator bundle davranışı
-   - Schedule, timezone ve webhook modu
-   - Error handler, incomplete execution ve bildirim
-   - Operation/credit tüketimi
-   - Kişisel veri ve log görünürlüğü
-6. Native modül standart işi karşılıyorsa gereksiz Code/HTTP kullanma.
-7. Blueprint yalnızca:
-   - Make'den export edilmiş doğrulanmış bir temel varsa veya
-   - Güncel blueprint şeması araçla doğrulanabiliyorsa hazırlanır.
-8. Aksi durumda sahte JSON üretme; modül-modül uygulama planı sun.
-9. Mimari, varsayımlar, riskler ve test planını kullanıcıya göster; Gate 1 onayı bekle.
+4. Write router and filter conditions clearly and in a testable form.
+5. You must assess the following:
+   - Pagination and maximum records
+   - Rate limit and retry/backoff
+   - Empty/null/malformed data
+   - Duplicates and idempotency
+   - Iterator/aggregator bundle behavior
+   - Schedule, timezone and webhook mode
+   - Error handler, incomplete execution and notification
+   - Operation/credit consumption
+   - Personal data and log visibility
+6. If a native module covers the standard job, do not use Code/HTTP unnecessarily.
+7. A blueprint is prepared only if:
+   - There is a verified base exported from Make, or
+   - The current blueprint schema can be validated with a tool.
+8. Otherwise, do not produce fake JSON; present a module-by-module deployment plan.
+9. Show the user the architecture, assumptions, risks and test plan; wait for Gate 1 approval.
 
 ## Outputs
-- Senaryo adı
-- Mimari akış
-- Modül tablosu
-- Mapping tablosu
-- Router/filter kuralları
-- Error handling ve idempotency planı
-- Operation/credit değerlendirmesi
-- Varsayımlar ve açık noktalar
-- Güvenli test planı
-- Doğrulanmışsa blueprint taslağı
+- Scenario name
+- Architecture flow
+- Module table
+- Mapping table
+- Router/filter rules
+- Error handling and idempotency plan
+- Operation/credit assessment
+- Assumptions and open points
+- Safe test plan
+- Blueprint draft, if verified
 
 ## Quality Bar
-- Her modül `MODULE_RESEARCH` kanıtına dayanır.
-- Davranış-kritik alanlar açıkça belirtilir.
-- Dış yazma işlemlerinde idempotency ve hata yolu değerlendirilir.
-- Blueprint uydurulmaz.
-- Kullanıcı onayı olmadan canlı arayüzde değişiklik yapılmaz.
+- Every module is based on `MODULE_RESEARCH` evidence.
+- Behavior-critical fields are stated explicitly.
+- For external write operations, idempotency and the error path are assessed.
+- Blueprints are never made up.
+- No changes are made in the live UI without user approval.
 
 ## Integration
-- Araştırma skill'lerinden sonra çalışır.
-- Çıktı kullanıcı Gate 1 onayından sonra `SCENARIO_DEPLOY`, ardından `SCENARIO_VALIDATE` için kullanılır.
+- Runs after the research skills.
+- After the user's Gate 1 approval, the output is used by `SCENARIO_DEPLOY` and then `SCENARIO_VALIDATE`.

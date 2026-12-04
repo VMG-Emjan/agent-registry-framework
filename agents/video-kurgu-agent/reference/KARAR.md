@@ -1,42 +1,42 @@
-# Referans Repo Değerlendirmesi — whats-new-in-remotion
+# Reference Repo Evaluation — whats-new-in-remotion
 
-> **TARİHSEL KAYIT — AKTİF KURAL DEĞİLDİR.**
-> Güncel davranış için sırasıyla kullanıcı isteği, `RULES.md`, `AGENT.md`,
-> görevle ilgili `skills/*.md` ve `MEMORY.md` kullanılır.
+> **HISTORICAL RECORD — NOT AN ACTIVE RULE.**
+> For current behavior, use, in order: the user request, `RULES.md`, `AGENT.md`,
+> the task-relevant `skills/*.md`, and `MEMORY.md`.
 
-**Tarih:** 2026-07-08
-**Repo:** JonnyBurger/whats-new-in-remotion (Remotion kurucusu; Claude Code ile düzenlenmiş gerçek promo video)
-**Klon:** `reference/whats-new-in-remotion/` (sparse checkout — sadece `src/`, medya atlandı)
+**Date:** 2026-07-08
+**Repo:** JonnyBurger/whats-new-in-remotion (Remotion founder; a real promo video edited with Claude Code)
+**Clone:** `reference/whats-new-in-remotion/` (sparse checkout — only `src/`, media skipped)
 
-## Ampirik test
-Senaryo-4 (Dash sistemi: "3 dash alt alta belirir") iki stilde render edildi → `out/compare.mp4`:
-- **ESKİ (bizim):** damping-12 zıpır yay, 3 kutu AYNI ANDA pop.
-- **REFERANS:** damping-200 sert snap + stagger (teker teker) + gerçek light-leak wipe geçişi.
+## Empirical test
+Scenario-4 (Dash system: "3 dash alt alta belirir" — "3 dashes appear one below another") was rendered in two styles → `out/compare.mp4`:
+- **OLD (ours):** damping-12 bouncy spring, 3 boxes pop AT THE SAME TIME.
+- **REFERENCE:** damping-200 hard snap + stagger (one by one) + a real light-leak wipe transition.
 
-## Sonuç: REFERANS STİL KAZANDI
-1. **Senaryo uyumu:** metin "her yetenek söylendiğinde alt alta belirir" diyor → stagger DOĞRU, hepsi-birden YANLIŞ. Eski stil senaryoyu ihlal ediyordu.
-2. **Profesyonellik:** damping-200 = keskin, oyun-UI hissi; damping-12 = oyuncak/lastik sekme.
-3. **Geçiş:** light-leak wipe (materials'taki gerçek footage, screen blend) sahne arası temiz kesme sağladı — bizde yoktu.
+## Result: THE REFERENCE STYLE WON
+1. **Script fit:** the text says "her yetenek söylendiğinde alt alta belirir" ("appears one below another as each ability is mentioned") → stagger is CORRECT, all-at-once is WRONG. The old style violated the script.
+2. **Professionalism:** damping-200 = sharp, game-UI feel; damping-12 = toy/rubber bounce.
+3. **Transition:** the light-leak wipe (real footage from materials, screen blend) gave a clean cut between scenes — we did not have this.
 
-## AMA repo TAKAS EDİLMEZ — mimari fark kritik
-| | Bizim repo (video-kurgu-pilot) | Referans repo |
+## BUT the repo is NOT SWAPPED — the architectural difference is critical
+| | Our repo (video-kurgu-pilot) | Reference repo |
 |---|---|---|
-| Yapı | scenes.json VERİ-güdümlü | Scene1..11.tsx ELLE-yazılmış, sabit frame no |
-| Amaç | Agent çok senaryoyu OTOMATİK işler | İnsan+Claude tek videoyu interaktif kurar |
-| Zamanlama | ses cue → beat | `SILENCES[FILE]` ses-sessizlik otomatik kesim |
+| Structure | scenes.json DATA-driven | Scene1..11.tsx HAND-written, fixed frame numbers |
+| Purpose | The agent processes many scripts AUTOMATICALLY | Human + Claude build a single video interactively |
+| Timing | audio cue → beat | `SILENCES[FILE]` automatic cutting on audio silence |
 
-Referans repo'yu TABAN yapmak = agent otomasyonunu öldürür (her sahne elle TSX). Bizim veri-güdümlü yapı üstün.
+Making the reference repo the BASE = kills agent automation (every scene hand-written TSX). Our data-driven structure is superior.
 
-## KARAR: Bizim repo + onların teknikleri
-- Bizim mimari (scenes.json → bloklar → Remotion) TABAN kalır.
-- Onların DESENLERİ absorbe edilir:
-  1. **Yay ayarı:** varsayılan damping 12 → **200** (sert snap). Zıpır sadece "abone ol" pop gibi eğlenceli anlarda.
-  2. **Stagger:** liste öğeleri `appearFrame + i*stagger`, translateY 40→0 + opacity — AnimatedList deseni.
-  3. **Light-leak wipe:** sahne geçişlerinde gerçek footage (screen blend) — `LightLeakWipe` blok.
-  4. **Ses-zamanlama:** `SILENCES` deseni → whisper sessizlik tespiti ile beat çıkarımı (SCRIPT_INGEST'e).
-  5. **SlideInOverlay** easing tekniği (cubic in/out) — CaptionBox'a.
-- Referans repo `reference/` altında salt-okunur desen kaynağı olarak kalır (KOD KOPYALANMAZ — Remotion lisansı; sadece teknik öğrenilir).
+## DECISION: Our repo + their techniques
+- Our architecture (scenes.json → blocks → Remotion) remains the BASE.
+- Their PATTERNS are absorbed:
+  1. **Spring setting:** default damping 12 → **200** (hard snap). Bouncy only in fun moments like the "abone ol" ("subscribe") pop.
+  2. **Stagger:** list items `appearFrame + i*stagger`, translateY 40→0 + opacity — the AnimatedList pattern.
+  3. **Light-leak wipe:** real footage (screen blend) in scene transitions — the `LightLeakWipe` block.
+  4. **Audio timing:** `SILENCES` pattern → beat extraction via whisper silence detection (into SCRIPT_INGEST).
+  5. **SlideInOverlay** easing technique (cubic in/out) — into CaptionBox.
+- The reference repo stays under `reference/` as a read-only pattern source (CODE IS NOT COPIED — Remotion license; only the technique is learned).
 
-## Uygulama durumu
-- Kıyas prototipi çalıştı (`Compare.tsx`, `out/compare.mp4`).
-- blocks2.tsx'e damping-200 + stagger + LightLeakWipe henüz TAŞINMADI — sonraki iş.
+## Implementation status
+- The comparison prototype worked (`Compare.tsx`, `out/compare.mp4`).
+- damping-200 + stagger + LightLeakWipe have NOT YET been MOVED into blocks2.tsx — next task.

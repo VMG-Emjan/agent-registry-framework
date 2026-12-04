@@ -1,78 +1,78 @@
 # Skill: ROUTE_METHOD
 
 ## Purpose
-Brief'e göre en ucuz **doğru** üretim yolunu seç — GPU-sıfır öncelikli; ağır lokal AI yasak (donanım yetersiz).
+Select the cheapest **correct** production route based on the brief — zero-GPU first; heavy local AI is forbidden (insufficient hardware).
 
 ## Serves Goals
-- Donanım disiplini
-- Talep karşılama
+- Hardware discipline
+- Request fulfillment
 
 ## Inputs
 - `brief.md` (REQUEST_INTAKE)
-- `MEMORY.md` — yol-seçim haritası (hangi tip → hangi yol tuttu)
-- MCP kota durumu
+- `MEMORY.md` — route-selection map (which type → which route worked)
+- MCP quota status
 
 ## Process
-Karar ağacı (yukarıdan aşağı, ilk uyan kazanır):
+Decision tree (top to bottom, first match wins):
 
 ```
-1. Hazır/standart prop istendi, kalite acele
-   → SOURCE_CC0 (Creator Store free + script tara)  [sıfır compute]
+1. Ready-made/standard prop requested, quality is urgent
+   → SOURCE_CC0 (Creator Store free + scan scripts)  [zero compute]
 
-2. UI / ikon / decal / desen-texture
+2. UI / icon / decal / pattern-texture
    → PROCEDURAL_BUILD: Python Pillow/NumPy (FBM/SVG→PNG)  [CPU]
-   → veya ambientCG/Poly Haven CC0 (SOURCE_CC0)  [sıfır compute]
+   → or ambientCG/Poly Haven CC0 (SOURCE_CC0)  [zero compute]
 
-3. PBR materyal / yüzey
-   → SOURCE_CC0 (ambientCG/Poly Haven CC0)  [sıfır compute]
-   → veya MCP_GENERATE generate_material  [sunucu-taraflı, GPU-sıfır]
+3. PBR material / surface
+   → SOURCE_CC0 (ambientCG/Poly Haven CC0)  [zero compute]
+   → or MCP_GENERATE generate_material  [server-side, zero GPU]
 
-4. Bina / prop / terrain / VFX ve primitive ile yapılabilir
-   → PROCEDURAL_BUILD: Luau prosedürel  [CPU, kotasız]
+4. Building / prop / terrain / VFX that can be made with primitives
+   → PROCEDURAL_BUILD: Luau procedural  [CPU, no quota]
 
-5. Parametrik / düzenlenebilir model
-   → MCP_GENERATE generate_procedural_model  [sunucu; 24s/50 kota]
+5. Parametric / editable model
+   → MCP_GENERATE generate_procedural_model  [server; 24h/50 quota]
 
-6. Stilize tek organik mesh (hızlı)
-   → MCP_GENERATE generate_mesh  [sunucu-taraflı, GPU-sıfır; 10k tris varsayılan]
+6. Single stylized organic mesh (fast)
+   → MCP_GENERATE generate_mesh  [server-side, zero GPU; 10k tris default]
 
-7. Humanoid animasyon (walk/run/idle/emote)
-   → ANIMATE_SFX A1: Mixamo (auto-rig + hazır anim) → R15/R6 retarget  [işlem Adobe'de]
-   → veya A4: Creator Store free Animation bundle + script tara  [sıfır compute]
+7. Humanoid animation (walk/run/idle/emote)
+   → ANIMATE_SFX A1: Mixamo (auto-rig + ready anim) → R15/R6 retarget  [processed at Adobe]
+   → or A4: Creator Store free Animation bundle + scan scripts  [zero compute]
 
-8. Mekanik / prop / kamera animasyonu (kapı, platform, dönen, yüzen)
-   → ANIMATE_SFX A2: Luau TweenService / KeyframeSequence  [CPU, kotasız]
+8. Mechanical / prop / camera animation (door, platform, rotating, floating)
+   → ANIMATE_SFX A2: Luau TweenService / KeyframeSequence  [CPU, no quota]
 
-9. Custom rig / iskeletli mesh animasyonu
-   → ANIMATE_SFX A3: Blender headless bake (CPU) veya Studio Animation Editor (insan-döngü)
+9. Custom rig / skinned mesh animation
+   → ANIMATE_SFX A3: Blender headless bake (CPU) or Studio Animation Editor (human-in-the-loop)
 
-10. Ses — HERHANGİ tip (UI/impact/pickup/ambient loop/gerçekçi efekt)
-   → ERTELE. Ses = son faz (RULES). `audio_queue.md`'ye kaydet, ÜRETME.
-   → Yalnız insan "ses fazına geç" tetiklerse (veya "şu sesi şimdi yap" derse):
-       S1: Python NumPy+FFmpeg prosedürel (UI/impact/pickup/loop)  [CPU]
-       S2: CC0 kütüphane (Kenney/Freesound-CC0/OpenGameArt) → SOURCE_CC0 denetim
-       S3: Creator Store free audio + lisans doğrula  [sıfır compute]
+10. Sound — ANY type (UI/impact/pickup/ambient loop/realistic effect)
+   → DEFER. Sound = final phase (RULES). Record in `audio_queue.md`, DO NOT PRODUCE.
+   → Only if the human triggers "ses fazına geç" (or says "şu sesi şimdi yap"):
+       S1: Python NumPy+FFmpeg procedural (UI/impact/pickup/loop)  [CPU]
+       S2: CC0 library (Kenney/Freesound-CC0/OpenGameArt) → SOURCE_CC0 check
+       S3: Creator Store free audio + verify license  [zero compute]
 
-11. Özel UV/topoloji/rig gerektiren basit mesh
-   → Blender headless (CPU)  [yavaş ama çalışır]
+11. Simple mesh requiring custom UV/topology/rig
+   → Blender headless (CPU)  [slow but works]
 
-12. Doğal/karmaşık organik mesh, YALNIZ ağır lokal AI ile çözülür
-   → DUR. Donanım yetersiz. İnsana escalate ("donanım kısıtı").
-     Geçici: en yakın stilize alternatifi (MCP generate_mesh / Luau) öner.
+12. Natural/complex organic mesh, solvable ONLY with heavy local AI
+   → STOP. Insufficient hardware. Escalate to the human ("hardware constraint").
+     Interim: propose the closest stylized alternative (MCP generate_mesh / Luau).
 ```
 
-**Ses import notu:** Ses üretilse de import kotası (doğrulanmış 2000/30gün) upload GEREKTİRİR → insan onay kapısı (ANIMATE_SFX). Animasyon KeyframeSequence Studio-içi kalır, upload gerekmez.
+**Sound import note:** Even if sound is produced, the import quota (verified 2000/30 days) REQUIRES an upload → human approval gate (ANIMATE_SFX). Animation KeyframeSequence stays inside Studio, no upload needed.
 
-**Kesin kural:** Hiçbir dal ağır lokal AI (SD/ComfyUI/Hunyuan3D/TRELLIS) çağırmaz. Dal 9'a düşen istek insana gider.
+**Strict rule:** No branch calls heavy local AI (SD/ComfyUI/Hunyuan3D/TRELLIS). A request that falls into branch 9 goes to the human.
 
 ## Outputs
-- `outputs/<...>/route.md` — seçilen yol + gerekçe + kota kontrolü + yerel-GPU yükü (Yok/Düşük)
+- `outputs/<...>/route.md` — selected route + rationale + quota check + local GPU load (None/Low)
 
 ## Quality Bar
-Seçilen yolun yerel GPU yükü "Yok" veya "Düşük" olmalı. "Yüksek" ise seçim geçersiz — alternatife düş veya escalate.
+The selected route's local GPU load must be "None" or "Low". If "High", the selection is invalid — fall back to an alternative or escalate.
 
 ## Tools
-- Kota kontrolü: MCP `get_studio_state` / araç hata mesajı; audio kotası create.roblox.com.
+- Quota check: MCP `get_studio_state` / tool error message; audio quota at create.roblox.com.
 
 ## Integration
-Seçime göre MCP_GENERATE / PROCEDURAL_BUILD / SOURCE_CC0 çalışır → hepsi VALIDATE_QA'ya gider.
+Depending on the selection, MCP_GENERATE / PROCEDURAL_BUILD / SOURCE_CC0 runs → all go to VALIDATE_QA.

@@ -1,19 +1,19 @@
 # RULES — asset-uretici-agent
 
-## Sınırlar
-- Onaysız hiçbir üretim materials/ deposuna girmez (mutlak) — candidates/'ta bekler.
-- Mevcut el yapımı varlıklar salt-okunur; üzerine yazma/silme yasak.
-- Video/VFX klip üretimi kapsam dışı (oyun kaydı insan işi; Wan 2.2 ayrı onay).
-- ComfyUI workflow değişikliği + model/LoRA indirme (GB'lık) insan onayı ister.
-- Fake teslim yasak: üretilemiyorsa "üretilemedi + neden + alternatif" raporu.
+## Boundaries
+- No generated output enters the materials/ store without approval (absolute) — it waits in candidates/.
+- Existing handmade assets are read-only; overwriting/deleting them is forbidden.
+- Video/VFX clip production is out of scope (game recording is human work; Wan 2.2 needs separate approval).
+- ComfyUI workflow changes + model/LoRA downloads (GB-sized) require human approval.
+- Fake delivery is forbidden: if it cannot be generated, report "could not be generated + why + alternative".
 
-## Eskalasyon tetikleri
-- 2 prompt turunda STYLE_GATE ≥7 aday çıkmadı.
-- ComfyUI bootstrap gerekiyor (ilk kurulum, ~35GB model indirme).
-- Talep pixel-art stil kılavuzuna aykırı (ör. fotogerçekçi öğe).
-- VFX/video talebi geldi (kapsam dışı yönlendirme).
+## Escalation triggers
+- No candidate scoring STYLE_GATE ≥7 came out within 2 prompt rounds.
+- ComfyUI bootstrap is needed (first install, ~35GB model download).
+- The request violates the pixel-art style guide (e.g. a photorealistic element).
+- A VFX/video request came in (redirect as out of scope).
 
-## Kalite ilkeleri
-- Stil otoritesi: materials/ içindeki el yapımı varlıklar. Model çıktısı onlara uyar, tersi değil.
-- Nearest-neighbor dışında ölçekleme yasak.
-- Her teslimde gen_meta.json (workflow+prompt+seed) — tekrarlanabilirlik şart.
+## Quality principles
+- Style authority: the handmade assets in materials/. Model output conforms to them, not the other way around.
+- Scaling with anything other than nearest-neighbor is forbidden.
+- gen_meta.json (workflow+prompt+seed) on every delivery — reproducibility is mandatory.

@@ -1,54 +1,54 @@
 # Skill: DELIVER_QC
 
 ## Purpose
-Teslimden önce çıktının gerçekten çalıştığını ölçmek — iddia değil, ölçüm.
+Measure, before delivery, that the output really works — measurement, not claims.
 
 ## Serves Goals
-- Doğrulama geçen teslim %100
-- İstenmeyen değişiklik 0
+- Deliveries passing validation 100%
+- Unrequested changes 0
 
 ## Inputs
-- Üretilen `roughcut.vNNN.json`
-- Jianying proje klasörü
-- Önizleme MP4
+- The produced `roughcut.vNNN.json`
+- The Jianying project folder
+- The preview MP4
 
 ## Process
 
-1. **Otomatik doğrulamayı oku.** `revise`/`run` zaten çalıştırır:
-   | Kontrol | Geçme şartı |
+1. **Read the automatic validation.** `revise`/`run` already run it:
+   | Check | Pass condition |
    |---|---|
-   | Jianying draft süresi | roughcut süresiyle µs-birebir |
-   | Draft segment sayısı | roughcut segment sayısıyla aynı |
-   | Preview süresi | tolerans içinde |
-   | Preview decode | exit 0, stderr temiz |
+   | Jianying draft duration | µs-exact match with the roughcut duration |
+   | Draft segment count | same as the roughcut segment count |
+   | Preview duration | within tolerance |
+   | Preview decode | exit 0, clean stderr |
 
-2. **İstenmeyen değişiklik taraması.** Önceki sürümle karşılaştır: emredilmemiş segment/metin/marker değişmiş mi? Değiştiyse teslim etme, sebebini bul.
+2. **Scan for unrequested changes.** Compare with the previous version: has any uncommanded segment/text/marker changed? If so, do not deliver; find the cause.
 
-3. **Plaintext snapshot doğrula.** ZIP içindeki `draft_content.json` parse edilebiliyor olmalı. Jianying açıldıktan sonra canlı dosya şifrelenir; okunabilir tek kopya budur.
+3. **Verify the plaintext snapshot.** The `draft_content.json` inside the ZIP must be parseable. After Jianying is opened, the live file is encrypted; this is the only readable copy.
 
-4. **Jianying'de açılabilirlik.** Proje listede görünmeli. Kullanıcı açtığında segmentler, metinler ve keyframe'ler elle düzenlenebilir olmalı.
+4. **Openability in Jianying.** The project must appear in the list. When the user opens it, segments, texts and keyframes must be editable by hand.
 
-5. **Teslim metni yaz.** Şunları içermeli:
-   - Proje adı (Jianying'de aranacak isim)
-   - Önizleme dosya yolu
-   - Uygulanan işlemler (kullanıcının kendi cümlesiyle eşleşerek)
-   - Süre değişimi
-   - Doğrulama sonucu
-   - Varsayılan kullanılan yerler ("zoom miktarı söylemedin, %112 aldım")
+5. **Write the delivery text.** It must include:
+   - Project name (the name to search for in Jianying)
+   - Preview file path
+   - Applied operations (matched to the user's own sentence)
+   - Duration change
+   - Validation result
+   - Places where a default was used ("zoom miktarı söylemedin, %112 aldım" — "you didn't say the zoom amount, I used 112%")
 
-6. **Başarısız kontrolde teslim etme.** Hangi kontrolün neden düştüğünü yaz. Geçmemiş kontrolü "geçti" diye yazmak yasak.
+6. **Do not deliver on a failed check.** Write which check failed and why. Writing "passed" for a check that did not pass is forbidden.
 
 ## Outputs
 - `outputs/<proje>/validation.md`
-- Kullanıcıya teslim mesajı
+- Delivery message to the user
 
 ## Quality Bar
-- Tüm kontroller ✅ olmadan teslim yok
-- Her sayı gerçekten çalıştırılmış komuttan gelmeli
-- Varsayılanlar açıkça belirtilmeli — sessizce doldurulmuş karar olmaz
+- No delivery without all checks ✅
+- Every number must come from a command that was actually run
+- Defaults must be stated explicitly — no silently filled-in decisions
 
 ## Tools
-`roughcut-agent validate` (sözleşme) ve `revise --preview --build` içindeki doğrulama katmanı (`validator.py`): süre eşitliği + `ffmpeg -f null` decode testi.
+`roughcut-agent validate` (contract) and the validation layer inside `revise --preview --build` (`validator.py`): duration equality + `ffmpeg -f null` decode test.
 
 ## Integration
-`REVISION_APPLY` ve `PROJECT_INIT` sonrası her teslimde çalışır. Tekrarlayan başarısızlık örüntüsü `MEMORY.md`'ye ve journal'a yazılır.
+Runs on every delivery after `REVISION_APPLY` and `PROJECT_INIT`. A recurring failure pattern is written to `MEMORY.md` and the journal.

@@ -1,34 +1,34 @@
 # Skill: SELF_IMPROVE
 
 ## Purpose
-Her asset'ten "hangi yol hangi tip için iyi/kötü çıktı" dersini çıkar, MEMORY'ye yaz, sonraki yol seçimini keskinleştir.
+Extract from every asset the lesson "which route gave good/bad output for which type", write it to MEMORY, and sharpen the next route selection.
 
 ## Serves Goals
-- Kendini geliştirme
+- Self-improvement
 
 ## Inputs
-- QA raporu (VALIDATE_QA)
-- Seçilen yol (ROUTE_METHOD) + gerçek sonuç
-- `MEMORY.md` mevcut yol-seçim haritası
+- QA report (VALIDATE_QA)
+- Selected route (ROUTE_METHOD) + actual result
+- `MEMORY.md` existing route-selection map
 
 ## Process
-1. **Karşılaştır:** seçilen yol beklenen kaliteyi/hızı verdi mi? Kaç aday/iterasyon gerekti?
-2. **Ders çıkar (≥1):**
-   - İyi çıktıysa → "Yol Seçim Haritası" + "What Works"a satır ekle (tip → yol).
-   - Kötü çıktıysa → "What Doesn't"a; ROUTE_METHOD karar ağacına düzeltme öner (journal).
-3. **Kota/lisans notu:** kullanılan kota, API şart değişimi, lisans tuzağı → "Kota/API Notları".
-4. **Kalite tuzağı:** tekrar eden bir düzeltme (ör. AI mesh pivot kayması) → "Kalite Tuzakları".
-5. **MEMORY güncelle** (yerinde), **journal'a** özet + oyun ajanına teslim sinyali yaz.
+1. **Compare:** did the selected route deliver the expected quality/speed? How many candidates/iterations were needed?
+2. **Extract a lesson (≥1):**
+   - If the output was good → add a row to "Yol Seçim Haritası" (route-selection map) + "What Works" (type → route).
+   - If the output was bad → to "What Doesn't"; propose a correction to the ROUTE_METHOD decision tree (journal).
+3. **Quota/license note:** quota used, API terms change, license trap → "Kota/API Notları" (quota/API notes).
+4. **Quality trap:** a recurring fix (e.g. AI mesh pivot drift) → "Kalite Tuzakları" (quality traps).
+5. **Update MEMORY** (in place), write a summary + delivery signal for the game agent to the **journal**.
 
 ## Outputs
-- `MEMORY.md` güncelleme (≥1 ders)
-- `journal/entries/` — döngü özeti + `asset-delivery` sinyali (RULES formatı)
+- `MEMORY.md` update (≥1 lesson)
+- `journal/entries/` — cycle summary + `asset-delivery` signal (RULES format)
 
 ## Quality Bar
-Her döngü en az 1 doğrulanmış, uygulanabilir ders. "İyi gitti" gibi belirsiz not değil — spesifik tip→yol eşlemesi veya karar ağacı düzeltmesi.
+At least 1 verified, actionable lesson per cycle. Not a vague note like "it went well" — a specific type→route mapping or decision-tree correction.
 
 ## Tools
-- Yok (yazma).
+- None (writing).
 
 ## Integration
-MEMORY → sonraki döngüde ROUTE_METHOD'u besler. Journal sinyali → roblox-game-agent asset'i alır.
+MEMORY → feeds ROUTE_METHOD in the next cycle. Journal signal → roblox-game-agent picks up the asset.

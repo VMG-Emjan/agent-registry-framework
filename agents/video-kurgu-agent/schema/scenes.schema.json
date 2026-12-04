@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "scenes.schema.json",
   "title": "Video Kurgu scenes.json",
-  "description": "İsteğe bağlı veri-güdümlü başlangıç kompozisyonu. Benzersiz hedeflerde scenes.json yerine hedefe özel TSX kompozisyonu kullanılabilir.",
+  "description": "Optional data-driven starting composition. For unique targets, a target-specific TSX composition may be used instead of scenes.json.",
   "type": "object",
   "required": [
     "meta",
@@ -23,18 +23,18 @@
         "slug": {
           "type": "string",
           "minLength": 1,
-          "description": "Kompozisyonun kısa adı"
+          "description": "Short name of the composition"
         },
         "rev": {
           "type": "integer",
           "minimum": 0,
-          "description": "_revN çıktı numarası"
+          "description": "_revN output number"
         },
         "fps": {
           "type": "integer",
           "minimum": 1,
           "default": 30,
-          "description": "Yeni kompozisyon varsayılanı 30; mevcut hedef revizyonunda kaynak FPS korunur"
+          "description": "Default for a new composition is 30; in an existing target revision the source FPS is kept"
         },
         "width": {
           "type": "integer",
@@ -48,7 +48,7 @@
         },
         "source_doc": {
           "type": "string",
-          "description": "Varsa kaynak senaryo veya hedef dosya yolu"
+          "description": "Source script or target file path, if any"
         }
       }
     },
@@ -73,11 +73,11 @@
         "id": {
           "type": "integer",
           "minimum": 1,
-          "description": "Dosya içindeki benzersiz ve kararlı sahne anahtarı"
+          "description": "Unique and stable scene key within the file"
         },
         "layout": {
           "type": "string",
-          "description": "İsteğe bağlı başlangıç registry'sinde kayıtlı nötr blok",
+          "description": "Neutral block registered in the optional starting registry",
           "enum": [
             "blank-frame",
             "video-clip",
@@ -96,18 +96,18 @@
         "duration_s": {
           "type": "number",
           "exclusiveMinimum": 0,
-          "description": "Sahne süresi, saniye cinsinden"
+          "description": "Scene duration, in seconds"
         },
         "assets": {
           "type": "array",
           "items": {
             "type": "string"
           },
-          "description": "Sahnenin kullandığı varlık alias listesi (belgeleme amaçlı)"
+          "description": "List of asset aliases the scene uses (for documentation)"
         },
         "layoutParams": {
           "type": "object",
-          "description": "Nötr blok için hedefe özgü parametreler",
+          "description": "Target-specific parameters for the neutral block",
           "additionalProperties": true
         }
       }

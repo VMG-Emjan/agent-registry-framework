@@ -1,39 +1,38 @@
 # QA REPORT — `<slug>` revN
 
-## Sonuç
+## Result
 
-- Genel durum: `PASS / FAIL / NEEDS_USER_REVIEW`
-- Mod: `MATCH_REFERENCE / ADAPT_REFERENCE / ORIGINAL`
-- Renderlar: `<paths>`
+- Overall status: `PASS / FAIL / NEEDS_USER_REVIEW`
+- Mode: `MATCH_REFERENCE / ADAPT_REFERENCE / ORIGINAL`
+- Renders: `<paths>`
 
-## Gate 1 — Teknik
+## Gate 1 — Technical
 
 - Typecheck:
 - Decode/metadata:
-- Alfa:
-- Ses politikası:
-- Kare/süre:
+- Alpha:
+- Audio policy:
+- Frames/duration:
 
-## Gate 2 — Referans sadakati
+## Gate 2 — Reference fidelity
 
 - Golden spec:
-- Eşikler:
-- En kötü kare/metrik:
-- Sonuç:
+- Thresholds:
+- Worst frame/metric:
+- Result:
 
-## Gate 3 — İnsan incelemesi
+## Gate 3 — Human review
 
 - Contact sheet:
-- Siyah/beyaz/checkerboard notları:
-- Kullanıcıdan beklenen karar:
+- Black/white/checkerboard notes:
+- Decision expected from the user:
 
-## Yeniden üretme
+## Reproduction
 
 ```powershell
-# Kullanılan exact komutlar
+# Exact commands used
 ```
 
-## Açık riskler
+## Open risks
 
-- Yok / madde listesi
-
+- None / bullet list

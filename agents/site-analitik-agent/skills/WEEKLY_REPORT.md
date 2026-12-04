@@ -1,80 +1,80 @@
 # Skill: WEEKLY_REPORT
 
-## Amaç
-Tüm haftalık verileri birleştirerek yönetici özeti ve aksiyonable öneriler içeren bir haftalık rapor üret.
+## Purpose
+Combine all the weekly data to produce a weekly report containing an executive summary and actionable recommendations.
 
-## KPI Bağlantısı
-- Tüm hedefler: reklam CTR, bölüm süreleri, sepete ekleme, sekme terk, scroll
+## KPI Link
+- All goals: ad CTR, section times, add to cart, tab abandonment, scroll
 
-## Veri Kaynağı
-- Son 7 günün `outputs/YYYY-MM-DD_site-analitik-agent_*.md` dosyaları
-- `data/imports/` klasöründeki tüm haftalık JSON export'ları
+## Data Source
+- The `outputs/YYYY-MM-DD_site-analitik-agent_*.md` files from the last 7 days
+- All weekly JSON exports in the `data/imports/` folder
 
-## Çalıştırma Adımları
+## Execution Steps
 
-### 1. Haftalık Veriyi Birleştir
+### 1. Combine the Weekly Data
 ```
-outputs = glob('outputs/*hafta*') + glob('outputs/*gunluk*')  # son 7 gün
-json_files = glob('data/imports/fgb_analytics_*.json')  # tüm hafta
+outputs = glob('outputs/*hafta*') + glob('outputs/*gunluk*')  # last 7 days
+json_files = glob('data/imports/fgb_analytics_*.json')  # the whole week
 ```
 
-### 2. KPI Tablosu Doldur
-Her günlük rapordaki metrikleri çek, haftalık ortalamasını hesapla.
+### 2. Fill In the KPI Table
+Pull the metrics from each daily report and calculate the weekly average.
 
-### 3. Trend Analizi
-- Reklam CTR: artıyor mu / azalıyor mu?
-- Bölüm süreleri: kararlı mı / dalgalı mı?
-- Sepete ekleme: hangi ürün tutarlı ilgi görüyor?
+### 3. Trend Analysis
+- Ad CTR: is it rising / falling?
+- Section times: stable / fluctuating?
+- Add to cart: which product gets consistent interest?
 
-### 4. Top 3 Bulgu
-En önemli 3 içgörüyü seç. Her biri bir aksiyon önerisiyle eşleşmeli.
+### 4. Top 3 Findings
+Pick the 3 most important insights. Each must be paired with an action recommendation.
 
-### 5. MEMORY.md Güncelle
-Doğrulanmış her pattern MEMORY.md'ye eklenir.
+### 5. Update MEMORY.md
+Every verified pattern is added to MEMORY.md.
 
-## Çıktı Formatı
+## Output Format
 
 ```markdown
-# FrigoBest Haftalık Analitik Raporu
-**Hafta:** YYYY-MM-DD → YYYY-MM-DD
-**Ajan:** site-analitik-agent
+# FrigoBest Weekly Analytics Report
+**Week:** YYYY-MM-DD → YYYY-MM-DD
+**Agent:** site-analitik-agent
 
 ---
 
-## Yönetici Özeti
-[2-3 cümle: ne öğrendik, ne değişti, ne yapılmalı]
+## Executive Summary
+[2-3 sentences: what we learned, what changed, what should be done]
 
-## KPI Performansı
-| Metrik | Hedef | Bu Hafta | Durum | Trend |
+## KPI Performance
+| Metric | Target | This Week | Status | Trend |
 |--------|-------|----------|-------|-------|
-| Reklam CTR | %5+ | %X | ✅/⚠️/🔴 | ↑/↓/→ |
-| Ürünler bölüm süresi | 120s+ | Xs | ✅/⚠️/🔴 | ↑/↓/→ |
-| Sepete ekleme | 10+ | X | ✅/⚠️/🔴 | ↑/↓/→ |
-| Sekme terk oranı | <%40 | %X | ✅/⚠️/🔴 | ↑/↓/→ |
-| Scroll derinliği | %60+ | %X | ✅/⚠️/🔴 | ↑/↓/→ |
+| Ad CTR | 5%+ | X% | ✅/⚠️/🔴 | ↑/↓/→ |
+| Products section time | 120s+ | Xs | ✅/⚠️/🔴 | ↑/↓/→ |
+| Add to cart | 10+ | X | ✅/⚠️/🔴 | ↑/↓/→ |
+| Tab abandonment rate | <40% | X% | ✅/⚠️/🔴 | ↑/↓/→ |
+| Scroll depth | 60%+ | X% | ✅/⚠️/🔴 | ↑/↓/→ |
 
-## Top 3 Bulgu
+## Top 3 Findings
 
-### 1. [Başlık]
-- **Ne:** [gözlem]
-- **Neden önemli:** [bağlam]
-- **Aksiyon:** [somut adım]
+### 1. [Title]
+- **What:** [observation]
+- **Why it matters:** [context]
+- **Action:** [concrete step]
 
-### 2. [Başlık]
+### 2. [Title]
 ...
 
-### 3. [Başlık]
+### 3. [Title]
 ...
 
-## Reklam Önerileri
-1. [En kötü reklam için spesifik iyileştirme]
-2. [En iyi reklamdan öğrenilen pattern]
+## Ad Recommendations
+1. [Specific improvement for the worst ad]
+2. [Pattern learned from the best ad]
 
-## Önümüzdeki Hafta İçin Öncelikler
-1. [ ] [aksiyon 1]
-2. [ ] [aksiyon 2]
-3. [ ] [aksiyon 3]
+## Priorities for Next Week
+1. [ ] [action 1]
+2. [ ] [action 2]
+3. [ ] [action 3]
 
 ---
-*Rapor: site-analitik-agent | WEEKLY_REPORT skill | 2026-05-23*
+*Report: site-analitik-agent | WEEKLY_REPORT skill | 2026-05-23*
 ```

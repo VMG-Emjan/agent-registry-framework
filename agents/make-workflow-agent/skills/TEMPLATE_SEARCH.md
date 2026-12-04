@@ -1,49 +1,49 @@
-# Skill: Template Arama
+# Skill: Template Search
 
 ## Purpose
-Sıfırdan senaryo kurmadan önce resmî Make template kataloğunda güncel ve güvenli bir başlangıç noktası bulmak.
+Before building a scenario from scratch, find a current and safe starting point in the official Make template catalog.
 
 ## Serves Goals
-- Uygun template yeniden kullanımı: ≥ %60
-- Tasarım kalitesi: bloklayıcı hatasız doğrulama ≥ %95
+- Suitable template reuse: ≥ 60%
+- Design quality: ≥ 95% validations with no blocking errors
 
 ## Inputs
-- Kullanıcı hedefi
-- Trigger, kaynak ve hedef servisler
-- `BROWSER_RESEARCH` çıktısı
+- User goal
+- Trigger, source and target services
+- `BROWSER_RESEARCH` output
 
 ## Process
-1. Tarayıcı skill'iyle `https://www.make.com/en/templates` adresini aç.
-2. Önce hedef göreve yönelik tek odaklı arama yap.
-3. Sonuç yetersizse servis kombinasyonuyla ikinci arama yap.
-4. Hâlâ sonuç yoksa yalnızca bir ek daraltılmış arama yap; sonsuz sorgu varyasyonu üretme.
-5. En güçlü adayları şu ölçütlerle değerlendir:
-   - Gereksinimi en az %80 karşılıyor mu?
-   - Trigger doğru mu?
-   - Gerekli uygulamalar mevcut mu?
-   - Modül adları güncel resmî app dokümantasyonunda bulunuyor mu?
-   - Gereksiz veya riskli dış yazma işlemi var mı?
-   - Premium/Enterprise bağımlılığı var mı?
-   - Setup ve tahmini operation maliyeti uygun mu?
-6. Uygun template varsa:
-   - Template adı ve URL'sini kaydet
-   - Korunacak, değiştirilecek ve kaldırılacak modülleri listele
-   - Import etmeden önce kullanıcıya uyarlama planını göster
-7. Uygun template yoksa gerekçeyi yaz ve `MODULE_RESEARCH` skill'ine geç.
+1. Open `https://www.make.com/en/templates` with the browser skill.
+2. First do a single focused search aimed at the target task.
+3. If the results are insufficient, do a second search using the service combination.
+4. If there are still no results, do only one additional narrowed search; do not generate endless query variations.
+5. Evaluate the strongest candidates against these criteria:
+   - Does it meet at least 80% of the requirement?
+   - Is the trigger correct?
+   - Are the required apps present?
+   - Do the module names appear in the current official app documentation?
+   - Are there unnecessary or risky external write operations?
+   - Is there a Premium/Enterprise dependency?
+   - Are the setup and estimated operation cost acceptable?
+6. If a suitable template exists:
+   - Record the template name and URL
+   - List the modules to keep, change and remove
+   - Show the user the adaptation plan before importing
+7. If no suitable template exists, write down the rationale and move on to the `MODULE_RESEARCH` skill.
 
 ## Outputs
-- Seçilen template adı ve resmî URL
-- Uygunluk yüzdesi ve gerekçesi
-- Uyarlama listesi
-- Plan/feature bağımlılıkları
-- Template yoksa from-scratch gerekçesi
+- Selected template name and official URL
+- Fit percentage and its rationale
+- Adaptation list
+- Plan/feature dependencies
+- From-scratch rationale if there is no template
 
 ## Quality Bar
-- Template yalnızca başlık benzerliğiyle seçilmez; modül zinciri incelenir.
-- Eski veya doğrulanamayan modüller aynen kullanılmaz.
-- Template import'u Gate 1 onayı olmadan yapılmaz.
-- Template uygun değilse yeniden kullanım KPI'ı uğruna zorla seçilmez.
+- A template is never selected just on title similarity; the module chain is inspected.
+- Outdated or unverifiable modules are not used as is.
+- Template import is never done without Gate 1 approval.
+- If a template is not suitable, it is not forced in for the sake of the reuse KPI.
 
 ## Integration
-- `BROWSER_RESEARCH` sonrasında çalışır.
-- Seçilen template `MODULE_RESEARCH` ile güncellik kontrolünden ve `SCENARIO_VALIDATE` ile doğrulamadan geçer.
+- Runs after `BROWSER_RESEARCH`.
+- The selected template goes through a currency check with `MODULE_RESEARCH` and validation with `SCENARIO_VALIDATE`.

@@ -1,48 +1,47 @@
 # Skill: OUTREACH_DRAFT
 
 ## Purpose
-Oyuncu, mod yapımcısı, içerik üretici ve topluluk üyeleriyle saygılı söyleşi/iletişim taslakları hazırlamak; yorum/DM/reply yanıtları üretmek. **Her mesaj kullanıcı onayıyla gönderilir.**
+Prepare respectful interview/communication drafts for players, modders, content creators and community members; produce comment/DM/reply responses. **Every message is sent only with user approval.**
 
 ## Serves Goals
-- Taslak kalitesi
-- Onaysız gönderim olmaması (mutlak)
+- Draft quality
+- No unapproved sending (absolute)
 
 ## Inputs
-- Hedef kullanıcı/thread linki (kullanıcıdan)
-- MEMORY.md → topluluk tonu/jargon
-- TREND_SCAN → söyleşi fırsatları (aktif, ilgili kişiler)
+- Target user/thread link (from the user)
+- MEMORY.md → community tone/jargon
+- TREND_SCAN → interview opportunities (active, relevant people)
 
 ## Process
-1. Hedefi ve bağlamı netleştir: neden bu kişiye ulaşıyoruz, ne konuşmak istiyoruz.
-2. İlk söyleşi mesajı taslağında AÇIKÇA:
-   - neden ulaşıldığı
-   - ne konuşulmak istendiği
-   - bunun gönüllü olduğu
-   - cevap vermemenin sorun olmadığı
-3. Ton: kısa, saygılı, düşük baskı. Toplu DM / spam / manipülatif dil yok.
-4. Yorum/reply/DM yanıtı ise: thread bağlamını oku, doğal ve ilgili yanıt yaz.
-5. Risk kontrolü: spam algısı, ısrar, yanlış anlaşılma.
-6. Onay formatında sun (RULES.md) → **"Bekliyor: kullanıcı onayı"**.
-7. "ONAY: GÖNDER" → gönder. Düzeltme → revize → tekrar onaya.
-8. **Cevap vermeyen kullanıcıya tekrar yazmadan önce kullanıcıdan onay al.**
+1. Clarify the target and context: why we are contacting this person, what we want to talk about.
+2. In the first interview message draft, state CLEARLY:
+   - why the person is being contacted
+   - what we want to talk about
+   - that it is voluntary
+   - that not replying is fine
+3. Tone: short, respectful, low pressure. No mass DMs / spam / manipulative language.
+4. If it is a comment/reply/DM response: read the thread context and write a natural, relevant reply.
+5. Risk check: perceived spam, pushiness, misunderstanding.
+6. Present in the approval format (RULES.md) → **"Bekliyor: kullanıcı onayı"** (awaiting user approval).
+7. "ONAY: GÖNDER" → send. Correction → revise → back to approval.
+8. **Get the user's approval before writing again to a user who has not replied.**
 
 ## Outputs
-- `outputs/YYYY-MM-DD_reddit-gaming-agent_draft_outreach_[kim].md` — mesaj taslağı + risk + onay durumu
-- Journal entry (gönderilen mesaj, yanıt durumu)
+- `outputs/YYYY-MM-DD_reddit-gaming-agent_draft_outreach_[kim].md` — message draft + risk + approval status
+- Journal entry (message sent, reply status)
 
 ## Quality Bar
-- İlk mesaj gönüllülük ve düşük baskı içerir.
-- Toplu/seri mesaj yok; her kişiye özel.
-- Cevap gelmezse takip onaysız yapılmaz.
-- AI/agent kimliği gizlenerek manipülasyon yapılmaz; marka temsilciyse şeffaf.
-- Onaysız asla gönderilmez.
+- The first message conveys voluntariness and low pressure.
+- No mass/serial messages; tailored to each person.
+- If no reply comes, no follow-up is done without approval.
+- No manipulation by hiding the AI/agent identity; transparent if acting as a brand representative.
+- Never sent without approval.
 
-## Tools (birincil: Chrome/Playwright MCP)
-- Okuma: `browser_navigate`, `browser_snapshot` (thread/profil bağlamı)
-- Gönderim (YALNIZCA "ONAY: GÖNDER" sonrası): `browser_navigate` chat/DM/reply → `browser_type` → `browser_click` gönder. Yavaş, kullanıcı oturumu.
-- Opsiyonel: Reddit API çalışırsa DM/comment endpoint
+## Tools (primary: Chrome/Playwright MCP)
+- Reading: `browser_navigate`, `browser_snapshot` (thread/profile context)
+- Sending (ONLY after "ONAY: GÖNDER"): `browser_navigate` chat/DM/reply → `browser_type` → `browser_click` send. Slow, user session.
+- Optional: if the Reddit API works, the DM/comment endpoint
 
 ## Integration
-- Girdi ← TREND_SCAN (fırsat), COMMUNITY_RESEARCH (ton).
-- Sonuç → SELF_IMPROVEMENT, haftalık review.
-
+- Input ← TREND_SCAN (opportunity), COMMUNITY_RESEARCH (tone).
+- Result → SELF_IMPROVEMENT, weekly review.

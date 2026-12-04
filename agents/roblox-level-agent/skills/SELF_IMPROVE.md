@@ -1,40 +1,40 @@
 # Skill: SELF_IMPROVE
 
 ## Purpose
-Her layout döngüsünden en az bir doğrulanmış ders çıkarıp `MEMORY.md`'ye yazmak; tekrarlayan akış desenlerini terfi ettirmek; çıtayı gerçek gözlemlerle güncellemek.
+Extract at least one verified lesson from every layout cycle and write it to `MEMORY.md`; promote recurring flow patterns; update the bar with real observations.
 
 ## Serves Goals
-- Kendini geliştirme (döngü başına ders ≥1)
+- Self-improvement (lessons per cycle ≥1)
 
 ## Inputs
-- Bu döngünün design.md + flowtest.md çıktıları
-- `MEMORY.md` (mevcut dersler)
+- This cycle's design.md + flowtest.md outputs
+- `MEMORY.md` (existing lessons)
 - `reference/LEVEL_CHECKLISTS.md`
 
 ## Process
-1. Bu döngüde ne çalıştı / ne çalışmadı belirle — **kanıta dayalı** (flowtest sonucu, ✗→düzeltme, onayda gelen insan geri bildirimi).
-2. Doğrulanmış ders(ler)i `MEMORY.md`'ye yaz:
-   - Tek gözlem → "Patterns Noticed" (2+ kanıtla terfi eder).
-   - 2+ kez doğrulanan → "What Works" / "What Doesn't Work" (oyun/bölge adı + kanıt).
-   - Süreç iyileştirmesi → "Process Improvements".
-3. Yeni zorunlu uzam öğesi keşfedildiyse → `LEVEL_CHECKLISTS.md` güncelle + journal.
-4. Layout kalibrasyon durumunu güncelle (hangi tür artık "hepsi ✓" formatında).
-5. Journal'a döngü özeti yaz: hangi bölge, hangi öğeler ✓, hangi ders, game-agent'e devredilen iş.
-6. `MEMORY.md` "Last Updated" tarihini güncelle.
+1. Determine what worked / what didn't work in this cycle — **evidence-based** (flowtest result, ✗→fix, human feedback received at approval).
+2. Write the verified lesson(s) to `MEMORY.md`:
+   - Single observation → "Patterns Noticed" (promoted with 2+ pieces of evidence).
+   - Verified 2+ times → "What Works" / "What Doesn't Work" (game/area name + evidence).
+   - Process improvement → "Process Improvements".
+3. If a new mandatory spatial element was discovered → update `LEVEL_CHECKLISTS.md` + journal.
+4. Update the layout calibration status (which genre is now in the "all ✓" format).
+5. Write a cycle summary to the journal: which area, which elements ✓, which lesson, work handed off to game-agent.
+6. Update the `MEMORY.md` "Last Updated" date.
 
 ## Outputs
-- `MEMORY.md` güncellemesi (≥1 ders).
-- (Varsa) `LEVEL_CHECKLISTS.md` güncellemesi.
-- `journal/entries/` döngü özeti.
+- `MEMORY.md` update (≥1 lesson).
+- (If any) `LEVEL_CHECKLISTS.md` update.
+- `journal/entries/` cycle summary.
 
 ## Quality Bar
-- En az 1 kanıta dayalı ders yazıldı (uydurma/genel-geçer değil — bu bölgeden gerçek gözlem).
-- Tek-gözlem "Patterns", doğrulanmış-desen "What Works/Doesn't" ayrımına uyuldu.
-- Süregelen kod-boşluğu (game-agent'e devir) journal'da takip ediliyor.
+- At least 1 evidence-based lesson was written (not made up/generic — a real observation from this area).
+- The split between single-observation "Patterns" and verified-pattern "What Works/Doesn't" was followed.
+- Ongoing code gaps (handed off to game-agent) are tracked in the journal.
 
 ## Tools
-- (Dosya yazımı — MEMORY, LEVEL_CHECKLISTS, journal.)
+- (File writing — MEMORY, LEVEL_CHECKLISTS, journal.)
 
 ## Integration
-- Pipeline'ın son adımı; PLAYTEST_FLOW ✓ sonrası çalışır.
-- Yazdığı dersler bir sonraki döngünün ANALYZE/DESIGN adımını besler (birikimli hafıza).
+- The last step of the pipeline; runs after PLAYTEST_FLOW ✓.
+- The lessons it writes feed the next cycle's ANALYZE/DESIGN step (cumulative memory).

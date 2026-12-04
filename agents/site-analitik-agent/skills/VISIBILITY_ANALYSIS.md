@@ -1,84 +1,84 @@
 # Skill: VISIBILITY_ANALYSIS
 
-## Amaç
-Kullanıcıların siteyi aktif ne kadar süre kullandığını ve sekmeyi terk edip geri dönüp dönmediğini analiz et.
+## Purpose
+Analyze how long users actively use the site and whether they leave the tab and come back.
 
-## KPI Bağlantısı
-- Sekme terk oranı — hedef: <%40
+## KPI Link
+- Tab abandonment rate — target: <40%
 
-## Veri Kaynağı
-`data/imports/fgb_analytics_YYYY-MM-DD.json` → `visibility` dizisi
+## Data Source
+`data/imports/fgb_analytics_YYYY-MM-DD.json` → `visibility` array
 
-## Çalıştırma Adımları
+## Execution Steps
 
-### 1. Veriyi Yükle
+### 1. Load the Data
 ```
 visibility = data.visibility  # [{type: 'tab_hidden'|'tab_visible', awayMs, ts}, ...]
 ```
 
-### 2. Temel Metrikler
+### 2. Core Metrics
 ```
 hidden_events = visibility.filter(v => v.type === 'tab_hidden')
 visible_events = visibility.filter(v => v.type === 'tab_visible')
 
 tab_switch_count = hidden_events.length
 return_count = visible_events.filter(v => v.awayMs > 0).length
-never_returned = tab_switch_count - return_count  # yani sonuncusu
+never_returned = tab_switch_count - return_count  # i.e. the last one
 ```
 
-### 3. Away Süreleri Analizi
+### 3. Away Time Analysis
 ```
 away_durations = visible_events.map(v => v.awayMs).filter(ms => ms > 0)
 avg_away = avg(away_durations)
 short_away = away_durations.filter(ms => ms < 30000).length    # <30s
-medium_away = away_durations.filter(ms => 30000 <= ms < 300000).length  # 30s-5dk
-long_away = away_durations.filter(ms => ms >= 300000).length   # >5dk
+medium_away = away_durations.filter(ms => 30000 <= ms < 300000).length  # 30s-5min
+long_away = away_durations.filter(ms => ms >= 300000).length   # >5min
 ```
 
-### 4. Terk Oranı
+### 4. Abandonment Rate
 ```
-# Toplam oturum sayısı session.pageViews üzerinden alınabilir
-# Basit yaklaşım: tab_switch / max(1, visible_events) oranı
+# The total session count can be taken from session.pageViews
+# Simple approach: tab_switch / max(1, visible_events) ratio
 abandon_rate = (tab_switch_count - return_count) / max(1, tab_switch_count)
 ```
 
-### 5. Zaman Bazlı Desen
-Günün hangi saatinde sekme daha çok terk ediliyor?
+### 5. Time-Based Pattern
+At what hour of the day is the tab abandoned more?
 ```
 saatlik = hidden_events.map(v => new Date(v.ts).getHours())
-→ grupla → say
+→ group → count
 ```
 
-## Çıktı Formatı
+## Output Format
 
 ```markdown
-## Sekme Görünürlük Analizi — YYYY-MM-DD
+## Tab Visibility Analysis — YYYY-MM-DD
 
-### Özet
-- Sekme terk sayısı: X
-- Geri dönme sayısı: X
-- Terk oranı: %X [✅/⚠️/🔴]
-- Ortalama uzakta kalma: Xs
+### Summary
+- Tab abandonment count: X
+- Return count: X
+- Abandonment rate: X% [✅/⚠️/🔴]
+- Average time away: Xs
 
-### Away Süre Dağılımı
-- Kısa (<30s): X kez — muhtemelen başka uygulamaya baktı
-- Orta (30s-5dk): X kez — başka sekmeyi aktif kullanıyor
-- Uzun (>5dk): X kez — dikkat tamamen dağıldı
+### Away Time Distribution
+- Short (<30s): X times — probably glanced at another app
+- Medium (30s-5min): X times — actively using another tab
+- Long (>5min): X times — attention completely lost
 
-### Geri Dönmeyenler
-X kez sekme terk edildi ve kullanıcı geri dönmedi (oturumu kapattı).
+### Non-Returners
+The tab was abandoned X times and the user did not come back (closed the session).
 
-### En Sık Terk Saati
-Saat X:00 — X terk olayı
+### Most Frequent Abandonment Hour
+X:00 — X abandonment events
 
-### Aksiyonable Öneriler
-> [öneri 1 — örn: Hero'da countdown timer ekle]
-> [öneri 2 — örn: Sayfa scroll'unda ürün başlıkları sticky kalmalı]
+### Actionable Recommendations
+> [recommendation 1 — e.g. Add a countdown timer to the hero]
+> [recommendation 2 — e.g. Product headings should stay sticky while the page scrolls]
 ```
 
-## Yorumlama Rehberi
-- Terk oranı < %40: ✅ Hedef başarıldı
-- Terk oranı %40-%60: ⚠️ Dikkat dağıtıcı unsurlar mevcut
-- Terk oranı > %60: 🔴 İçerik yeterince bağlayıcı değil veya sayfa yavaş
-- Ortalama away < 15s: Kullanıcı geri döndü — ilgi var
-- Ortalama away > 2dk: Dikkat kalıcı olarak dağıldı
+## Interpretation Guide
+- Abandonment rate < 40%: ✅ Target achieved
+- Abandonment rate 40%-60%: ⚠️ Distracting elements are present
+- Abandonment rate > 60%: 🔴 The content is not engaging enough or the page is slow
+- Average away < 15s: The user came back — there is interest
+- Average away > 2min: Attention was lost permanently

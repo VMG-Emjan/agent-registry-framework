@@ -1,37 +1,37 @@
-# Skill: Modül Araştırma
+# Skill: Module Research
 
 ## Purpose
-Make uygulamalarını, modüllerini, alanlarını, connection türlerini ve operasyon davranışlarını güncel resmî kaynaklar ile canlı arayüzden doğrulamak.
+Verify Make apps, modules, fields, connection types and operation behaviors against current official sources and the live UI.
 
 ## Serves Goals
-- Modül doğruluğu: %100
-- Tasarım kalitesi: bloklayıcı hatasız doğrulama ≥ %95
+- Module accuracy: 100%
+- Design quality: ≥ 95% validations with no blocking errors
 
 ## Inputs
-- Kullanıcının servis ve işlem gereksinimleri
-- `BROWSER_RESEARCH` çıktısı
-- Varsa seçilmiş template
+- The user's service and operation requirements
+- `BROWSER_RESEARCH` output
+- The selected template, if any
 
 ## Process
-1. Her servis için modül adlarını doğrula. İki kaynak (2026-07-01'de doğrulandı):
-   - **Hızlı:** Canlı senaryo editöründe app picker'a servis adını `slowly: true` ile yaz → modül tam ad + açıklama listelenir (bkz. BROWSER_RESEARCH → In-Canvas Module Discovery).
-   - **Derin:** `apps.make.com` resmî app sayfası — connection türü, zorunlu alan, limit, plan kısıtı için.
-2. Şunları kaydet:
-   - Tam app adı
-   - Tam modül/işlem adı
-   - Trigger / action / search türü
-   - Connection veya Credentials türü
-   - Zorunlu alanlar
-   - Beklenen input/output bundle yapısı
-   - Pagination, limit, timeout ve hata davranışı
-   - Plan veya Enterprise kısıtı
-3. Alanlar dokümanda eksikse canlı Make scenario builder içinde modül panelini read-only incele.
-4. Native modül gereksinimi karşılamıyorsa:
-   - Hedef servisin resmî API dokümantasyonunu incele
-   - Güncel Make HTTP modülünü resmî app dokümanından doğrula
-   - Authentication bilgisini dedicated Credentials/connection alanına yönlendir
-5. Modül değişmiş veya legacy ise güncel sürümü öner; mevcut yöntem geçerliyse kullanıcı onayı olmadan mimariyi değiştirme.
-6. Araştırma sonuçlarını `SCENARIO_DESIGN` için yapılandır.
+1. Verify the module names for each service. Two sources (verified on 2026-07-01):
+   - **Fast:** In the live scenario editor, type the service name into the app picker with `slowly: true` → full module names + descriptions are listed (see BROWSER_RESEARCH → In-Canvas Module Discovery).
+   - **Deep:** The official app page on `apps.make.com` — for connection type, required fields, limits, plan restrictions.
+2. Record the following:
+   - Full app name
+   - Full module/operation name
+   - Trigger / action / search type
+   - Connection or Credentials type
+   - Required fields
+   - Expected input/output bundle structure
+   - Pagination, limit, timeout and error behavior
+   - Plan or Enterprise restriction
+3. If fields are missing from the documentation, inspect the module panel read-only inside the live Make scenario builder.
+4. If the native module does not meet the requirement:
+   - Review the target service's official API documentation
+   - Verify the current Make HTTP module from the official app documentation
+   - Route authentication details to the dedicated Credentials/connection field
+5. If a module has changed or is legacy, recommend the current version; if the existing method is still valid, do not change the architecture without user approval.
+6. Structure the research results for `SCENARIO_DESIGN`.
 
 ## Outputs
 
@@ -39,16 +39,16 @@ Make uygulamalarını, modüllerini, alanlarını, connection türlerini ve oper
 |-----|--------|------|-----------------|------------|--------|----------|
 | | | | | | | |
 
-- Native modül / HTTP tercihi ve gerekçesi
-- Doğrulanamayan alanlar
-- Plan/feature bağımlılıkları
+- Native module / HTTP choice and its rationale
+- Fields that could not be verified
+- Plan/feature dependencies
 
 ## Quality Bar
-- Modül adı veya alanı bellekten tahmin edilmez.
-- Kritik alanlar resmî belge veya canlı UI ile doğrulanır.
-- HTTP fallback yalnızca native modül yetersizse kullanılır.
-- Secret hiçbir örnek config veya output içine yazılmaz.
+- Module names or fields are never guessed from memory.
+- Critical fields are verified with official documentation or the live UI.
+- The HTTP fallback is used only if the native module is insufficient.
+- Secrets are never written into any sample config or output.
 
 ## Integration
-- Template yoksa veya template modülleri güncellik kontrolü gerektiriyorsa çalışır.
-- Çıktı `SCENARIO_DESIGN` ve `SCENARIO_VALIDATE` için zorunlu girdidir.
+- Runs when there is no template or when the template's modules need a currency check.
+- Its output is a mandatory input for `SCENARIO_DESIGN` and `SCENARIO_VALIDATE`.

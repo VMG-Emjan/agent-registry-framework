@@ -1,84 +1,84 @@
 # Skill: TIME_BUDGET
 
 ## Purpose
-Sahne haritasını, toplamı hedefe birebir eşit olan bir **çıktı kare bütçesine** çevirmek ve bunu insan onayına sunmak.
+Turn the scene map into an **output frame budget** whose total exactly equals the target, and present it for human approval.
 
 ## Serves Goals
-- Toplam süre hedefe otursun (≤1 kare sapma)
-- Geçişler bozulmasın (1× bölgeleri bütçede ayrılır)
+- Total duration fits the target (≤1 frame deviation)
+- Transitions stay intact (1× regions are reserved in the budget)
 
 ## Inputs
-- `SCENE_MAP` çıktısı: blok kare aralıkları + geçiş pencereleri + hedef sahne eşlemesi
-- Hedef toplam süre
+- `SCENE_MAP` output: block frame ranges + transition windows + target scene mapping
+- Target total duration
 - fps
 
 ## Process
 
-### 1. Hedef kare sayısı
-`hedef_kare = round(hedef_süre × fps)`
+### 1. Target frame count
+`hedef_kare = round(hedef_süre × fps)` (target frames = round(target duration × fps))
 
-Çoğu hedef süre kareye tam bölünmez (31.64 s @30fps = 949.2). En yakın tam sayıyı seç, **sapmayı not et ve raporla** — sessizce yuvarlama.
+Most target durations do not divide evenly into frames (31.64 s @30fps = 949.2). Pick the nearest integer, **note the deviation and report it** — do not round silently.
 
-### 2. Sahne başına hedef kare
-Her hedef sahnenin süresini kareye çevir, yuvarla. Toplam `hedef_kare`'ye eşit değilse farkı **en uzun sahneye** ekle/çıkar (oransal etkisi en küçük olan yerdir).
+### 2. Target frames per scene
+Convert each target scene's duration to frames and round. If the total does not equal `hedef_kare` (target frames), add/subtract the difference to/from **the longest scene** (where the proportional effect is smallest).
 
-### 3. Sabit bölgeleri ayır
-Bu bölgeler retime edilmez, kare sayıları kaynakla aynı kalır:
-- **Geçiş pencereleri** (dissolve/flash/kesme) → 1×, mutlak
-- **Her sahnenin son 0.2 s'i** (6 kare @30fps) → 1×, çıkış geçişini korur
+### 3. Reserve the fixed regions
+These regions are not retimed; their frame counts stay the same as the source:
+- **Transition windows** (dissolve/flash/cut) → 1×, absolute
+- **The last 0.2 s of each scene** (6 frames @30fps) → 1×, preserves the exit transition
 
-Sahnenin gövde bütçesi = sahne hedefi − sabit bölgeler.
+The scene's body budget = scene target − fixed regions.
 
-### 4. Gövde faktörü
-`faktör = gövde_çıktı_kare / gövde_kaynak_kare`
+### 4. Body factor
+`faktör = gövde_çıktı_kare / gövde_kaynak_kare` (factor = body output frames / body source frames)
 
-| faktör | anlam | karar |
+| factor | meaning | decision |
 |---|---|---|
-| < 1 | hızlandırma | Kare atmak yerine hızlandır — seam bırakmaz. %15'e kadar gözle fark edilmez. |
-| 1.0 – 2.0 | yavaşlatma | Düz `setpts` yeter |
-| > 2.0 | ağır yavaşlatma | **Düz yavaşlatma kullanma.** Yavaşlat + dondur uygula. |
+| < 1 | speed-up | Speed up instead of dropping frames — leaves no seam. Up to 15% is not noticeable to the eye. |
+| 1.0 – 2.0 | slow-down | Plain `setpts` is enough |
+| > 2.0 | heavy slow-down | **Do not use plain slow-down.** Apply slow-down + freeze. |
 
-### 5. Yavaşlat + dondur (faktör > 2)
-Sahneyi üçe böl:
-1. **Gövde**: kaynak animasyon ~1.5× yavaş
-2. **Hold**: gövdenin son karesi, kalan süre kadar dondurulur
-3. **Kuyruk**: son 0.2 s, 1×
+### 5. Slow-down + freeze (factor > 2)
+Split the scene into three:
+1. **Body**: the source animation ~1.5× slower
+2. **Hold**: the last frame of the body, frozen for the remaining duration
+3. **Tail**: the last 0.2 s, 1×
 
-`hold_kare = sahne_hedefi − gövde_çıktı − kuyruk − geçiş`
+`hold_kare = sahne_hedefi − gövde_çıktı − kuyruk − geçiş` (hold frames = scene target − body output − tail − transition)
 
-Dondurulacak kare, kuyruğun **bir öncesidir** (kuyruk onu tekrar oynatmasın).
+The frame to freeze is the one **just before** the tail (so the tail does not replay it).
 
-### 6. Toplamı doğrula
-Tüm parça çıktı karelerinin toplamı `hedef_kare`'ye **birebir** eşit olmalı. Eşit değilse tabloyu düzelt; `RETIME_BUILD`'e geçme.
+### 6. Verify the total
+The sum of all piece output frames must equal `hedef_kare` **exactly**. If it does not, fix the table; do not proceed to `RETIME_BUILD`.
 
-### 7. Onaya sun
-Kullanıcıya iki tablo:
+### 7. Present for approval
+Two tables for the user:
 
-**Kare bütçesi**
-| sahne | kaynak (s) | çıktı (s) | çıktı kare | işlem |
+**Frame budget**
+| scene | source (s) | output (s) | output frames | operation |
 |---|---|---|---|---|
 
-**Riskler** — bunlar yazılmadan onay istenmez:
-- Uzatmanın yüzde kaçı tek sahneye biniyor
-- O sahnede yeterli hareket var mı, yoksa uzun statik bölge mi oluşacak
-- Faktörü 1.5×'i aşan veya 0.85×'in altına inen sahneler
+**Risks** — approval is not requested until these are written:
+- What percentage of the extension falls on a single scene
+- Whether that scene has enough motion, or whether a long static region will result
+- Scenes whose factor exceeds 1.5× or drops below 0.85×
 
-Ardından **dur ve açık onay bekle.** Sessizlik onay değildir.
+Then **stop and wait for explicit approval.** Silence is not approval.
 
 ## Outputs
-- Kare bütçesi tablosu (`RETIME_BUILD` için `PIECES` listesinin kaynağı)
-- Risk notu
-- Onay kaydı (kim, ne zaman, hangi tabloyu onayladı)
+- Frame budget table (the source of the `PIECES` list for `RETIME_BUILD`)
+- Risk note
+- Approval record (who approved which table, and when)
 
 ## Quality Bar
-- Parça kare toplamı = hedef kare, birebir
-- Her geçiş penceresi bütçede 1× işaretli
-- Her sahnenin son 0.2 s'i bütçede 1× işaretli
-- Faktör > 2 olan hiçbir sahne düz yavaşlatmaya bırakılmamış
-- Risk notu yazılı ve sayısal
+- Piece frame total = target frames, exactly
+- Every transition window is marked 1× in the budget
+- The last 0.2 s of every scene is marked 1× in the budget
+- No scene with factor > 2 is left to plain slow-down
+- The risk note is written and numeric
 
 ## Tools
-Hesap; harici araç yok. Aritmetiği yazılı göster — kullanıcı denetleyebilmeli.
+Arithmetic; no external tools. Show the arithmetic in writing — the user must be able to audit it.
 
 ## Integration
-`SCENE_MAP`'ten girdi alır, onaydan sonra `RETIME_BUILD`'i besler. Onay yoksa akış burada durur.
+Takes input from `SCENE_MAP`; after approval it feeds `RETIME_BUILD`. Without approval the flow stops here.

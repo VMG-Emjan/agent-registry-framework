@@ -1,99 +1,99 @@
-# Skill: Canvas Otomasyon (Playwright)
+# Skill: Canvas Automation (Playwright)
 
 ## Purpose
-Make.com senaryo editörünü Playwright MCP ile güvenilir sürmek için canlı testte doğrulanmış mekanik kurallar. Make API/MCP olmadığından tüm build/test/aktivasyon bu mekanikle yürür.
+Mechanical rules, verified in live testing, for reliably driving the Make.com scenario editor with Playwright MCP. Since there is no Make API/MCP, all build/test/activation runs through these mechanics.
 
 ## Serves Goals
-- Güvenli çalışma: onaysız dış değişiklik 0
-- Tasarım kalitesi: bloklayıcı hatasız doğrulama ≥ %95
-- Modül doğruluğu: %100
+- Safe operation: 0 unapproved external changes
+- Design quality: ≥ 95% validations with no blocking errors
+- Module accuracy: 100%
 
-## Kaynak
-2026-07-01 canlı test (eu1.make.com, Org <ORG_ID>, Free plan). Bulgular MEMORY.md ve BROWSER_RESEARCH.md ile senkron.
+## Source
+2026-07-01 live test (eu1.make.com, Org <ORG_ID>, Free plan). Findings are in sync with MEMORY.md and BROWSER_RESEARCH.md.
 
-## Golden Rules (doğrulanmış)
+## Golden Rules (verified)
 
-### 1. Arama = `slowly: true`
-App/modül arama kutusuna yazarken **daima** `browser_type` + `slowly: true`.
-- Toplu `.fill()` değeri kutuya yazar ama arama handler'ını tetiklemez → liste filtrelenmez, starred apps'te kalır.
-- `slowly: true` = `pressSequentially`, karakter-karakter → filtre çalışır.
-- Bu kural Make'in tüm canlı-arama kutuları için varsayılır (app picker, scenario list search).
+### 1. Search = `slowly: true`
+When typing into the app/module search box, **always** use `browser_type` + `slowly: true`.
+- A bulk `.fill()` writes the value into the box but does not trigger the search handler → the list is not filtered and stays on starred apps.
+- `slowly: true` = `pressSequentially`, character by character → the filter works.
+- This rule is assumed for all of Make's live-search boxes (app picker, scenario list search).
 
-### 2. Overlay'i önce kapat
-Tıklamadan önce snapshot'ta bloklayıcı overlay var mı bak:
-- `imt-new-controls-modal` — "Pan & zoom" onboarding. Close/`Next` ile kapat.
+### 2. Close the overlay first
+Before clicking, check the snapshot for a blocking overlay:
+- `imt-new-controls-modal` — "Pan & zoom" onboarding. Close it with Close/`Next`.
 - Cookie banner ("Select Cookies Settings" / "Understood").
-- Açık overlay pointer olaylarını yutar → `browser_click` 5000ms timeout ("intercepts pointer events").
-- Overlay kapanınca ref'ler değişebilir → yeni snapshot al.
+- An open overlay swallows pointer events → `browser_click` 5000ms timeout ("intercepts pointer events").
+- Refs may change once the overlay closes → take a new snapshot.
 
-### 3. Param adları
-Bu Playwright MCP sürümünde:
-- `browser_click` / `browser_type`: zorunlu `target` (snapshot ref veya selector) + insan-okur `element`. `ref` adlı param YOK.
-- `browser_type` opsiyonel: `slowly`, `submit`.
-- Yanlış param → `Invalid input: expected string, received undefined`.
+### 3. Param names
+In this Playwright MCP version:
+- `browser_click` / `browser_type`: required `target` (snapshot ref or selector) + human-readable `element`. There is NO param named `ref`.
+- `browser_type` optional: `slowly`, `submit`.
+- Wrong param → `Invalid input: expected string, received undefined`.
 
-### 4. Ref yaşam döngüsü
-- Ref formatı `f<frame>e<N>` (ör. `f14e427`); route/frame değişince yeniden numaralanır.
-- Her `browser_navigate` / route değişimi / overlay kapanışı sonrası **taze `browser_snapshot`** al, eski ref kullanma.
-- Ağır panel için `browser_wait_for` (metin/element) ile bekle; kör tıklama yok.
+### 4. Ref lifecycle
+- Ref format is `f<frame>e<N>` (e.g. `f14e427`); refs are renumbered when the route/frame changes.
+- After every `browser_navigate` / route change / overlay close, take a **fresh `browser_snapshot`**; do not use stale refs.
+- For heavy panels, wait with `browser_wait_for` (text/element); no blind clicks.
 
-## Canvas İş Akışı (Gate onaylı)
+## Canvas Workflow (Gate-approved)
 
-### Modül ekleme (drag-drop DEĞİL, ara-tıkla)
-1. Canvas'ta big-plus / app picker'ı aç (snapshot'tan ref al).
-2. Arama kutusuna servis adı yaz — `slowly: true`.
-3. Snapshot: app + modüller tam ad + açıklamayla gelir. `Show more` ile hepsini aç.
-4. Hedef modüle `browser_click`.
-5. Modül paneli açılır → snapshot ile alan ref'lerini al.
+### Adding a module (NOT drag-drop; search-and-click)
+1. Open the big-plus / app picker on the canvas (get the ref from the snapshot).
+2. Type the service name into the search box — `slowly: true`.
+3. Snapshot: the app + modules come with full names + descriptions. Open them all with `Show more`.
+4. `browser_click` on the target module.
+5. The module panel opens → get the field refs via snapshot.
 
-### Alan doldurma
-- Mapping alanı = `imt-coder` (CodeMirror contenteditable). Snapshot'ta ref görünmez; CSS ile hedefle:
-  - Adlı alan: `imt-input-text[name="<field>"] [contenteditable="true"]` (ör. Set variable name).
-  - Adsız/mapping alanı: `imt-coder >> nth=<i>` (ör. Set variable value = nth=1). Önce collapsed alanı tıklayıp **expand** et; collapsedken görünmez, tıklama timeout verir.
-- **`.fill()` KULLANMA** — CodeMirror handler'ını tetiklemez: değer collapsed'da `<empty>` görünür, sonra `slowly` yazınca ÇİFT-yazım olur. Doğru sıra: alana tıkla → `Ctrl+A` + `Delete` ile temizle → `browser_type` `slowly:true` **tek sefer**.
-- Her doldurmadan sonra snapshot ile alan değerini doğrula.
+### Filling fields
+- Mapping field = `imt-coder` (CodeMirror contenteditable). The ref does not appear in the snapshot; target it with CSS:
+  - Named field: `imt-input-text[name="<field>"] [contenteditable="true"]` (e.g. Set variable name).
+  - Unnamed/mapping field: `imt-coder >> nth=<i>` (e.g. Set variable value = nth=1). First click the collapsed field to **expand** it; while collapsed it is invisible and the click times out.
+- **DO NOT USE `.fill()`** — it does not trigger the CodeMirror handler: the value shows as `<empty>` when collapsed, and then typing with `slowly` results in a DOUBLE entry. Correct order: click the field → clear it with `Ctrl+A` + `Delete` → `browser_type` `slowly:true` **once**.
+- After every fill, verify the field value via snapshot.
 - Dropdown: `browser_select_option`.
-- **Connection alanında DUR** — kullanıcı connection'ı Make içinde kendi seçer/oluşturur. Secret yazma.
+- **STOP at the connection field** — the user selects/creates the connection inside Make themselves. Do not write secrets.
 
-### Modül bağlama
-- Kaynak node çıkışından hedefe `browser_drag` (source ref → target ref).
-- Bağlantıyı snapshot ile doğrula. Başarısızsa 3 kez körlemesine tekrarlama → screenshot + eskale.
-- (Not: drag canlı test edilmedi; ilk gerçek build'de doğrula, kırılgan olabilir.)
+### Connecting modules
+- `browser_drag` from the source node's output to the target (source ref → target ref).
+- Verify the connection via snapshot. If it fails, do not blindly retry 3 times → screenshot + escalate.
+- (Note: drag has not been live-tested; verify it on the first real build, it may be fragile.)
 
-### Kaydet / durum
-- Modül panelini kaydet: panel **Save** butonu (`getByTestId('panel-save')`) veya snapshot ref. Kaydettikten sonra taze snapshot al (panel ref'leri yeniden numaralanır).
-- **KALICILIK DÜZELTMESİ (2026-07-01):** Modül kaydedip **Run once** çalıştırınca senaryo KALICI olur — URL `/scenarios/add` → `/scenarios/<ID>/edit` olur, listede görünür. "Kaydedilmemiş canvas atılır" YALNIZ hiç modül kaydedilmemiş boş canvas için geçerli. Bir modül save/Run once = Gate 1/2 dış değişikliktir; onaysız yapma.
-- Senaryoyu **inactive** bırak (Run once aktifleştirmez, ama senaryo kaydı kalır).
-- Test senaryosu artık istenmiyorsa Gate 4 ile sil.
+### Save / state
+- Save the module panel: the panel **Save** button (`getByTestId('panel-save')`) or the snapshot ref. After saving, take a fresh snapshot (panel refs are renumbered).
+- **PERSISTENCE CORRECTION (2026-07-01):** When you save a module and run **Run once**, the scenario becomes PERSISTENT — the URL changes from `/scenarios/add` → `/scenarios/<ID>/edit` and it appears in the list. "An unsaved canvas is discarded" applies ONLY to an empty canvas on which no module was ever saved. Saving a module / Run once = a Gate 1/2 external change; do not do it without approval.
+- Leave the scenario **inactive** (Run once does not activate it, but the scenario record remains).
+- If the test scenario is no longer wanted, delete it under Gate 4.
 
-### Run once / Aktivasyon
-- Yalnız Gate 2 (Run once) / Gate 3 (aktivasyon) onaylıysa.
-- Run once butonu: `getByTestId('btn-inspector-run-once')` (üst barda " Run once").
-- Tıkla → `browser_wait_for` (~3sn) → snapshot. Execution log satırları görünür: `Preparing` → `Requesting execution` → `accepted` → `initialized` → `finalized` → **`completed`**.
-- **Output okuma:** sağ inspector paneli "Summary" (operation sayısı + credit) ve her operasyon için Input/Output bundle listeler. Output bundle snapshot'ta doğrudan okunur (ör. `test_output: <değer>`). Ekran görüntüsü gerekmez; a11y ağacı yeterli.
-- Hata olursa execution log satırında error text görünür → aynen kaydet, körlemesine tekrar etme.
+### Run once / Activation
+- Only if Gate 2 (Run once) / Gate 3 (activation) is approved.
+- Run once button: `getByTestId('btn-inspector-run-once')` (" Run once" in the top bar).
+- Click → `browser_wait_for` (~3s) → snapshot. Execution log lines appear: `Preparing` → `Requesting execution` → `accepted` → `initialized` → `finalized` → **`completed`**.
+- **Reading output:** the right inspector panel lists "Summary" (operation count + credit) and, for each operation, the Input/Output bundles. The output bundle is read directly from the snapshot (e.g. `test_output: <değer>`). No screenshot needed; the a11y tree is sufficient.
+- If an error occurs, the error text appears in the execution log line → record it verbatim, do not blindly retry.
 
-### Bilinen testId selector'ları (kırılgan ref yerine tercih et)
-- App arama kutusu: `getByTestId('app-search-input')`
-- Modül panel kaydet: `getByTestId('panel-save')`
+### Known testId selectors (prefer over fragile refs)
+- App search box: `getByTestId('app-search-input')`
+- Module panel save: `getByTestId('panel-save')`
 - Run once: `getByTestId('btn-inspector-run-once')`
 
 ## In-Canvas Module Discovery
-apps.make.com şart değil — modül tam adları app picker'dan okunur.
-- Örnek doğrulandı: Gmail → "Send an email", "Watch emails" (trigger), "Get an email".
-- Connection türü / zorunlu alan / limit için modül panelini oku ya da apps.make.com ile teyit et.
+apps.make.com is not required — full module names are read from the app picker.
+- Verified example: Gmail → "Send an email", "Watch emails" (trigger), "Get an email".
+- For connection type / required fields / limits, read the module panel or confirm with apps.make.com.
 
-## Hesap Bağlamı (eu1)
-- URL kökü: `eu1.make.com`. Org <ORG_ID>, Team <TEAM_ID>.
-- Free plan: 1000 kredi/ay, max 2 aktif senaryo. Aktivasyon önerirken limiti hesaba kat.
+## Account Context (eu1)
+- URL root: `eu1.make.com`. Org <ORG_ID>, Team <TEAM_ID>.
+- Free plan: 1000 credits/month, max 2 active scenarios. Take the limit into account when recommending activation.
 
 ## Quality Bar
-- Arama `slowly: true` olmadan yapılmaz.
-- Tıklama öncesi overlay kontrol edilir.
-- Her etkileşim sonrası görünür durum yeniden snapshot ile doğrulanır.
-- Connection secret'ı agent yazmaz.
-- Onaysız save/Run once/aktivasyon yapılmaz.
+- Searches are never done without `slowly: true`.
+- Overlays are checked before clicking.
+- After every interaction, the visible state is re-verified via snapshot.
+- The agent does not write connection secrets.
+- No save/Run once/activation without approval.
 
 ## Integration
-- `BROWSER_RESEARCH` ve `SCENARIO_DEPLOY` bu mekaniği uygular; bu dosya tek referans kaynağı.
-- Yeni doğrulanan quirk çıktığında burası + `MEMORY.md` güncellenir.
+- `BROWSER_RESEARCH` and `SCENARIO_DEPLOY` apply these mechanics; this file is the single reference source.
+- When a newly verified quirk comes up, this file + `MEMORY.md` are updated.

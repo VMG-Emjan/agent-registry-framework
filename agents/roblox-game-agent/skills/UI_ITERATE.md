@@ -1,45 +1,47 @@
 # Skill: UI_ITERATE
 
 ## Purpose
-Kurulu ve çalışan bir UI üzerinde, kullanıcının açıkça seçtiği TEK bölgeyi küçük ve doğrulanabilir bir iterasyonla değiştir. Bu skill yeniden kurma (BUILD_STUDIO) değildir — mevcut UI'a cerrahi müdahaledir.
+On a built and working UI, change the SINGLE region the user has explicitly selected, in a small and verifiable iteration. This skill is not a rebuild (BUILD_STUDIO) — it is surgical intervention on the existing UI.
 
 ## When To Use
-- Proje `PROJECT_LOCK.md` içinde `Work mode = ITERATE`.
-- Kullanıcı bir ekran görüntüsü üzerinde kırmızı/siyah işaretleme ile konum ve değişiklik gösterdi.
-- İstek tek bir UI bölgesiyle sınırlı (pencere, buton, satır, ikon, hotspot, renk, boyut, konum).
+- The project has `Work mode = ITERATE` in `PROJECT_LOCK.md`.
+- The user indicated a location and change with red/black markings on a screenshot.
+- The request is limited to a single UI region (window, button, row, icon, hotspot, color, size, position).
 
 ## When NOT To Use
-- Sıfırdan yeni pencere/sistem → DESIGN_SPEC + onay + BUILD_STUDIO.
-- Server servisi, ekonomi, RNG, combat, persistence → bu skill'in kapsamı DIŞI.
-- İstek belirsiz ya da birden fazla bölgeye yayılıyor → böl, kullanıcıya sor, tek tek işle.
+- A new window/system from scratch → DESIGN_SPEC + approval + BUILD_STUDIO.
+- Server services, economy, RNG, combat, persistence → OUTSIDE this skill's scope.
+- The request is ambiguous or spans more than one region → split it, ask the user, handle one at a time.
 
 ## Serves Goals
-- Çalışırlık (%100 test-geçen teslim)
-- Onay disiplini (kapsam dışına taşma 0)
-- Proje izolasyonu (yanlış place/UI'a yazım 0)
+- Working build (100% deliveries that pass testing)
+- Approval discipline (going out of scope = 0)
+- Project isolation (writes to the wrong place/UI = 0)
 
 ## Inputs
-- Kullanıcının işaretli ekran görüntüsü veya net konum tarifi
-- Projenin UI handoff/context dosyaları (Fight RNG için `Documents\Codex\2026-07-24\ro\outputs\`)
-- Canlı Studio (Roblox_Studio MCP)
-- Mevcut installer `.lua` (UI'ın yeniden üretilebilir kaynağı)
+- The user's marked screenshot or a clear description of the location
+- The project's UI handoff/context files (for Fight RNG: `Documents\Codex\2026-07-24\ro\outputs\`)
+- Live Studio (Roblox_Studio MCP)
+- The existing installer `.lua` (the reproducible source of the UI)
 
 ## Process
 
-1. **Hedef doğrula.** `list_roblox_studios` → doğru instance'ı `set_active_studio` ile seç → `execute_luau` ile `game.PlaceId` ve `game.GameId` oku, PROJECT_LOCK ile karşılaştır. Uyuşmazsa DUR.
-2. **Edit modunu garanti et.** Studio Play modundaysa `start_stop_play` ile durdur.
-3. **Kapsamı yaz.** Değişecek tam Instance yolunu ve etkilenecek property listesini kullanıcıya tek paragrafta bildir. Bu liste dışına çıkma.
-4. **Salt okunur incele.** `inspect_instance` + `script_read` ile hedef bölgenin mevcut değerlerini oku. Yerel installer'daki karşılık gelen bölümü de oku. İkisi uyuşmuyorsa önce bunu bildir.
-5. **Ölçüleri canlıdan al.** Position/Size değerlerini tahmin etme; `AbsolutePosition`/`AbsoluteSize` ve aktif `ResponsiveScale` değerini oku. Tasarım tabanı ile runtime boyutunu karıştırma.
-6. **Çakışma varsa yedekle.** Kullanıcı içeriğinin üzerine yazılacaksa önce `ServerStorage/<Proje>_Backups/<Ad>_<UTC timestamp>` altına klonla.
-7. **Uygula.** Küçük ve hedefli `multi_edit` veya dar kapsamlı `execute_luau`. Aynı isimde ikinci UI oluşturma. Installer'ı bütün olarak yeniden çalıştırma.
-8. **Installer'ı eşitle.** Yerel installer `.lua` içindeki aynı bölümü aynı değerlerle güncelle. `InstallerVersion`, `AssetStatus`, `AssetCount` attribute'larını Studio ile birebir eşitle.
-9. **Playtest.** `start_stop_play` → ilgili pencereyi aç → `screen_capture` ile görsel kanıt → `user_mouse_input` ile gerçek tıklama alanlarını test et → `get_console_output` ile hata/uyarı kontrolü.
-10. **Play'i durdur.** Studio'yu Edit modunda bırak.
-11. **Belgeleri güncelle.** Projenin CONTEXT ve CHANGELOG dosyalarını güncelle; sürüm etiketini artır.
-12. **Teslim raporu.** Aşağıdaki dört başlık zorunlu.
+1. **Verify the target.** `list_roblox_studios` → select the correct instance with `set_active_studio` → read `game.PlaceId` and `game.GameId` with `execute_luau`, compare with PROJECT_LOCK. If they do not match, STOP.
+2. **Guarantee Edit mode.** If Studio is in Play mode, stop it with `start_stop_play`.
+3. **Write the scope.** Report the exact Instance path to be changed and the list of affected properties to the user in a single paragraph. Do not go outside this list.
+4. **Inspect read-only.** Read the current values of the target region with `inspect_instance` + `script_read`. Also read the corresponding section in the local installer. If the two do not match, report this first.
+5. **Take measurements from the live build.** Do not guess Position/Size values; read `AbsolutePosition`/`AbsoluteSize` and the active `ResponsiveScale` value. Do not confuse the design base with the runtime size.
+6. **Back up if there is a conflict.** If user content is going to be overwritten, first clone it under `ServerStorage/<Proje>_Backups/<Ad>_<UTC timestamp>`.
+7. **Apply.** A small, targeted `multi_edit` or a narrowly scoped `execute_luau`. Do not create a second UI with the same name. Do not re-run the installer as a whole.
+8. **Sync the installer.** Update the same section in the local installer `.lua` with the same values. Make the `InstallerVersion`, `AssetStatus`, `AssetCount` attributes exactly match Studio.
+9. **Playtest.** `start_stop_play` → open the relevant window → visual evidence with `screen_capture` → test real click areas with `user_mouse_input` → check for errors/warnings with `get_console_output`.
+10. **Stop Play.** Leave Studio in Edit mode.
+11. **Update the documents.** Update the project's CONTEXT and CHANGELOG files; bump the version tag.
+12. **Delivery report.** The four headings below are mandatory.
 
 ## Mandatory Delivery Report
+
+The template below stays in Turkish as written (fields: what changed, playtest result, working interactions, Save/Publish — "YAPILMADI" = not done, "kullanıcı onayıyla YAPILDI" = done with user approval):
 
 ```text
 Ne değişti:      <tek cümle + tam Instance yolu>
@@ -50,31 +52,31 @@ Save/Publish:    YAPILMADI  (veya: kullanıcı onayıyla YAPILDI)
 
 ## Hard Constraints
 
-- Kullanıcı açıkça onaylamadan `Save` veya `Publish` YOK.
-- Kullanıcı açıkça istemedikçe server-authoritative sistemlere dokunma.
-- Sol üst ölü alan (`X=0–310`, `Y=0–105`) Roblox'un kendi HUD'ıdır — buraya öğe koyma.
-- Yeni Roblox asset yüklemesi gerekiyorsa önce yükleme listesini göster ve açık onay al.
-- Tüm `rbxassetid://` değerleri merkezî `AssetRegistry` içinde kalır; script içine gömülmez.
-- Statik raster görsel içindeki değerleri dinamik katmanlara ayırma işini kullanıcı istemeden başlatma.
-- Büyük installer dosyasını tek `execute_luau` çağrısına verme — parse/boyut hatası verir. `multi_edit` veya parçalı blok kullan.
+- NO `Save` or `Publish` without the user's explicit approval.
+- Do not touch server-authoritative systems unless the user explicitly asks.
+- The top-left dead zone (`X=0–310`, `Y=0–105`) is Roblox's own HUD — do not place elements there.
+- If a new Roblox asset upload is needed, show the upload list first and get explicit approval.
+- All `rbxassetid://` values stay in the central `AssetRegistry`; they are not embedded in scripts.
+- Do not start splitting values inside a static raster image into dynamic layers unless the user asks.
+- Do not pass a large installer file to a single `execute_luau` call — it causes a parse/size error. Use `multi_edit` or chunked blocks.
 
 ## Outputs
-- Güncellenmiş Studio UI
-- Güncellenmiş yerel installer `.lua`
-- Güncellenmiş proje CONTEXT + CHANGELOG
-- Teslim raporu (yukarıdaki dört başlık)
+- Updated Studio UI
+- Updated local installer `.lua`
+- Updated project CONTEXT + CHANGELOG
+- Delivery report (the four headings above)
 
 ## Quality Bar
-- Console'da UI kaynaklı error/warning 0.
-- Değişiklik yalnız bildirilen kapsamda; başka pencere/öğe etkilenmemiş.
-- Tıklama alanları gerçek mouse input ile doğrulanmış — sadece görsel kontrol yetmez.
-- Studio Edit modunda bırakılmış.
-- Studio ile yerel installer aynı değerleri taşıyor.
+- UI-originated errors/warnings in the console = 0.
+- The change is only within the reported scope; no other window/element was affected.
+- Click areas verified with real mouse input — a visual check alone is not enough.
+- Studio left in Edit mode.
+- Studio and the local installer carry the same values.
 
 ## Tools
 `list_roblox_studios`, `set_active_studio`, `inspect_instance`, `script_read`, `script_grep`, `multi_edit`, `execute_luau`, `start_stop_play`, `screen_capture`, `user_mouse_input`, `get_console_output`
 
 ## Integration
-- `PROJECT_INTAKE` hedefi kilitler, sonra buraya gelinir.
-- Değişiklik tür çıtasında yeni bir mekanik açığa çıkarırsa `DESIGN_SPEC`'e devret.
-- Doğrulanmış ders `SELF_IMPROVE` ile `MEMORY.md`'ye yazılır.
+- `PROJECT_INTAKE` locks the target, then work comes here.
+- If the change exposes a new mechanic in the genre bar, hand off to `DESIGN_SPEC`.
+- A verified lesson is written to `MEMORY.md` via `SELF_IMPROVE`.

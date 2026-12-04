@@ -1,25 +1,25 @@
 # Skill Pointer: web-recon
 
-Bu agent'ın tek skill'i `web-recon`. Gerçek tanım Claude Code skill'i olarak şurada:
+This agent's only skill is `web-recon`. The actual definition lives as a Claude Code skill here:
 
 **`~/.claude/skills/web-recon/SKILL.md`**
-(yedek/senkron kopya: `Chrome/SKILL.md`)
+(backup/synced copy: `Chrome/SKILL.md`)
 
 ## Serves Goals
-- Eksiksiz veri (≥%70 dolu hücre)
-- Doğru website (≥%85 isabet)
-- Doğru AI etiketi (≥%90)
+- Complete data (≥70% filled cells)
+- Correct website (≥85% accuracy)
+- Correct AI label (≥90%)
 
-## Nasıl çağrılır
-- Slash: `/web-recon` (oturum restart sonrası aktif)
-- Doğal dil: "web-recon ile şu listedeki şirketleri tara"
+## How to invoke
+- Slash: `/web-recon` (active after a session restart)
+- Natural language: "web-recon ile şu listedeki şirketleri tara" (scan the companies in this list with web-recon)
 
-## Çıktı sözleşmesi (Excel düzeni)
+## Output contract (Excel layout)
 ```
 Marka Ismi,Kisi Ismi,Kisi Ismi 2,Telefon no,Telefon no 2,E-Mail,E-Mail 2,WebSitesi,AI Prodducts yes/no,Calisan Sayisi,LinkedIn
 ```
 
-## İyileştirme kuralı
-Skill'de tekrarlayan boşluk/hata görülürse: önce journal'a gerekçe yaz, sonra
-`~/.claude/skills/web-recon/SKILL.md`'yi düzenle, değişikliği journal'a not düş.
-İki kopyayı (skills + Chrome) senkron tut.
+## Improvement rule
+If recurring gaps/errors are seen in the skill: first write the reason to the journal, then
+edit `~/.claude/skills/web-recon/SKILL.md`, and note the change in the journal.
+Keep the two copies (skills + Chrome) in sync.

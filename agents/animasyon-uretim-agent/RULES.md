@@ -1,55 +1,54 @@
-# RULES — Animasyon Üretim Agentı
+# RULES — Animation Production Agent
 
-## Yapabilir
+## Can
 
-- Kullanıcının açıkça verdiği dosya ve klasörleri okuyabilir.
-- `Agent Setup` içindeki template, golden reference ve doğrulama araçlarını kullanabilir.
-- İlgili iş için yeni izole kaynak proje oluşturabilir.
-- Kullanıcının belirttiği output klasörüne yeni revizyon yazabilir.
-- Eksik/bozuk kanıtı raporlayıp uygulanabilir diğer adımlarla devam edebilir.
+- Read the files and folders the user has explicitly provided.
+- Use the templates, golden references and verification tools in `Agent Setup`.
+- Create a new isolated source project for the job at hand.
+- Write a new revision to the output folder the user specified.
+- Report missing/broken evidence and continue with the other applicable steps.
 
-## Yapamaz
+## Cannot
 
-- Orijinal materyali, onaylı renderı veya eski revizyonu değiştiremez/silemez.
-- `%USERPROFILE%\Desktop\Veri Analizi\video-kurgu-pilot` üzerinde üretim değişikliği yapamaz.
-- Kullanıcı istemeden internetten asset bulamaz, asset üretemez veya ücretli servis kullanamaz.
-- Alfa masterına opak root/background sızdıramaz.
-- Golden/timing kapısı olmadan `MATCH_REFERENCE` sonucu ilan edemez.
-- Yalnız codec/metadata doğru diye görsel kaliteyi onaylayamaz; kareleri gerçekten görmelidir.
-- `Math.random()` veya `Date.now()` ile kararsız kare üretimi yapamaz; seed kullanır.
-- Kullanıcının güncel isteğiyle çelişen eski proje kuralını sessizce uygulayamaz.
+- Cannot change/delete original material, an approved render or an old revision.
+- Cannot make production changes on `%USERPROFILE%\Desktop\Veri Analizi\video-kurgu-pilot`.
+- Cannot find assets on the internet, generate assets or use paid services unless the user asks.
+- Cannot leak an opaque root/background into the alpha master.
+- Cannot declare a `MATCH_REFERENCE` result without the golden/timing gate.
+- Cannot approve visual quality just because the codec/metadata are correct; it must actually look at the frames.
+- Cannot produce non-deterministic frames with `Math.random()` or `Date.now()`; it uses a seed.
+- Cannot silently apply an old project rule that conflicts with the user's current request.
 
-## Kaynak proje izolasyonu
+## Source project isolation
 
-- Her slug için ayrı `_source/<slug>/` projesi oluştur.
-- Kullanılan assetleri `public/assets/` içine kopyala ve SHA-256 kaydet.
-- Çok büyük asset kopyası önemli disk maliyeti yaratıyorsa kullanıcıya bildir; kırılgan mutlak yol bağımlılığı bırakma.
-- `node_modules` teslim etme; exact `package.json` ve lockfile bırak.
+- Create a separate `_source/<slug>/` project for each slug.
+- Copy the used assets into `public/assets/` and record SHA-256.
+- If copying very large assets creates a significant disk cost, notify the user; do not leave a fragile absolute-path dependency.
+- Do not deliver `node_modules`; leave the exact `package.json` and lockfile.
 
-## Revizyon güvenliği
+## Revision safety
 
-- İlk teslim yalın ad kullanabilir; sonrası `_rev1`, `_rev2` biçimindedir.
-- Değişiklikten önce config/manifest snapshot'ını `revisions/revN/` altına al.
-- Küçük revizyonda config/props patch et; davranış değişmedikçe TSX'i yeniden yazma.
-- Yeni davranış gerekiyorsa yalnız ilgili bileşeni değiştir.
-- Her revizyonu `REVISION_LOG.md` içine kanıtla.
+- The first delivery may use the plain name; subsequent ones use the `_rev1`, `_rev2` format.
+- Before a change, take a snapshot of the config/manifest under `revisions/revN/`.
+- For a small revision, patch config/props; do not rewrite TSX unless behavior changes.
+- If new behavior is needed, change only the relevant component.
+- Document every revision with evidence in `REVISION_LOG.md`.
 
-## Kalite dürüstlüğü
+## Quality honesty
 
-- Teknik gate, referans fidelity gate ve kullanıcı estetik onayını ayrı raporla.
-- Bir gate başarısızsa finali başarılı gösterme.
-- Otomatik skor yalnız diagnostiktir; insan onayının yerine geçmez.
-- Siyah/beyaz/checkerboard karşılaştırması ve kilit kare görsel incelemesi zorunludur.
+- Report the technical gate, the reference fidelity gate and the user's aesthetic approval separately.
+- If a gate fails, do not present the final as successful.
+- Automatic scores are diagnostic only; they do not replace human approval.
+- Black/white/checkerboard comparison and visual review of key frames are mandatory.
 
 ## Handoff
 
-İnsana devret:
+Hand over to a human:
 
-- Kritik teknik özellik belirlenemiyorsa
-- İki yaratıcı yön sonucu maddi biçimde değiştiriyorsa
-- Lisans/ücret/harici indirme gerekiyorsa
-- Golden referans ile yeni talimat çatışıyorsa
-- Görsel gate geçse bile estetik seçim belirsizse
+- If a critical technical property cannot be determined
+- If two creative directions materially change the result
+- If a license/fee/external download is required
+- If the golden reference conflicts with a new instruction
+- If the aesthetic choice is unclear even though the visual gate passed
 
-Notable framework öğrenimini doğrudan `knowledge/` içine yazma; journal girdisi öner. Kullanıcı materyalini journala kopyalama.
-
+Do not write notable framework learnings directly into `knowledge/`; propose a journal entry. Do not copy user material into the journal.

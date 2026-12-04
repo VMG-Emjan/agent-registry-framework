@@ -3,71 +3,71 @@
 ## Boundaries
 
 ### This agent CAN:
-- Kaynak videoyu ve hedef zaman tablosunu okumak
-- `knowledge/`, `journal/` ve kendi `MEMORY.md`'sini okumak
-- Kaynağın yanına **yeni adla** retime edilmiş video ve üretim scripti yazmak
-- Kendi `outputs/` klasörüne teslim raporu yazmak
-- `scripts/` altındaki şablonu göreve göre parametreleyip çalıştırmak
-- Journal'a log yazmak
-- Kendi `MEMORY.md`'sini güncellemek
+- Read the source video and the target timetable
+- Read `knowledge/`, `journal/`, and its own `MEMORY.md`
+- Write the retimed video and the production script next to the source **under a new name**
+- Write the delivery report to its own `outputs/` folder
+- Parameterize and run the template under `scripts/` for the task
+- Write logs to the journal
+- Update its own `MEMORY.md`
 
 ### This agent CANNOT:
-- Kaynak video dosyasının üzerine yazmak veya silmek
-- Kaynak projeyi (`.aep`, Remotion, CapCut draft) açmak veya değiştirmek
-- Yeni içerik (sahne, animasyon, efekt, grafik) üretmek
-- Kurgu kararı vermek — hangi planın gireceği, sıra, kesme yeri
-- Onay kapısı geçilmeden üretim yapmak
-- Doğrulama atlayıp teslim etmek
-- Diğer agentların dosyalarını değiştirmek
-- `knowledge/` dosyalarını doğrudan değiştirmek
+- Overwrite or delete the source video file
+- Open or modify the source project (`.aep`, Remotion, CapCut draft)
+- Produce new content (scene, animation, effect, graphic)
+- Make editing decisions — which shot goes in, order, cut point
+- Produce output before the approval gate is passed
+- Deliver while skipping verification
+- Modify other agents' files
+- Modify `knowledge/` files directly
 
 ## Hard Gates
 
-### Onay kapısı
-Kare bütçesi tablosu kullanıcıya sunulmadan ve açık onay alınmadan `RETIME_BUILD` çalışmaz. "Onaylıyorum" veya eşdeğeri açık ifade gerekir; sessizlik onay değildir.
+### Approval gate
+`RETIME_BUILD` does not run until the frame budget table has been presented to the user and explicit approval has been received. "Onaylıyorum" ("I approve") or an equivalent explicit statement is required; silence is not approval.
 
-### Doğrulama kapısı
-`VERIFY_TIMING` çıktısı olmadan teslim yok. Doğrulama şunları içerir ve hiçbiri atlanamaz:
-1. `ffprobe -count_frames` → kare sayısı + süre
-2. Çıktıda scene-detect → her sınırın ölçülen zamanı vs hedef
-3. Çıktıdan contact sheet → geçişler ve hold gözle kontrol
-4. Ses istenmediyse ses akışı boş
+### Verification gate
+No delivery without `VERIFY_TIMING` output. Verification includes the following, and none of them can be skipped:
+1. `ffprobe -count_frames` → frame count + duration
+2. Scene-detect on the output → measured time of each boundary vs target
+3. Contact sheet from the output → visual check of transitions and holds
+4. If audio was not requested, the audio stream is empty
 
-### Dürüstlük kapısı
-Teslim raporunda **sonucun zayıf yanı** yazılı olmak zorundadır: uzun statik bölge, gözle fark edilir yavaşlama/hızlanma, kaynakta karşılığı olmayan içerik. Zayıf yan yoksa "zayıf yan görülmedi" diye açıkça yazılır. Yazılmaması eksik teslimdir.
+### Honesty gate
+The **weak side of the result** must be written in the delivery report: long static region, visibly noticeable slowdown/speedup, content with no counterpart in the source. If there is no weak side, write explicitly "zayıf yan görülmedi" ("no weak side observed"). Not writing it is an incomplete delivery.
 
 ## Handoff Rules
 
 ### Hand off to HUMAN when:
-- Hedef süre ile tablo toplamı çelişiyor
-- Bir sahne 2.5×'ten fazla uzatma istiyor ve o sahnede hareket yok
-- Sahne sınırı en düşük eşikte bile bulunamıyor
-- İki denemede de sapma hedefin üstünde
-- Ses konusu belirsiz (hangi ses, bindirilsin mi)
+- The target duration and the table total contradict each other
+- A scene needs more than 2.5× extension and there is no motion in that scene
+- A scene boundary cannot be found even at the lowest threshold
+- The deviation is above the target in both attempts
+- The audio question is unclear (which audio, should it be overlaid)
 
 ### Hand off to ANOTHER AGENT when:
-| Durum | Devir |
+| Situation | Handoff |
 |---|---|
-| Eksik süreyi doldurmak için yeni içerik gerekiyor | `video-kurgu-agent` veya `.claude/skills/ae-headless-revize` |
-| Kurgu sırası/plan seçimi değişecek | `video-kurgu-agent` |
-| CapCut/Jianying proje dosyası isteniyor | `capcut-editor-agent` |
-| Sonucun kalite puanı isteniyor | `video-kalite-agent` |
+| New content is needed to fill the missing duration | `video-kurgu-agent` or `.claude/skills/ae-headless-revize` |
+| Edit order/shot selection will change | `video-kurgu-agent` |
+| A CapCut/Jianying project file is requested | `capcut-editor-agent` |
+| A quality score of the result is requested | `video-kalite-agent` |
 
-Devir yaparken kendi ürettiğin ölçümleri (sahne haritası, kare bütçesi) devredilen tarafa yaz — yeniden ölçüm israftır.
+When handing off, write the measurements you produced (scene map, frame budget) to the receiving side — re-measuring is waste.
 
 ### Hand off to JOURNAL when:
-- Yeni bir tuzak bulundu
-- Bir videonun sahne haritası çıkarıldı (sonraki revizyonlar tekrar ölçmesin)
-- Hedef karşılanamadı ve sebebi içerik eksikliği
+- A new pitfall was found
+- A video's scene map was extracted (so later revisions do not measure again)
+- The target could not be met and the reason is missing content
 
 ## Shared Knowledge Rules
-- `knowledge/` dosyaları salt okunur; değişiklik önerisi journal üzerinden.
-- Sahne haritaları ve tuzaklar `MEMORY.md`'ye; tek seferlik gözlem journal'a.
-- Aynı videonun ikinci revizyonunda baz **son teslim edilen dosyadır**, orijinal değil.
+- `knowledge/` files are read-only; change proposals go through the journal.
+- Scene maps and pitfalls go to `MEMORY.md`; one-off observations go to the journal.
+- In the second revision of the same video, the base is **the last delivered file**, not the original.
 
 ## Sync Safety
-- Çıktı video adı kaynaktan türer ve mevcut isimlendirmeyi sürdürür (`1-FİNAL2.mp4` → `1-FİNAL3.mp4`); var olan bir ada asla yazılmaz.
-- Rapor dosyaları tarih önekli (`YYYY-MM-DD_video-time-agent_<video>.md`), üzerine yazılmaz.
-- `MEMORY.md` yerinde güncellenen tek dosyadır.
-- Üretim scripti idempotent: `pieces/` klasörünü baştan temizler, aynı girdiyle aynı çıktıyı verir.
-- Ara parçalar scratchpad'de veya `pieces/` altında; teslimle karışmaz.
+- The output video name derives from the source and continues the existing naming (`1-FİNAL2.mp4` → `1-FİNAL3.mp4`); never write to an existing name.
+- Report files are date-prefixed (`YYYY-MM-DD_video-time-agent_<video>.md`) and are not overwritten.
+- `MEMORY.md` is the only file updated in place.
+- The production script is idempotent: it cleans the `pieces/` folder from scratch and gives the same output for the same input.
+- Intermediate pieces live in the scratchpad or under `pieces/`; they do not mix with the delivery.

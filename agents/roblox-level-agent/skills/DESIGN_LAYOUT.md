@@ -1,20 +1,20 @@
 # Skill: DESIGN_LAYOUT
 
 ## Purpose
-Analizden çıkan zorunlu öğeleri, insana onaylatılabilir bir **ASCII grid eskizi + koordinat/ölçek spec**'ine çevirmek. Bu, onay kapısının önündeki tek çıktı.
+Turn the mandatory elements from the analysis into an **ASCII grid sketch + coordinate/scale spec** that can be approved by the human. This is the only output in front of the approval gate.
 
 ## Serves Goals
-- Onay disiplini (onaysız Studio yazımı = 0)
-- Uzamsal kalite çıtası
+- Approval discipline (unapproved Studio writes = 0)
+- Spatial quality bar
 
 ## Inputs
-- ANALYZE_LAYOUT çıktısı: zorunlu öğe listesi + ölçü referansı + referans desenler
-- Mevcut Studio dünyası (nereye oturacak)
-- `MEMORY.md` — geçmiş layout dersleri
+- ANALYZE_LAYOUT output: mandatory element list + measurement reference + reference patterns
+- Current Studio world (where it will fit)
+- `MEMORY.md` — past layout lessons
 
 ## Process
-1. Zorunlu öğe listesinin her maddesini yerleştir — hiçbiri atlanmaz (atlanırsa tasarım eksik).
-2. **Kuş-bakışı ASCII grid eskizi** çiz (top-down). Kutu + etiket + akış okları kullan. Ölçek belirt (1 hücre = kaç stud). Örnek şablon:
+1. Place every item on the mandatory element list — none is skipped (if one is skipped, the design is incomplete).
+2. Draw a **bird's-eye ASCII grid sketch** (top-down). Use boxes + labels + flow arrows. State the scale (1 cell = how many studs). Example template:
 ```
    ┌─────────────────── STEROID SIM HUB (top-down, 1 hücre≈15 stud) ───────────────────┐
    │  [LEADERBOARD]              ┌──────────────┐              [APEX VITRIN 19-21]      │
@@ -28,26 +28,26 @@ Analizden çıkan zorunlu öğeleri, insana onaylatılabilir bir **ASCII grid es
    │  [PLAKA GALERİ 1-18 sırası, z=60] ◄── mevcut karantina sırası buraya               │
    └──────────────────────────────────────────────────────────────────────────────────┘
 ```
-3. Her öğe için **spec satırı** yaz: ad · yaklaşık koordinat/bölge · ölçü (stud) · hangi zorunlu maddeyi karşılıyor · nereden gelecek (yeni Part / mevcut / karantina asset / marketplace).
-4. **Akış anlatısı** ekle: "oyuncu spawn'da doğar → lift'i görür → yürür → para → roll → gate A → ..." — dead-end yok, her zonun çıkışı belli.
-5. **Sınırda iş listesi:** hangi öğe kod gerektirir (gate açma, teleport script, leaderboard veri) → "game-agent'e devredilecek" olarak işaretle, kendin yazma.
-6. **Zorunlu öğe kontrol tablosu** ekle (her madde: ✓ tasarımda var / konum). Eksik varsa tasarım tamamlanmamıştır.
-7. Dosyaya yaz + **insana sun, açık onay bekle.** Sessizlik ≠ onay.
+3. Write a **spec line** for each element: name · approximate coordinate/area · size (studs) · which mandatory item it satisfies · where it will come from (new Part / existing / quarantine asset / marketplace).
+4. Add a **flow narrative**: "the player spawns → sees the lift → walks → money → roll → gate A → ..." — no dead-ends, every zone's exit is clear.
+5. **Boundary work list:** which elements require code (gate opening, teleport script, leaderboard data) → mark them as "to be handed off to game-agent"; do not write them yourself.
+6. Add a **mandatory element check table** (each item: ✓ present in the design / position). If anything is missing, the design is not complete.
+7. Write to file + **present to the human, wait for explicit approval.** Silence ≠ approval.
 
 ## Outputs
-- `outputs/YYYY-MM-DD_roblox-level-agent_<bolge>_design.md`: ASCII grid + spec tablosu + akış anlatısı + zorunlu-öğe kontrol tablosu + sınırda-iş listesi.
-- [ONAY KAPISI] — onay gelmeden BUILD_LAYOUT çalışmaz.
+- `outputs/YYYY-MM-DD_roblox-level-agent_<bolge>_design.md`: ASCII grid + spec table + flow narrative + mandatory element check table + boundary work list.
+- [ONAY KAPISI] (approval gate) — BUILD_LAYOUT does not run until approval arrives.
 
 ## Quality Bar
-- Zorunlu öğe kontrol tablosunda her madde ✓ (eksikle sunma).
-- ASCII eskiz ölçekli ve etiketli (kullanıcı ASCII kutu eskizini tercih ediyor — net kutu+etiket+ok).
-- Her spec satırında gerçek stud ölçüsü (uydurma değil, ANALYZE ölçü referansına dayalı).
-- Sınırda-iş açıkça işaretli (kod = game-agent).
-- Dead-end yok: akış anlatısı her zonun girişi+çıkışını gösterir.
+- Every item in the mandatory element check table is ✓ (do not present with anything missing).
+- The ASCII sketch is scaled and labeled (the user prefers ASCII box sketches — clear box + label + arrow).
+- Real stud sizes on every spec line (not made up, based on the ANALYZE measurement reference).
+- Boundary work clearly marked (code = game-agent).
+- No dead-ends: the flow narrative shows every zone's entry + exit.
 
 ## Tools
-- (Salt tasarım — Studio yazımı YOK bu adımda.)
+- (Design only — NO Studio writes in this step.)
 
 ## Integration
-- ANALYZE_LAYOUT'tan öğe listesini alır; BUILD_LAYOUT'a onaylı spec'i verir.
-- Onay kapısı bu skill'in çıkışında (RULES.md Approval Gate).
+- Takes the element list from ANALYZE_LAYOUT; gives the approved spec to BUILD_LAYOUT.
+- The approval gate is at this skill's exit (RULES.md Approval Gate).

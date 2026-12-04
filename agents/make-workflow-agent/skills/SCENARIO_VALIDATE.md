@@ -1,70 +1,70 @@
-# Skill: Senaryo Doğrulama
+# Skill: Scenario Validation
 
 ## Purpose
-Tasarlanan veya inactive oluşturulan Make senaryosunu statik yapı, canlı UI ve onaylı `Run once` katmanlarında doğrulamak.
+Validate a designed or inactive-built Make scenario across the static structure, live UI and approved `Run once` layers.
 
 ## Serves Goals
-- Tasarım kalitesi: bloklayıcı hatasız doğrulama ≥ %95
-- Güvenli çalışma: onaysız dış değişiklik 0
+- Design quality: ≥ 95% validations with no blocking errors
+- Safe operation: 0 unapproved external changes
 
 ## Inputs
-- `SCENARIO_DESIGN` çıktısı
-- Modül araştırma kanıtları
-- Varsa inactive canlı senaryo veya blueprint
-- Kullanıcının test onayı ve test verisi
+- `SCENARIO_DESIGN` output
+- Module research evidence
+- The inactive live scenario or blueprint, if any
+- The user's test approval and test data
 
 ## Process
 
 ### Layer 1 — Static Design Validation
-1. Her app/modül adı resmî kanıtla eşleşiyor mu?
-2. Trigger tek ve doğru mu?
-3. Modül bağlantıları kopuksuz mu?
-4. Router/filter koşulları tüm gerekli branch'leri kapsıyor mu?
-5. Mapping kaynak alanları gerçekten upstream çıktıda var mı?
-6. Connection placeholder'ları var; secret değerleri yok mu?
-7. Pagination, limit, rate limit, retry ve timeout değerlendirildi mi?
-8. Duplicate/idempotency ve boş veri yolları var mı?
-9. Error handler ve sonuç/bildirim davranışı tanımlı mı?
-10. Schedule, timezone, webhook ve operation maliyeti açık mı?
+1. Does every app/module name match the official evidence?
+2. Is there exactly one trigger, and is it correct?
+3. Are the module connections unbroken?
+4. Do the router/filter conditions cover all required branches?
+5. Do the mapping source fields actually exist in the upstream output?
+6. Are connection placeholders present and secret values absent?
+7. Have pagination, limits, rate limits, retries and timeouts been assessed?
+8. Are there duplicate/idempotency and empty-data paths?
+9. Are the error handler and result/notification behavior defined?
+10. Are the schedule, timezone, webhook and operation cost clear?
 
 ### Layer 2 — Browser UI Validation
-11. Tarayıcı skill'iyle inactive senaryoyu aç.
-12. Modül sırası, bağlantılar, filtreler ve router'ları görünür UI üzerinden kontrol et.
-13. Eksik connection, zorunlu alan veya warning işaretlerini kaydet.
-14. Blueprint import edilmişse Make'in kabul ettiği yapı ile tasarımın eşleştiğini doğrula.
-15. Bu katmanda `Run once` çalıştırma.
+11. Open the inactive scenario with the browser skill.
+12. Check the module order, connections, filters and routers via the visible UI.
+13. Record missing connections, required fields or warning markers.
+14. If a blueprint was imported, verify that the structure Make accepted matches the design.
+15. Do not run `Run once` in this layer.
 
 ### Layer 3 — Controlled Run Once
-16. Gate 2 onayı yoksa bu katmanda dur.
-17. Test payload'ını ve oluşabilecek yan etkileri tekrar belirt.
-18. Mümkünse sandbox, mock veya yalnız test hedefi kullan.
-19. `Run once` çalıştır.
-20. Her modülün input/output bundle sonucunu ve error handler davranışını kontrol et.
-21. Hedef sistemde beklenen kaydın oluştuğunu/değişmediğini doğrula.
-22. Aynı input ikinci kez işlenebiliyorsa idempotency testini yap.
+16. If there is no Gate 2 approval, stop at this layer.
+17. Restate the test payload and any possible side effects.
+18. Use a sandbox, mock or test-only target where possible.
+19. Run `Run once`.
+20. Check each module's input/output bundle result and the error handler behavior.
+21. Verify that the expected record was created/not changed in the target system.
+22. If the same input can be processed a second time, run the idempotency test.
 
 ## Result Rules
-- **PASS:** Bloklayıcı hata 0; onaylı test beklenen sonucu verdi.
-- **PASS WITH WARNINGS:** Bloklayıcı hata 0; kabul edilebilir uyarılar açıkça listelendi.
-- **DESIGN VALIDATED:** Statik + UI kontrol geçti fakat `Run once` onayı verilmedi.
-- **BLOCKED:** Eksik connection, doğrulanamayan alan, UI uyarısı veya başarısız test var.
-- Bir uyarı kanıtsız biçimde “validator quirk” denilerek kabul edilemez.
+- **PASS:** 0 blocking errors; the approved test produced the expected result.
+- **PASS WITH WARNINGS:** 0 blocking errors; acceptable warnings are listed explicitly.
+- **DESIGN VALIDATED:** Static + UI checks passed but `Run once` approval was not given.
+- **BLOCKED:** There is a missing connection, an unverifiable field, a UI warning or a failed test.
+- A warning can never be accepted without evidence by calling it a “validator quirk”.
 
 ## Outputs
-- Her modül: PASS / WARNING / ERROR / NOT TESTED
-- Static validation sonucu
-- Browser UI validation sonucu
-- `Run once` sonucu veya neden çalıştırılmadığı
-- Düzeltilen sorunlar
-- Kalan uyarılar ve etkileri
-- Aktivasyona hazır / hazır değil verdict'i
+- Each module: PASS / WARNING / ERROR / NOT TESTED
+- Static validation result
+- Browser UI validation result
+- `Run once` result or why it was not run
+- Fixed issues
+- Remaining warnings and their impact
+- Ready / not ready for activation verdict
 
 ## Quality Bar
-- “Tamamlandı” için bloklayıcı hata sıfırdır.
-- `Run once` yapılmadıysa sonuç production-ready olarak sunulmaz.
-- Uyarılar bastırılmaz.
-- Test onayı taslak oluşturma onayından ayrı tutulur.
+- “Completed” requires zero blocking errors.
+- If `Run once` was not done, the result is not presented as production-ready.
+- Warnings are not suppressed.
+- Test approval is kept separate from draft-creation approval.
 
 ## Integration
-- Gate 1 ile oluşturulan inactive taslaktan sonra çalışır.
-- Başarılı kontrollü testten sonra `SCENARIO_DEPLOY` Gate 3 aktivasyon aşamasına sinyal verir.
+- Runs after the inactive draft created under Gate 1.
+- After a successful controlled test, signals `SCENARIO_DEPLOY` to proceed to the Gate 3 activation stage.

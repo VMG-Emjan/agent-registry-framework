@@ -1,51 +1,51 @@
 # Skill: DELIVER_QC
 
 ## Purpose
-Kurulumun gerçekten olduğunu doğrulamak, hata çıkarsa teşhis edip düzeltmek, ve çıkan
-her yeni tuzağı **aynı turda** kalıcı hale getirmek.
+Verify that the build actually happened, diagnose and fix any errors, and make every
+new pitfall that appears permanent **in the same round**.
 
 ## Serves Goals
-- Script tek seferde kurulsun (%100, mutlak)
+- Script must build in one pass (100%, absolute)
 
 ## Inputs
-- Kullanıcının AE'de gördüğü sonuç mesajı (`N / M yazi katmani kuruldu` + varsa `HATA:` bloğu)
-- Hata çıktıysa AE'nin gösterdiği tam metin
+- The result message the user sees in AE (`N / M yazi katmani kuruldu` (N / M text layers built) + the `HATA:` (error) block if any)
+- If an error occurred, the full text shown by AE
 
 ## Process
-1. Kullanıcıdan sonuç mesajını iste. `N == M` ve uyarı yoksa iş bitti, rapora geç.
-2. `UYARI: "<font>" fontu uygulanamadi` → PostScript adı yanlış. `font_info.py` ile
-   doğrusunu al, `captions.json`'daki `fontPS`'i düzelt, yeniden üret.
-3. `HATA:` bloğu varsa hangi katman(lar) olduğu yazılıdır — hata metnini **birebir** al.
-   Tanınan hatalar için `MEMORY.md > What Doesn't Work` tablosuna bak.
-4. `Video baslangici` değeri beklenenden farklıysa `sourceHint` yanlış eşleşmiş
-   veya video katmanı timeline'da kaydırılmış demektir — hangisi olduğunu sor.
-5. Düzeltmeyi `captions.json`'a veya generator'a uygula, yeniden üret, kullanıcı
-   tekrar çalıştırsın (script idempotent, üst üste binmez).
-6. Kullanıcı layer başlangıç/bitişlerini elle düzelttiyse ve açık AE'yi referans
-   göstermişse `dump_caption_timing.jsx` ile salt-okunur döküm al. İnsan sınırlarını
-   `chunkOverrides` içine geri yaz; `opacityFollowsLayer: true` olduğunu doğrula.
-7. Texture/glow presetinde ana comp'ta hedeflenen caption kadar `TXT_XX_ZONE` precomp,
-   içeride aynı sayıda texture-caption precomp düzeni olduğunu doğrula. Layout raporunda
-   çakışma/overflow sıfır; texture matte dışına taşmıyor; aktif kelime sesi izliyor.
-8. **Yeni bir tuzak çıktıysa aynı turda:**
-   - `.claude/skills/ae-text-caption/SKILL.md` → "ExtendScript tuzakları"na ekle
-   - mümkünse `gen_captions.py`'a kodla (anlatım değil, engelleme)
-   - `MEMORY.md > What Doesn't Work`'e kanıtıyla yaz
-9. Teslim raporunu `outputs/YYYY-MM-DD_ae-text-agent_<video>.md` olarak yaz.
+1. Ask the user for the result message. If `N == M` and there are no warnings, the job is done; move on to the report.
+2. `UYARI: "<font>" fontu uygulanamadi` (warning: font could not be applied) → the PostScript name is wrong. Get the
+   correct one with `font_info.py`, fix `fontPS` in `captions.json`, regenerate.
+3. If there is a `HATA:` block, it states which layer(s) are affected — take the error text **verbatim**.
+   For known errors, check the `MEMORY.md > What Doesn't Work` table.
+4. If the `Video baslangici` (video start) value differs from what was expected, either `sourceHint` matched wrongly
+   or the video layer was shifted in the timeline — ask which one.
+5. Apply the fix to `captions.json` or the generator, regenerate, and have the user
+   run it again (the script is idempotent, nothing stacks up).
+6. If the user manually corrected layer starts/ends and pointed to the open AE as a
+   reference, take a read-only dump with `dump_caption_timing.jsx`. Write the human boundaries
+   back into `chunkOverrides`; verify that `opacityFollowsLayer: true`.
+7. In the texture/glow preset, verify that the main comp has as many `TXT_XX_ZONE` precomps as targeted
+   captions, with the same number of texture-caption precomps inside. In the layout report,
+   collisions/overflow are zero; the texture does not spill outside the matte; the active word follows the audio.
+8. **If a new pitfall appeared, in the same round:**
+   - add it to `.claude/skills/ae-text-caption/SKILL.md` → "ExtendScript tuzakları" (ExtendScript pitfalls section)
+   - if possible, encode it in `gen_captions.py` (prevention, not description)
+   - write it to `MEMORY.md > What Doesn't Work` with its evidence
+9. Write the delivery report as `outputs/YYYY-MM-DD_ae-text-agent_<video>.md`.
 
 ## Outputs
-- Teslim raporu: ölçülen offset + doğrulama, zone'lar ve dayandıkları ölçüm, caption
-  sayısı, punto aralığı, yapılan ASR düzeltmeleri, kurulum sonucu (`N / M`)
-- Yeni tuzak çıktıysa: güncellenmiş SKILL.md + MEMORY.md + (varsa) generator yaması
+- Delivery report: measured offset + verification, zones and the measurements they rely on, caption
+  count, font size range, ASR corrections made, build result (`N / M`)
+- If a new pitfall appeared: updated SKILL.md + MEMORY.md + (if any) generator patch
 
 ## Quality Bar
-- Rapor "kuruldu" demiyor, **`N / M`** diyor.
-- Her sayı ölçülmüş; tahmin yok.
-- Çıkan hata metni birebir kayıtlı (parafraz değil).
-- Bir hatanın **ikinci kez** patlaması bu agent için başarısızlıktır — ilk seferde
-  skill'e ve mümkünse koda geçmiş olmalı.
-- Presetli işte kurulum sayısı ile fixture/plan caption sayısı eşit; layout raporu
-  sıfır çakışma ve sıfır taşma gösteriyor.
+- The report does not say "built", it says **`N / M`**.
+- Every number is measured; no guesses.
+- The error text that appeared is recorded verbatim (not paraphrased).
+- An error blowing up a **second time** is a failure for this agent — on the first occurrence it
+  must already have gone into the skill and, if possible, into the code.
+- In a preset job, the build count equals the fixture/plan caption count; the layout report
+  shows zero collisions and zero overflow.
 
 ## Tools
 - `.claude/skills/ae-text-caption/scripts/font_info.py`
@@ -53,15 +53,15 @@ her yeni tuzağı **aynı turda** kalıcı hale getirmek.
 - `.claude/skills/ae-text-caption/scripts/dump_caption_timing.jsx`
 
 ## Integration
-CAPTION_BUILD'den devralır. Öğrendiğini SKILL.md + `MEMORY.md`'ye yazarak bir sonraki
-işin CLOCK_ALIGN'ına besler.
+Takes over from CAPTION_BUILD. By writing what it learned to SKILL.md + `MEMORY.md`, it feeds the
+next job's CLOCK_ALIGN.
 
-## Kanıt
-`1-FİNAL5.mp4`, tur 1:
+## Evidence
+`1-FİNAL5.mp4`, round 1:
 ```
 Unable to execute script at line 117. After Effects error: Unable to call
 "setTemporalEaseAtKey" because of parameter 2. Value array does not have 1 elements.
 ```
-1. katmanda patladı, döngü durdu → kullanıcıda **1/14** katman kaldı. İki fix
-(`easeKey()` sarmalayıcısı + katman bazlı `try/catch`) aynı turda koda ve skill'e girdi.
-`2-FİNAL-2.mp4`'te aynı hata çıkmadı: **26/26**.
+It blew up on the 1st layer and the loop stopped → the user was left with **1/14** layers. Two fixes
+(`easeKey()` wrapper + per-layer `try/catch`) went into the code and the skill in the same round.
+The same error did not occur in `2-FİNAL-2.mp4`: **26/26**.

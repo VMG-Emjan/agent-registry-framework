@@ -1,52 +1,51 @@
 # Skill: SIM_TEST
 
 ## Purpose
-Bir Reddit etkileşimini (post + yorumlar + cevaplar) İNTERNETE DOKUNMADAN lokal sanal ortamda canlandırmak — onay akışını, ton/format ve cevap kalitesini güvenle prova etmek.
+Re-enact a Reddit interaction (post + comments + replies) in a local virtual environment WITHOUT TOUCHING THE INTERNET — to safely rehearse the approval flow, tone/format and reply quality.
 
 ## Serves Goals
-- Taslak kalitesi (gönderim öncesi güvenli prova)
-- Onaysız gönderim olmaması (canlı risk = 0, sandbox)
+- Draft quality (safe rehearsal before sending)
+- No unapproved sending (live risk = 0, sandbox)
 
 ## When to Use
-- Kullanıcı "test", "prova", "simülasyon", "canlandır", "internete gitmesin" dediğinde
-- Yeni konu/ton denemesi yapılırken — canlı subreddit'e dokunmadan önce
+- When the user says "test", "prova", "simülasyon", "canlandır", "internete gitmesin" (test, rehearsal, simulation, act it out, don't let it go to the internet)
+- When trying a new topic/tone — before touching a live subreddit
 
 ## Process
-1. Hedef subreddit'i ve konuyu belirle (MEMORY profili varsa ton/jargon kullan).
-2. Tek dosyalık HTML mock üret (Reddit thread görünümü):
-   - Üstte **kırmızı SİMÜLASYON barı** + altta not: "test, Reddit'e bağlı değil, yorumlar temsilî (scrape değil)".
-   - Post: flair + clickbait olmayan başlık + gövde (CONTENT_DRAFT mantığı).
-   - Temsilî yorumlar: oyuna özgü jargonla, GERÇEK kullanıcı/scrape DEĞİL — test için üretilmiş.
-   - Her yoruma OP rozetli cevap (OUTREACH_DRAFT/CONTENT_DRAFT tonu): saygılı, soru-soran, satış yok.
-3. Tarayıcıda aç (aşağıdaki kritik adım).
-4. Screenshot al, kullanıcıya göster.
-5. Çıktıyı outputs'a kaydet; öğrenilen ton/patern → MEMORY.
+1. Determine the target subreddit and topic (if a MEMORY profile exists, use its tone/jargon).
+2. Produce a single-file HTML mock (Reddit thread view):
+   - A **red SİMÜLASYON (simulation) bar** at the top + a note at the bottom: "test, Reddit'e bağlı değil, yorumlar temsilî (scrape değil)" (test, not connected to Reddit, comments are representative (not scraped)).
+   - Post: flair + non-clickbait title + body (CONTENT_DRAFT logic).
+   - Representative comments: with game-specific jargon, NOT REAL users/scraped — generated for testing.
+   - An OP-badged reply to each comment (OUTREACH_DRAFT/CONTENT_DRAFT tone): respectful, question-asking, no selling.
+3. Open it in the browser (critical step below).
+4. Take a screenshot and show it to the user.
+5. Save the output to outputs; learned tone/patterns → MEMORY.
 
-## ⚠ Kritik Teknik Not (öğrenildi 2026-06-25)
-- Playwright MCP **`file://` protokolünü engelliyor**: `Error: Access to "file:" protocol is blocked`.
-- Çözüm: lokal HTTP server kur, `http://localhost:PORT/` üzerinden aç.
+## ⚠ Critical Technical Note (learned 2026-06-25)
+- Playwright MCP **blocks the `file://` protocol**: `Error: Access to "file:" protocol is blocked`.
+- Solution: start a local HTTP server and open via `http://localhost:PORT/`.
   ```bash
-  cd "<outputs klasörü>" && python -m http.server 8731 &   # veya: py -m http.server 8731
-  # sonra: browser_navigate http://localhost:8731/<dosya>.html
+  cd "<outputs klasörü>" && python -m http.server 8731 &   # or: py -m http.server 8731
+  # then: browser_navigate http://localhost:8731/<dosya>.html
   ```
-- Windows'ta `python` yoksa `py` dene. Port boşsa 8731 kullan, doluysa değiştir.
-- İş bitince server'ı kapat (port serbest bırak).
+- On Windows, if `python` is missing, try `py`. Use 8731 if the port is free; change it if taken.
+- When done, shut down the server (free the port).
 
 ## Outputs
-- `outputs/YYYY-MM-DD_reddit-gaming-agent_sim_[konu].html` — lokal mock
-- `outputs/..._screenshot.png` — render kanıtı
-- MEMORY → işe yarayan başlık/ton paterni
+- `outputs/YYYY-MM-DD_reddit-gaming-agent_sim_[konu].html` — local mock
+- `outputs/..._screenshot.png` — render evidence
+- MEMORY → title/tone patterns that worked
 
 ## Quality Bar
-- Mock'ta her zaman görünür SİMÜLASYON uyarısı; canlı sanılma riski sıfır.
-- Yorumlar temsilî olarak işaretli — gerçek/scrape veri kullanılmaz, saklanmaz.
-- Hiçbir şey internete gönderilmez (sandbox kuralı).
+- Always a visible SİMÜLASYON (simulation) warning in the mock; zero risk of it being mistaken for live.
+- Comments are marked as representative — no real/scraped data is used or stored.
+- Nothing is sent to the internet (sandbox rule).
 
 ## Tools
 - `browser_navigate` (localhost), `browser_take_screenshot`, `browser_snapshot`
-- Bash: `python -m http.server` lokal serve
+- Bash: `python -m http.server` local serve
 
 ## Integration
-- Girdi ← COMMUNITY_RESEARCH / TREND_SCAN (ton, jargon).
-- Prova onaylanırsa → CONTENT_DRAFT / OUTREACH_DRAFT canlı taslağa dönüştürür (yine onay kapısıyla).
-
+- Input ← COMMUNITY_RESEARCH / TREND_SCAN (tone, jargon).
+- If the rehearsal is approved → CONTENT_DRAFT / OUTREACH_DRAFT turn it into a live draft (still through the approval gate).

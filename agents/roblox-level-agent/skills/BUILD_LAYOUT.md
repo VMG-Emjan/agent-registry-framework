@@ -1,43 +1,43 @@
 # Skill: BUILD_LAYOUT
 
 ## Purpose
-Onaylanmış ASCII/spec layout'unu canlı Studio'ya **uzam olarak** kurmak — Part/Model/bariyer/SpawnLocation yerleştir, mevcut çalışan sistemi bozmadan.
+Build the approved ASCII/spec layout in live Studio **as space** — place Parts/Models/barriers/SpawnLocations without breaking the existing working system.
 
 ## Serves Goals
-- Akış doğruluğu
-- Ölçek disiplini (çalışan sistemi bozan değişiklik = 0)
+- Flow correctness
+- Scale discipline (changes breaking the working system = 0)
 
 ## Inputs
-- Onaylı `..._design.md` (ASCII + spec + koordinatlar)
-- Canlı Studio dünyası (mevcut Gym/RollStations/QuarantineAssets)
-- Karantina asset kütüphanesi (yerleştirilecek plaka modelleri) / `search_asset`
+- Approved `..._design.md` (ASCII + spec + coordinates)
+- Live Studio world (existing Gym/RollStations/QuarantineAssets)
+- Quarantine asset library (plate models to place) / `search_asset`
 
 ## Process
-1. **Onay teyidi:** açık onay yoksa DUR (RULES Approval Gate). 
-2. Kurulumdan önce mevcut sahneyi tekrar OKU (`search_game_tree`) — spec yazıldığından beri değişti mi, çakışma var mı.
-3. Yerleşimi belirgin bir kapsayıcıya topla: `Workspace/Level/<Zon>` Folder'ları oluştur. Mevcut `Gym`/`RollStations`/`QuarantineAssets`'i **taşıma/silme** — yanına ekle.
-4. Part/Model'leri spec koordinatlarına yerleştir (`execute_luau` ile prosedürel dizme veya `multi_edit`). Her Part: `Anchored=true`, doğru `CanCollide`, spec'teki ölçü.
-5. Gate/bariyerleri **görsel + etiket** olarak kur (bariyer Part + BillboardGui/SurfaceGui "X Strength gerek"). **Açma mantığını YAZMA** — bu kod, journal ile game-agent'e devredilir; şimdilik bariyer kapalı/dekoratif dursun.
-6. Asset yerleştirirken: karantinadaki plaka modelleri onay+production-taşıma gerektiriyorsa insana sor (lisans/karantina kapısı, RULES). Onaysız production'a taşıma.
-7. **Çalışan referansı koruma kontrolü:** SpawnLocation'ı taşıdıysan/değiştirdiysen, mevcut spawn davranışı + herhangi bir script'in Part adına/yoluna bağımlılığı bozulmadı mı doğrula (`script_grep` ile ad referansı ara).
-8. Her zon/öğeden sonra `get_console_output` — hata var mı bak.
-9. **Kalıcılık:** prosedürel dizme yaptıysan Luau builder script'ini sakla ve journal ile oyunun `assets/build/` persist akışına öner (MCP-only kayıp riski — STEROID-RPG/CLAUDE.md kuralı).
+1. **Confirm approval:** if there is no explicit approval, STOP (RULES Approval Gate). 
+2. Before building, READ the existing scene again (`search_game_tree`) — has it changed since the spec was written, are there conflicts.
+3. Collect the placement into a distinct container: create `Workspace/Level/<Zon>` Folders. **Do not move/delete** the existing `Gym`/`RollStations`/`QuarantineAssets` — add alongside them.
+4. Place Parts/Models at the spec coordinates (procedural layout with `execute_luau` or `multi_edit`). Every Part: `Anchored=true`, correct `CanCollide`, the size from the spec.
+5. Build gates/barriers as **visual + label** (barrier Part + BillboardGui/SurfaceGui "X Strength gerek" (X Strength required)). **DO NOT WRITE the opening logic** — this code is handed off to game-agent via the journal; for now the barrier stays closed/decorative.
+6. When placing assets: if the plate models in quarantine require approval + moving to production, ask the human (license/quarantine gate, RULES). Do not move to production without approval.
+7. **Working-reference protection check:** if you moved/changed the SpawnLocation, verify that the existing spawn behavior + any script's dependency on a Part name/path is not broken (search for name references with `script_grep`).
+8. After each zone/element, `get_console_output` — check for errors.
+9. **Persistence:** if you did procedural layout, keep the Luau builder script and propose it via the journal for the game's `assets/build/` persist flow (MCP-only loss risk — STEROID-RPG/CLAUDE.md rule).
 
 ## Outputs
-- Canlı Studio'da kurulu bölge (Workspace/Level/<Zon> altında).
-- (Varsa) prosedürel builder script + journal persist önerisi.
-- PLAYTEST_FLOW'a "kuruldu, test et" sinyali.
+- The area built in live Studio (under Workspace/Level/<Zon>).
+- (If any) procedural builder script + journal persist proposal.
+- A "built, test it" signal to PLAYTEST_FLOW.
 
 ## Quality Bar
-- Spec'teki her zorunlu öğe fiziksel olarak yerleşmiş.
-- Mevcut Gym/RollStations/lift/spawn çalışır referansı bozulmamış (script_grep ad-referans kontrolü geçti).
-- Console hatası 0.
-- Yalnız uzam eklendi/taşındı — hiçbir `src/` kod dosyası, remote, service değişmedi.
-- Gate açma mantığı yazılmadı (game-agent'e işaretlendi).
+- Every mandatory element in the spec is physically placed.
+- The existing Gym/RollStations/lift/spawn working references are not broken (script_grep name-reference check passed).
+- Console errors 0.
+- Only space was added/moved — no `src/` code file, remote, or service changed.
+- Gate-opening logic was not written (flagged for game-agent).
 
 ## Tools
 - Roblox_Studio MCP: `execute_luau`, `multi_edit`, `search_game_tree`, `inspect_instance`, `insert_asset`, `script_grep`, `get_console_output`, `screen_capture`
 
 ## Integration
-- DESIGN_LAYOUT'un onaylı çıktısını uygular; PLAYTEST_FLOW'a devreder.
-- Kod-gerektiren öğeleri journal ile game-agent'e devreder (RULES Scope Gate).
+- Applies DESIGN_LAYOUT's approved output; hands off to PLAYTEST_FLOW.
+- Hands off elements that require code to game-agent via the journal (RULES Scope Gate).

@@ -1,34 +1,34 @@
 # Skill: VALIDATE_QA
 
 ## Purpose
-Asset'i "tamamlandı" saymadan önce statik + görsel + işlevsel doğrula, manifest yaz, karantinada tut — onaysız production/upload yok.
+Before counting an asset as "done", verify it statically + visually + functionally, write the manifest, keep it in quarantine — no unapproved production/upload.
 
 ## Serves Goals
-- Kalite kapısı
-- Lisans/güvenlik
-- Onay disiplini
+- Quality gate
+- License/security
+- Approval discipline
 
 ## Inputs
-- Üretilen/temin edilen asset (karantinada)
-- `brief.md` (bütçe/collision/lisans hedefleri)
-- Üretim parametreleri (yol, prompt/seed, kaynak ID)
+- The produced/sourced asset (in quarantine)
+- `brief.md` (budget/collision/license targets)
+- Production parameters (route, prompt/seed, source ID)
 
 ## Process
-1. **Statik doğrula:** format, boyut(stud), triangle sayısı (bütçe içi mi), materyal/texture sayısı, texture çözünürlük, alpha, pivot/PrimaryPart, script (0 olmalı — Creator Store'da tarandı), lisans.
-2. **Görsel doğrula:** `screen_capture` iki açı + yakın/uzak + mobil çözünürlük. Watermark/baked shadow/anlamsız yazı/UI okunabilirlik kontrol.
-3. **İşlevsel doğrula:** Collision tipi doğru, Anchored durumu, network ownership, animasyon oynuyor mu (varsa), performans (parça/tris makul).
-4. **Manifest yaz** (aşağıdaki YAML).
-5. **Karar:** hepsi ✓ → karantinada bırak + teslim sinyali. ✗ → üreten skille geri dön.
-6. **Upload/publish gerekiyorsa → DUR, insan onayı iste.** Onaysız Open Cloud upload / production taşıma yok.
+1. **Static check:** format, size (studs), triangle count (within budget?), material/texture count, texture resolution, alpha, pivot/PrimaryPart, scripts (must be 0 — scanned in the Creator Store step), license.
+2. **Visual check:** `screen_capture` from two angles + near/far + mobile resolution. Check for watermarks/baked shadows/meaningless text/UI readability.
+3. **Functional check:** correct collision type, Anchored state, network ownership, does the animation play (if any), performance (parts/tris reasonable).
+4. **Write the manifest** (YAML below).
+5. **Decision:** all ✓ → leave in quarantine + delivery signal. ✗ → go back to the producing skill.
+6. **If an upload/publish is needed → STOP, ask for human approval.** No unapproved Open Cloud upload / move to production.
 
-## Kalite Kapısı (manifest)
+## Quality Gate (manifest)
 ```yaml
 asset_name: StylizedPirateStall_A
 status: pass
 source_type: mcp_procedural | luau | cc0 | creator_store | proc_texture | proc_audio | blender | mixamo
-source_id: null            # Creator Store ise ID
+source_id: null            # ID if from Creator Store
 license: original_generated | CC0 | CC-BY(credited)
-local_gpu_used: false      # DAİMA false — ağır lokal AI yasak
+local_gpu_used: false      # ALWAYS false — heavy local AI is forbidden
 seed: 48291
 dimensions_studs: [8, 5, 6]
 triangle_count: 2984
@@ -44,10 +44,10 @@ review_images: [front.png, mobile.png]
 ```
 
 ## Quality Bar
-Tüm alanlar dolu, `local_gpu_used: false`, `scripts_found: 0` (veya taranıp temizlendi), lisans net, bütçe içi. Bir alan ✗ ise status=pass YAZILMAZ. Upload asla onaysız.
+All fields filled, `local_gpu_used: false`, `scripts_found: 0` (or scanned and cleaned), license clear, within budget. If any field is ✗, status=pass is NOT WRITTEN. Upload never without approval.
 
 ## Tools
 - Roblox_Studio MCP `screen_capture`, `inspect_instance`, `start_stop_play`, `get_console_output`, `script_grep`.
 
 ## Integration
-✓ → SELF_IMPROVE (ders) + journal teslim sinyali. ✗ → MCP_GENERATE/PROCEDURAL_BUILD/SOURCE_CC0'a dönüş.
+✓ → SELF_IMPROVE (lesson) + journal delivery signal. ✗ → back to MCP_GENERATE/PROCEDURAL_BUILD/SOURCE_CC0.

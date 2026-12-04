@@ -1,37 +1,37 @@
 # Skill: AD_PERFORMANCE
 
-## Amaç
-Sitedeki reklamların görüntülenme, tıklanma ve CTR verilerini hesapla. En iyi ve en kötü performanslı reklamları bul.
+## Purpose
+Calculate the impression, click and CTR data of the ads on the site. Find the best- and worst-performing ads.
 
-## KPI Bağlantısı
-- Reklam tıklama oranı — hedef: %5+
+## KPI Link
+- Ad click-through rate — target: 5%+
 
-## Veri Kaynağı
-`data/imports/fgb_analytics_YYYY-MM-DD.json` → `ads` dizisi
+## Data Source
+`data/imports/fgb_analytics_YYYY-MM-DD.json` → `ads` array
 
-## Reklam Envanteri
-Site üzerindeki takipli reklamlar:
-| Ad ID | Konum | Tip |
+## Ad Inventory
+Tracked ads on the site:
+| Ad ID | Location | Type |
 |-------|-------|-----|
-| hero-banner-yaz-kampanyasi | Hero bölümü | Banner |
-| sidebar-garanti | Ürünler yan | Sidebar |
-| kampanya-taksit | Kampanyalar | Card |
-| kampanya-ucretsiz-kargo | Kampanyalar | Card |
-| kampanya-eski-al-yeni-al | Kampanyalar | Card |
-| kampanya-energy-star | Kampanyalar | Card |
-| about-servis | Hakkımızda | Banner |
+| hero-banner-yaz-kampanyasi | Hero section | Banner |
+| sidebar-garanti | Products side | Sidebar |
+| kampanya-taksit | Campaigns | Card |
+| kampanya-ucretsiz-kargo | Campaigns | Card |
+| kampanya-eski-al-yeni-al | Campaigns | Card |
+| kampanya-energy-star | Campaigns | Card |
+| about-servis | About Us | Banner |
 | floating-indirim | Floating | Popup |
 
-## Çalıştırma Adımları
+## Execution Steps
 
-### 1. Veriyi Segmentle
+### 1. Segment the Data
 ```
 impressions = ads.filter(a => a.type === 'ad_impression')
 clicks = ads.filter(a => a.type === 'ad_click')
 banner_clicks = ads.filter(a => a.type === 'ad_banner_click')
 ```
 
-### 2. Her Reklam İçin Hesapla
+### 2. Calculate for Each Ad
 ```
 for each adId:
   imp = impressions.filter(a => a.adId === adId).length
@@ -39,46 +39,46 @@ for each adId:
   ctr = imp > 0 ? (clk / imp * 100).toFixed(1) + '%' : 'N/A'
 ```
 
-### 3. Sırala
-- CTR'a göre azalan sırala
-- Görüntülenip hiç tıklanmayan reklamları işaretle ⚠️
-- Hiç görüntülenmeyen reklamları işaretle 🔴
+### 3. Sort
+- Sort by CTR in descending order
+- Flag ads that were viewed but never clicked ⚠️
+- Flag ads that were never viewed 🔴
 
-### 4. Zaman Analizi
-- Reklamlar günün hangi saatinde daha çok tıklanıyor?
-- `ts` alanından saat çıkar, grupla
+### 4. Time Analysis
+- At what hour of the day are ads clicked more?
+- Extract the hour from the `ts` field and group
 
-## Çıktı Formatı
+## Output Format
 
 ```markdown
-## Reklam Performans Raporu — YYYY-MM-DD
+## Ad Performance Report — YYYY-MM-DD
 
-### Genel Bakış
-- Toplam reklam görüntülemesi: X
-- Toplam reklam tıklaması: X
-- Ortalama CTR: %X
+### Overview
+- Total ad impressions: X
+- Total ad clicks: X
+- Average CTR: X%
 
-### Reklam Bazında Performans
-| Reklam | Görüntüleme | Tıklama | CTR | Durum |
+### Performance by Ad
+| Ad | Impressions | Clicks | CTR | Status |
 |--------|-------------|---------|-----|-------|
-| [ad] | X | X | %X | ✅/⚠️/🔴 |
+| [ad] | X | X | X% | ✅/⚠️/🔴 |
 
-### En İyi Performanslı Reklam
-**[Ad ID]** — %X CTR
-Neden işe yarıyor: [yorum]
+### Best-Performing Ad
+**[Ad ID]** — X% CTR
+Why it works: [comment]
 
-### En Kötü Performanslı Reklam
-**[Ad ID]** — %X CTR (veya görüntülenmedi)
-Öneri: [somut aksiyon]
+### Worst-Performing Ad
+**[Ad ID]** — X% CTR (or not viewed)
+Recommendation: [concrete action]
 
-### Aksiyonable Öneriler
-1. [öneri 1]
-2. [öneri 2]
+### Actionable Recommendations
+1. [recommendation 1]
+2. [recommendation 2]
 ```
 
-## Yorumlama Rehberi
-- CTR < %1 → Reklam içeriği veya konumu sorunlu
-- CTR %1-%3 → Orta — A/B test fırsatı
-- CTR %3-%5 → İyi
-- CTR > %5 → Hedef başarıldı ✅
-- Görüntülenme = 0 → Reklam scroll erişim alanı dışında veya sayfa çok yüklü
+## Interpretation Guide
+- CTR < 1% → The ad content or placement is problematic
+- CTR 1%-3% → Medium — A/B test opportunity
+- CTR 3%-5% → Good
+- CTR > 5% → Target achieved ✅
+- Impressions = 0 → The ad is outside the scroll reach area or the page is too heavy

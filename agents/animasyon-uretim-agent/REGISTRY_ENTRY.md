@@ -1,10 +1,9 @@
-# Önerilen Registry Kaydı
+# Proposed Registry Entry
 
-Mevcut `AGENT_REGISTRY.md` tablo başlıklarını koruyarak ilgili tabloya şu satırı ekle:
+Keeping the existing `AGENT_REGISTRY.md` table headers, add this row to the relevant table:
 
 ```markdown
-| animasyon-uretim-agent | `agents/animasyon-uretim-agent/` | Teknik gate %100, Kaynak+manifest+QA teslimi %100, Golden dışı revizyon 0, Onaysız overwrite 0 | INTAKE_ASSET_AUDIT, REFERENCE_MEASURE, MOTION_QUALITY, REMOTION_BUILD, REVISION_PATCH, ALPHA_RENDER, VISUAL_QA | Talep bazlı (animasyon üretim/revizyon isteği) | Active (native `.claude/agents/animasyon-uretim-agent.md`; izole Remotion kaynak; ProRes 4444 master + VP9 alfa; kullanıcı onayı olmadan MATCH_REFERENCE kapanmaz) |
+| animasyon-uretim-agent | `agents/animasyon-uretim-agent/` | Technical gate 100%, Source+manifest+QA delivery 100%, Revisions outside golden 0, Unapproved overwrites 0 | INTAKE_ASSET_AUDIT, REFERENCE_MEASURE, MOTION_QUALITY, REMOTION_BUILD, REVISION_PATCH, ALPHA_RENDER, VISUAL_QA | Request-based (animation production/revision request) | Active (native `.claude/agents/animasyon-uretim-agent.md`; isolated Remotion source; ProRes 4444 master + VP9 alpha; MATCH_REFERENCE does not close without user approval) |
 ```
 
-Satır zaten varsa sessizce ikinci kayıt ekleme; farkı raporla.
-
+If the row already exists, do not silently add a second entry; report the difference.

@@ -2,11 +2,10 @@
 
 ## rev0
 
-- Kullanıcı isteği:
-- Kaynak snapshot/hash:
-- Değişen dosyalar:
-- Önce/sonra değerler:
-- Render komutları:
-- QA sonucu:
-- Açık karar:
-
+- User request:
+- Source snapshot/hash:
+- Changed files:
+- Before/after values:
+- Render commands:
+- QA result:
+- Open decision:

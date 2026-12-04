@@ -7,7 +7,7 @@ Multi-agent system powered by markdown files and Claude Code.
 | Agent | Path | Purpose |
 |-------|------|---------|
 | Standard Template | `agents/standard-agent/` | Copy this to create any new agent |
-| Roblox Game Agent | `agents/roblox-game-agent/` | Girdi/Project Lock → tür analizi → onaylı GDD/MVP → Studio build → playtest |
+| Roblox Game Agent | `agents/roblox-game-agent/` | Input/Project Lock → genre analysis → approved GDD/MVP → Studio build → playtest |
 
 ## Key Directories
 

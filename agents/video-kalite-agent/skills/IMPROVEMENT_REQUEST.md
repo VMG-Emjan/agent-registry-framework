@@ -1,42 +1,42 @@
-# Skill: İyileştirme Talebi Oluşturma
+# Skill: Improvement Request Creation
 
 ## Purpose
-VIDEO_QUALITY_AUDIT'te tespit edilen tekrarlayan/önemli sorunları, n8n-workflow-agent'ın workflow'u güncellemesi için somut, uygulanabilir bir talebe dönüştür ve journal'a yaz.
+Turn the recurring/important problems detected in VIDEO_QUALITY_AUDIT into a concrete, actionable request for n8n-workflow-agent to update the workflow, and write it to the journal.
 
 ## Serves Goals
-- İyileştirme döngüsü ≤ 1 döngü/hafta
-- Kullanılabilir video oranı ≥ 80%
+- Improvement cycle ≤ 1 cycle/week
+- Usable video rate ≥ 80%
 
 ## Inputs
-- Son VIDEO_QUALITY_AUDIT raporu/raporları (`outputs/`)
-- MEMORY.md > "Açık İyileştirme Talepleri" (mükerrer talep açmamak için)
+- The latest VIDEO_QUALITY_AUDIT report(s) (`outputs/`)
+- MEMORY.md > "Açık İyileştirme Talepleri" (Open Improvement Requests) (to avoid opening duplicate requests)
 
 ## Process
-1. Audit raporlarından eşik altı (< 7) ve **tekrarlayan** (en az 2 videoda görülen) sorunları çıkar
-2. Her sorun için, mümkünse workflow tarafında hangi node/adımın etkili olabileceğini tahmin et (örn: "altyazı zamanlaması kayıyor → caption generation node'unun timing parametresi", "ses çok kısık → audio normalization adımı eksik/yanlış konfigüre")
-   - Workflow'un iç yapısını bilmiyorsan node ismi tahmin etme; sorunu işlevsel olarak tarif et (n8n-workflow-agent kendi workflow'unu bilir)
-3. MEMORY.md > "Açık İyileştirme Talepleri" listesini kontrol et — aynı sorun zaten açık taleplerdeyse, yeni talep AÇMA; bunun yerine journal'a "hâlâ devam ediyor" notu düş
-4. Yeni/farklı sorunlar için `journal/entries/YYYY-MM-DD_HHMM.md` dosyasını TASK_INTAKE formatında oluştur:
+1. From the audit reports, extract problems that are below threshold (< 7) and **recurring** (seen in at least 2 videos)
+2. For each problem, if possible, estimate which node/step on the workflow side might be responsible (e.g. "subtitle timing drifts → timing parameter of the caption generation node", "audio too quiet → audio normalization step missing/misconfigured")
+   - If you do not know the workflow's internal structure, do not guess node names; describe the problem functionally (n8n-workflow-agent knows its own workflow)
+3. Check the MEMORY.md > "Açık İyileştirme Talepleri" (Open Improvement Requests) list — if the same problem is already among the open requests, do NOT open a new request; instead, add a "still ongoing" note to the journal
+4. For new/different problems, create the `journal/entries/YYYY-MM-DD_HHMM.md` file in TASK_INTAKE format:
    - **Agent:** n8n-workflow-agent
-   - **What:** Sorunun işlevsel tanımı + somut örnek (hangi video, hangi kriter, hangi skor)
-   - **Why:** Hangi KPI'yı etkiliyor (kullanılabilir video oranı / ortalama skor)
-   - **Priority:** Kaç videoyu etkilediğine göre High/Medium/Low
-   - **Expected Output:** Beklenen sonuç (örn: "altyazı-ses senkronu ±0.3sn içinde olmalı")
-5. Açılan talebi MEMORY.md > "Açık İyileştirme Talepleri"ne ekle (tarih + kısa özet + journal dosya adı)
+   - **What:** Functional description of the problem + a concrete example (which video, which criterion, which score)
+   - **Why:** Which KPI it affects (usable video rate / average score)
+   - **Priority:** High/Medium/Low depending on how many videos it affects
+   - **Expected Output:** The expected result (e.g. "subtitle-audio sync must be within ±0.3s")
+5. Add the opened request to MEMORY.md > "Açık İyileştirme Talepleri" (Open Improvement Requests) (date + short summary + journal file name)
 
 ## Outputs
-- `journal/entries/YYYY-MM-DD_HHMM.md` (Tags: `improvement-request`, `n8n-workflow-agent`, ilgili kriter adı)
-- MEMORY.md güncellemesi (açık talep listesi)
+- `journal/entries/YYYY-MM-DD_HHMM.md` (Tags: `improvement-request`, `n8n-workflow-agent`, the related criterion name)
+- MEMORY.md update (open request list)
 
 ## Quality Bar
-- Talep, n8n-workflow-agent'ın WORKFLOW_DESIGN/VALIDATE/DEPLOY akışına doğrudan girebilecek netlikte olmalı — "videolar kötü" gibi belirsiz talep yasak
-- Her talep en az 1 somut video örneğine referans verir
-- Mükerrer açık talep yok (önce MEMORY.md kontrol edilir)
+- The request must be clear enough to go directly into n8n-workflow-agent's WORKFLOW_DESIGN/VALIDATE/DEPLOY flow — vague requests like "the videos are bad" are forbidden
+- Every request references at least 1 concrete example video
+- No duplicate open requests (MEMORY.md is checked first)
 
 ## Tools
-- Yok (dosya yazımı)
+- None (file writing)
 
 ## Integration
-- Girdi: VIDEO_QUALITY_AUDIT çıktıları
-- Çıktı: n8n-workflow-agent journal'ı okuyarak ilgili talebi WORKFLOW_DESIGN skill'ine girdi olarak alır
-- Sonraki WEEKLY_QUALITY_REVIEW, talebin sonuçlanıp sonuçlanmadığını (skor değişimiyle) değerlendirir
+- Input: VIDEO_QUALITY_AUDIT outputs
+- Output: n8n-workflow-agent reads the journal and takes the relevant request as input to its WORKFLOW_DESIGN skill
+- The next WEEKLY_QUALITY_REVIEW evaluates whether the request was resolved (via score change)

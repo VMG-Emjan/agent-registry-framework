@@ -1,78 +1,78 @@
 # Skill: VERIFY_TIMING
 
 ## Purpose
-Üretilen videoyu ölçerek hedefi tutturup tutturmadığını kanıtlamak ve sonucun zayıf yanını dürüstçe raporlamak.
+Prove, by measuring the produced video, whether it hit the target, and report the weak side of the result honestly.
 
 ## Serves Goals
-- Teslim ölçülmüş olsun (doğrulama atlanmış teslim 0 — mutlak)
+- Delivery is measured (deliveries with verification skipped: 0 — absolute)
 
 ## Inputs
-- `RETIME_BUILD` çıktı videosu
-- Hedef toplam süre + hedef sahne sınırları
-- `TIME_BUDGET` onaylı tablosu
+- `RETIME_BUILD` output video
+- Target total duration + target scene boundaries
+- The approved `TIME_BUDGET` table
 
 ## Process
 
-### 1. Süre ve kare
+### 1. Duration and frames
 ```bash
 ffprobe -v error -count_frames -select_streams v \
   -show_entries stream=nb_read_frames,r_frame_rate,width,height:format=duration \
   -of default=nw=1 "OUT.mp4"
 ```
-Kare sayısı bütçe toplamına eşit mi, süre hedeften ne kadar sapıyor — ikisini de yaz.
+Does the frame count equal the budget total, and how far does the duration deviate from the target — write both.
 
-### 2. Sınırları yeniden ölç
-Çıktıda scene-detect tekrar çalıştırılır (aynı kademeli eşikler):
+### 2. Re-measure the boundaries
+Scene-detect is run again on the output (same staged thresholds):
 ```bash
 ffmpeg -i "OUT.mp4" -filter:v "select='gt(scene,0.03)',showinfo" -f null - 2>&1 | grep -oE "pts_time:[0-9.]+" | tr '\n' ' '
 ```
-Ölçüleni hedefle yan yana koy:
+Put the measured values next to the targets:
 
-| sınır | ölçülen (s) | hedef (s) | sapma |
+| boundary | measured (s) | target (s) | deviation |
 |---|---|---|---|
 
-**Dissolve okuma notu:** detect, dissolve'un *başladığı* anda tetiklenir; sahne sınırı pencerenin **bittiği** yerdir. İkisini karıştırma — yoksa olmayan bir sapma raporlarsın.
+**Dissolve reading note:** detect fires at the moment the dissolve *starts*; the scene boundary is where the window **ends**. Do not confuse the two — otherwise you will report a deviation that does not exist.
 
-### 3. Gözle kontrol
-Çıktıdan contact sheet (`scripts/contact_sheet.py`) ve **oku**:
-- Geçişler bozulmamış mı
-- Hold beklenen yerde ve beklenen kareyi mi tutuyor
-- Hızlandırılan sahnelerde atlama/seam var mı
+### 3. Visual check
+Make a contact sheet from the output (`scripts/contact_sheet.py`) and **read it**:
+- Are the transitions intact
+- Is the hold in the expected place, holding the expected frame
+- Are there jumps/seams in the sped-up scenes
 
-### 4. Ses akışı
-Sessiz teslim istendiyse:
+### 4. Audio stream
+If silent delivery was requested:
 ```bash
 ffprobe -v error -select_streams a -show_entries stream=index -of csv=p=0 "OUT.mp4"
 ```
-Boş dönmeli.
+It must return empty.
 
-### 5. Zayıf yanı yaz
-Rapora zorunlu bölüm. En az şunlar taranır:
-- Uzun statik bölge var mı (kaç saniye, hangi sahnede, sebebi retime mi yoksa kaynakta zaten statik miydi)
-- Gözle fark edilir yavaşlama/hızlanma
-- Kaynakta karşılığı olmayıp doldurulan içerik
+### 5. Write the weak side
+A mandatory section in the report. At least the following are checked:
+- Is there a long static region (how many seconds, in which scene, is the cause the retime or was it already static in the source)
+- Visibly noticeable slowdown/speedup
+- Content that was filled in with no counterpart in the source
 
-Zayıf yan bulunmadıysa **"zayıf yan görülmedi"** diye açıkça yazılır. Bölümün boş bırakılması eksik teslimdir.
+If no weak side was found, write explicitly **"zayıf yan görülmedi"** ("no weak side observed"). Leaving the section empty is an incomplete delivery.
 
-### 6. Rapor
+### 6. Report
 `outputs/YYYY-MM-DD_video-time-agent_<video>.md`:
-1. Çıktı yolu, kare sayısı, süre, hedef sapması
-2. Sahne sahne kaynak → çıktı → uygulanan işlem tablosu
-3. Ölçülen sınır vs hedef sapma tablosu
-4. Kullanılan / atılan kaynak kare sayısı
-5. Zayıf yan
-6. Devredilen kısım varsa hangi agenta
+1. Output path, frame count, duration, deviation from target
+2. Scene-by-scene source → output → applied operation table
+3. Measured boundary vs target deviation table
+4. Number of source frames used / discarded
+5. Weak side
+6. If a part was handed off, to which agent
 
 ## Outputs
-- Teslim raporu (`outputs/`)
+- Delivery report (`outputs/`)
 - Journal entry
-- Hedef tutmadıysa: sapma sayısı + escalation
+- If the target was not met: deviation number + escalation
 
 ## Quality Bar
-- Dört ölçüm de (süre/kare, sınırlar, contact sheet, ses) yapılmış
-- Süre sapması ≤1 kare, en büyük sınır sapması ≤2 kare — değilse escalate
-- Sapmalar yuvarlanmamış, sayıyla yazılı
-- Zayıf yan bölümü dolu
+- All four measurements (duration/frames, boundaries, contact sheet, audio) have been done
+- Duration deviation ≤1 frame, largest boundary deviation ≤2 frames — otherwise escalate
+- Deviations are not rounded, written as numbers
+- The weak side section is filled in
 
 ## Tools
 - `ffprobe -count_frames`
@@ -80,4 +80,4 @@ Zayıf yan bulunmadıysa **"zayıf yan görülmedi"** diye açıkça yazılır. 
 - `scripts/contact_sheet.py`
 
 ## Integration
-Akışın son adımı. Hedef tutmadıysa `TIME_BUDGET`'a geri dönülür; **iki denemede de tutmuyorsa** dur, sayıyı göster, insana devret (`HEARTBEAT.md` escalation).
+The last step of the flow. If the target was not met, go back to `TIME_BUDGET`; **if it still fails after two attempts**, stop, show the number, and hand off to a human (`HEARTBEAT.md` escalation).

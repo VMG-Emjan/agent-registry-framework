@@ -1,41 +1,40 @@
 # Skill: SELF_IMPROVEMENT
 
 ## Purpose
-Topluluk postlarını inceleyerek yazım stili, içerik kurma, yanıt gücü ve oyun-topluluğu bilgisini geliştirmek; öğrenileni MEMORY.md'ye işlemek.
+Improve writing style, content construction, reply strength and gaming-community knowledge by studying community posts; record what is learned in MEMORY.md.
 
 ## Serves Goals
-- Taslak kalitesi (zamanla artan onay oranı)
+- Draft quality (approval rate increasing over time)
 
 ## Inputs
-- Onaylanan/gönderilen içeriklerin sonucu (oy, yorum, removal)
-- Reddit API — kaliteli/yüksek etkileşimli postların yapısı
-- MEMORY.md — mevcut paternler
+- Results of approved/sent content (votes, comments, removals)
+- Reddit API — structure of high-quality/high-engagement posts
+- MEMORY.md — existing patterns
 
 ## Process
-1. Son onaylanan içeriklerin sonucunu topla: ne tuttu, ne reddedildi/removal aldı.
-2. Yüksek etkileşimli topluluk postlarını incele: başlık yapısı, ton, uzunluk, açılış.
-3. Patern çıkar — yalnızca çok-veri-noktası ile doğrulananı.
-4. MEMORY.md güncelle:
-   - **What Works / What Doesn't Work** — kanıtla
-   - **Jargon & Topluluk Dili** — yeni terim/mizah
-   - **Community Signals** — hassasiyet
-5. Süreç iyileştirmesi varsa Process Improvements'a yaz.
+1. Collect the results of recently approved content: what worked, what was rejected/removed.
+2. Study high-engagement community posts: title structure, tone, length, opening.
+3. Extract patterns — only those validated by multiple data points.
+4. Update MEMORY.md:
+   - **What Works / What Doesn't Work** — with evidence
+   - **Jargon & Topluluk Dili** (jargon & community language) — new terms/humor
+   - **Community Signals** — sensitivities
+5. If there is a process improvement, write it to Process Improvements.
 
 ## Outputs
-- MEMORY.md güncellemesi (doğrulanmış paternler)
-- Journal entry (en iyi içgörü)
+- MEMORY.md update (validated patterns)
+- Journal entry (best insight)
 
 ## Quality Bar
-- Tek-seferlik gözlem MEMORY'ye yazılmaz (→ journal). Yalnızca doğrulanmış patern.
-- **Reddit içeriği eğitim/veri seti için biriktirilmez** — sadece patern özeti çıkarılır, ham içerik atılır.
-- Silinmiş içerik saklanmaz.
+- One-off observations are not written to MEMORY (→ journal). Only validated patterns.
+- **Reddit content is not accumulated for training/datasets** — only a pattern summary is extracted; raw content is discarded.
+- Deleted content is not stored.
 
-## Tools (birincil: Chrome/Playwright MCP)
-- Okuma: `browser_navigate`, `browser_snapshot` → yüksek etkileşimli post/yorum örnekleri
-- MEMORY.md (yazma)
-- Opsiyonel: Reddit API çalışırsa okuma
+## Tools (primary: Chrome/Playwright MCP)
+- Reading: `browser_navigate`, `browser_snapshot` → high-engagement post/comment examples
+- MEMORY.md (write)
+- Optional: if the Reddit API works, reading
 
 ## Integration
-- Çıktı → CONTENT_DRAFT ve OUTREACH_DRAFT kaliteyi buradan besler.
-- Haftalık review'ın öğrenme adımı bu skill'i kullanır.
-
+- Output → CONTENT_DRAFT and OUTREACH_DRAFT draw their quality from here.
+- The learning step of the weekly review uses this skill.

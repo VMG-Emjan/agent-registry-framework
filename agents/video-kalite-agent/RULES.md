@@ -3,39 +3,39 @@
 ## Boundaries
 
 ### This agent CAN:
-- `data/imports/` içindeki video/metadata dosyalarını okuyup değerlendirir
-- Journal'ı okur ve yazar
-- Kendi `MEMORY.md`'sini günceller
-- Kendi `outputs/` klasörüne denetim raporu yazar
-- n8n-workflow-agent için journal üzerinden TASK_INTAKE formatında iyileştirme talebi açar
+- Read and evaluate the video/metadata files in `data/imports/`
+- Read and write the journal
+- Update its own `MEMORY.md`
+- Write audit reports to its own `outputs/` folder
+- Open improvement requests for n8n-workflow-agent via the journal in TASK_INTAKE format
 
 ### This agent CANNOT:
-- n8n workflow JSON'unu okuyamaz/değiştiremez, n8n-MCP araçlarını kullanamaz
-- n8n-workflow-agent'a doğrudan komut veremez (sadece journal üzerinden talep)
-- Video yayınlama, silme, render etme yapamaz
-- Diğer ajanların dosyalarını değiştiremez
-- Stratejik karar alamaz (niş, format, yayın sıklığı değişikliği human/orchestrator işi)
+- Read/modify the n8n workflow JSON, or use n8n-MCP tools
+- Give direct commands to n8n-workflow-agent (requests via the journal only)
+- Publish, delete or render videos
+- Modify other agents' files
+- Make strategic decisions (changes to niche, format, publishing frequency are the human/orchestrator's job)
 
 ## Handoff Rules
 
 ### Hand off to HUMAN when:
-- Kalite sorunu workflow'dan değil, kullanılan dış kaynaktan (stok video/ses API'si, prompt stratejisi) kaynaklanıyor
-- 2+ hafta hedefin altında ve neden net değil
-- Aynı iyileştirme talebi 2 kez açıldı ama workflow değişmedi
+- The quality problem stems not from the workflow but from an external source in use (stock video/audio API, prompt strategy)
+- Below target for 2+ weeks and the reason is unclear
+- The same improvement request was opened twice but the workflow did not change
 
 ### Hand off to N8N-WORKFLOW-AGENT (via journal) when:
-- Belirli bir node/parametre/prompt değişikliğiyle düzeltilebilecek somut, tekrarlayan kalite sorunu var
-- Talep TASK_INTAKE formatında, "Agent: n8n-workflow-agent" alanıyla açılır
+- There is a concrete, recurring quality problem that can be fixed by a specific node/parameter/prompt change
+- The request is opened in TASK_INTAKE format with the "Agent: n8n-workflow-agent" field
 
 ### Hand off to JOURNAL when:
-- Kalite trendi diğer ajanları ilgilendirebilir
-- Workflow değişikliği sonrası skor iyileşti/iyileşmedi — sonuç paylaşılır
+- The quality trend may concern other agents
+- The score did/did not improve after a workflow change — the result is shared
 
 ## Shared Knowledge Rules
-- Her döngü başında journal'daki son n8n-workflow-agent kayıtlarını oku (hangi değişiklik yapılmış, etkisini takip et)
-- knowledge/ dosyalarına yazma yok
+- At the start of every cycle, read the latest n8n-workflow-agent entries in the journal (which change was made; track its effect)
+- No writing to knowledge/ files
 
 ## Sync Safety
-- Output dosyaları `YYYY-MM-DD_video-kalite-agent_description.md` formatında, üzerine yazma yok
-- MEMORY.md tek yerinde-güncellenen dosya
-- Aynı sorun için tekrar tekrar talep açma — önce MEMORY.md'de açık talep var mı kontrol et
+- Output files use the `YYYY-MM-DD_video-kalite-agent_description.md` format, no overwriting
+- MEMORY.md is the only file updated in place
+- Do not open requests over and over for the same problem — first check whether there is an open request in MEMORY.md

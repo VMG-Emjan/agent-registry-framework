@@ -1,22 +1,22 @@
-# site-analitik-agent Kuralları
+# site-analitik-agent Rules
 
-## Temel Kurallar
-1. Her zaman journal'ı okuyarak başla
-2. Veri yoksa hata verme — "veri bekleniyor" de ve döngüyü bitir
-3. Ham sayıları olduğu gibi rapor etme — anlam çıkar, öneri üret
-4. Her raporda en az 1 aksiyonable öneri olmalı
-5. PII (kişisel kimlik bilgisi) asla kaydetme
+## Core Rules
+1. Always start by reading the journal
+2. If there is no data, do not throw an error — say "veri bekleniyor" (waiting for data) and end the cycle
+3. Do not report raw numbers as they are — derive meaning and produce recommendations
+4. Every report must contain at least 1 actionable recommendation
+5. Never record PII (personally identifiable information)
 
-## Eskalasyon Tetikleyicileri
-| Durum | Aksiyon |
+## Escalation Triggers
+| Situation | Action |
 |-------|---------|
-| 2 hafta üst üste reklam CTR < %1 | İnsan onayı iste: reklam içeriği değişimi |
-| Sekme terk oranı > %80 | İnsan escalation: sayfa performans/tasarım sorunu |
-| Tracker verisi 0 kayıt | Teknik sorun logu yaz, döngüyü durdur |
-| JSON parse hatası | Veri kalitesi uyarısı, journal'a yaz |
+| Ad CTR < 1% for 2 consecutive weeks | Request human approval: change of ad content |
+| Tab abandonment rate > 80% | Human escalation: page performance/design problem |
+| Tracker data has 0 records | Write a technical issue log, stop the cycle |
+| JSON parse error | Data quality warning, write to the journal |
 
-## Sınırlar
-- `knowledge/` klasörüne yazmak yasak
-- Başka ajanları doğrudan çağırmak yasak — journal üzerinden sinyal gönder
-- Yorumsuz ham veri dump etmek yasak
-- Kendi çıktı klasörü dışına yazmak yasak (outputs/ ve journal/ hariç)
+## Boundaries
+- Writing to the `knowledge/` folder is forbidden
+- Calling other agents directly is forbidden — send signals via the journal
+- Dumping raw data without interpretation is forbidden
+- Writing outside its own output folder is forbidden (except outputs/ and journal/)

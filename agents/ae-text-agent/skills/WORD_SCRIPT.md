@@ -1,60 +1,60 @@
 # Skill: WORD_SCRIPT
 
 ## Purpose
-ASR kelime zamanlarını, ekranda gösterilebilir doğru metne çevirmek: yanlış duymaları
-düzeltmek, onset'leri sabitlemek, Türkçe büyük harfe geçirmek, cümleyi bozmadan
-≤3 kelimelik gruplara bölmek.
+Turn ASR word timings into correct text that can be shown on screen: fix mishearings,
+pin onsets, convert to Turkish uppercase, and split into groups of
+≤3 words without breaking the sentence.
 
 ## Serves Goals
-- Yazı okunur kalsın
-- (dolaylı) Script tek seferde kurulsun — geçersiz gruplama generator'ı durdurur
+- Text must stay readable
+- (indirectly) Script must build in one pass — invalid grouping stops the generator
 
 ## Inputs
 - `*_transcript.json` → `word_timestamps` (Whisper)
-- `TimeTable.md` — satır metni, **onset düzeltmeleri**, ASR sapma notları
-- Senaryo metni (varsa) — yanlış duymaların doğrusu
-- CLOCK_ALIGN'dan gelen offset
+- `TimeTable.md` — line text, **onset corrections**, ASR deviation notes
+- Script text (if any) — the correct version of mishearings
+- Offset from CLOCK_ALIGN
 
 ## Process
-1. Kelime listesini çıkar, her zamana offset'i ekle → **video saati**.
-2. TimeTable notlarındaki onset düzeltmelerini uygula. Kelimenin **başlangıcı**
-   TimeTable'dan, **bitişi** ASR'den kalır.
-3. ASR hatalarını üç sınıfa ayır ve düzelt:
-   | sınıf | örnek | işlem |
+1. Extract the word list and add the offset to every timing → **video clock**.
+2. Apply the onset corrections from the TimeTable notes. A word's **start** comes
+   from the TimeTable, its **end** stays from the ASR.
+3. Sort ASR errors into three classes and fix them:
+   | class | example | action |
    |---|---|---|
-   | yanlış duyma | `an çepli` → `UNSHAPED'İ`, `still` → `STİL` | metni düzelt, zamanı koru |
-   | kelime bölme | `asla`+`satları` → `STATLAR`, `arena`+`'ya` → `ARENAYA` | slotları birleştir |
-   | erken onset | `Usta` ASR 0.02 / gerçek 0.42 | TimeTable onset'i |
-   TimeTable'ın "Sapmalar" notu bu düzeltmeleri genelde zaten listeler — önce oraya bak.
-4. Türkçe büyük harfe çevir. **`.upper()` kullanma** — `i → İ`, `ı → I` elle.
-5. Grupla: ekranda en fazla 3 kelime. Grupları **elle** ver, cümle/öbek sınırında böl.
-   Otomatik sayaç `TEK LİMİTİ / İSE HAYAL` gibi anlamı kesen okumalar üretiyor.
-6. `captions.json`'a `words` ve `groups` olarak yaz.
-   Texture/glow presetinde her `words[]` kaydının kesin `start/end` zamanı zorunludur;
-   aktif kelime parlaması bu saatleri doğrudan kullanır.
-7. Kullanıcı AE'de ses önü/arkası hissine göre layer sınırlarını ince ayarladıysa
-   ham `words` saatlerini değiştirme. Önce insanın gruplamasını `groups` ile eşle,
-   sonra kesin `inPoint/outPoint` farklarını 1 tabanlı `chunkOverrides` içine yaz.
+   | mishearing | `an çepli` → `UNSHAPED'İ`, `still` → `STİL` | fix the text, keep the timing |
+   | word split | `asla`+`satları` → `STATLAR`, `arena`+`'ya` → `ARENAYA` | merge the slots |
+   | early onset | `Usta` ASR 0.02 / real 0.42 | TimeTable onset |
+   The TimeTable's "Sapmalar" (deviations) note usually already lists these corrections — look there first.
+4. Convert to Turkish uppercase. **Do not use `.upper()`** — `i → İ`, `ı → I` by hand.
+5. Group: at most 3 words on screen. Give the groups **by hand**, splitting at sentence/phrase boundaries.
+   The automatic counter produces meaning-breaking readings like `TEK LİMİTİ / İSE HAYAL`.
+6. Write to `captions.json` as `words` and `groups`.
+   In the texture/glow preset, an exact `start/end` time is mandatory for every `words[]` entry;
+   the active-word glow uses these timings directly.
+7. If the user fine-tuned layer boundaries in AE by feel for the audio lead-in/tail,
+   do not change the raw `words` timings. First match the human's grouping with `groups`,
+   then write the exact `inPoint/outPoint` differences into the 1-based `chunkOverrides`.
 
 ## Outputs
-- `captions.json` içindeki `words` (video saatinde, CAPS) ve `groups` blokları
-- Rapora: yapılan ASR düzeltmelerinin tek tek listesi
+- The `words` (in video clock, CAPS) and `groups` blocks in `captions.json`
+- To the report: a one-by-one list of the ASR corrections made
 
 ## Quality Bar
-- Her grup ≤3 kelime (generator zorluyor).
-- Hiçbir grup iki zone'a yayılmıyor.
-- Her kelime tam bir kez gruplanmış (generator eksik/mükerrer indeksi isimle raporlar).
-- Grup sınırları cümle/öbek sınırı — sayaç sınırı değil.
-- Türkçe CAPS doğru: `İLK`, `BAŞLADIK`, `MANTIK`, `ÇIKIYORSUN`.
-- Ekrandaki metin ile duyulan ses **aynı kelime** (ASR'nin yanlış duyduğu değil).
-- İnsan timing referansı varsa tek global offset uygulanmamış; her fark ilgili
-  caption'ın `chunkOverrides` kaydında tutulmuş.
-- Texture/glow presetinde bütün görünür kelimeler `words[]` ile birebir eşleşiyor;
-  highlight için tahmini/eşit bölünmüş zaman üretilmiyor.
+- Every group is ≤3 words (enforced by the generator).
+- No group spans two zones.
+- Every word is grouped exactly once (the generator reports missing/duplicate indices by name).
+- Group boundaries are sentence/phrase boundaries — not counter boundaries.
+- Turkish CAPS are correct: `İLK`, `BAŞLADIK`, `MANTIK`, `ÇIKIYORSUN`.
+- The text on screen and the audio heard are **the same word** (not what the ASR misheard).
+- If there is a human timing reference, no single global offset was applied; each difference is kept
+  in the `chunkOverrides` entry of the relevant caption.
+- In the texture/glow preset, all visible words match `words[]` one to one;
+  no estimated/evenly split timings are produced for the highlight.
 
 ## Tools
-- `.claude/skills/ae-text-caption/scripts/gen_captions.py` — gruplama doğrulaması burada
+- `.claude/skills/ae-text-caption/scripts/gen_captions.py` — grouping validation happens here
 
 ## Integration
-CLOCK_ALIGN'dan offset alır. ZONE_MAP ile birlikte `captions.json`'ı tamamlar.
-Grup sınırları ZONE_MAP'in zone pencereleriyle uyumlu olmalı — aksi halde generator durur.
+Takes the offset from CLOCK_ALIGN. Completes `captions.json` together with ZONE_MAP.
+Group boundaries must be compatible with ZONE_MAP's zone windows — otherwise the generator stops.

@@ -1,35 +1,34 @@
 # Skill — MOTION_QUALITY
 
-## Amaç
+## Purpose
 
-Animasyonu mekanik keyframe dizisi olmaktan çıkarıp okunabilir, kontrollü ve referansla tutarlı bir hareket sistemine dönüştürmek.
+Turn the animation from a mechanical keyframe sequence into a readable, controlled motion system consistent with the reference.
 
-## İlkeler
+## Principles
 
-- Her hareketin tek bir amacı ve okunabilir başlangıç/yerleşme anı olsun.
-- Hız değil olay karesi konuşulur: ilk görünür, tepe, overshoot, settle, hold ve çıkış.
-- `spring()` veya easing parametreleri adlandırılmış motion token'larından gelir; bileşen içine rastgele sabit saçılmaz.
-- İkon/öğe girişleri görsel hiyerarşiye göre stagger edilir. Referans aynı anda giriş gösteriyorsa zorla stagger eklenmez.
-- Transform origin gerçek hareket kaynağına bağlanır; düşünce balonu kuyruğundan, halka merkezden doğar.
-- Pixel-art assetlerde `imageRendering: pixelated`, tam piksel yerleşimi ve integer boyutlar korunur.
-- `Math.random()`/`Date.now()` kullanılmaz. Gerekiyorsa görev manifestindeki seed ile deterministik PRNG kullanılır.
-- Blur, glow ve gölge alfa kenarında halo üretmeyecek kadar sınırlı tutulur; siyah ve beyaz fonda kontrol edilir.
-- 60 FPS için 1–2 karelik istemsiz titreşim, sub-pixel shimmer ve son kare sıçraması kabul edilmez.
+- Every motion should have a single purpose and a readable start/settle moment.
+- Talk in event frames, not speed: first visible, peak, overshoot, settle, hold and exit.
+- `spring()` or easing parameters come from named motion tokens; random constants are not scattered inside components.
+- Icon/element entrances are staggered according to visual hierarchy. If the reference shows simultaneous entrance, stagger is not forced in.
+- The transform origin is tied to the real source of motion; a thought bubble grows from its tail, a ring from its center.
+- For pixel-art assets, `imageRendering: pixelated`, whole-pixel placement and integer sizes are preserved.
+- `Math.random()`/`Date.now()` are not used. If needed, a deterministic PRNG with the seed from the task manifest is used.
+- Blur, glow and shadow are kept limited enough not to produce a halo on the alpha edge; checked on black and white backgrounds.
+- At 60 FPS, unintended 1–2 frame jitter, sub-pixel shimmer and last-frame jumps are not accepted.
 
-## Motion token çıktısı
+## Motion token output
 
-Her kompozisyonda en az şu alanlar manifestte bulunur:
+In every composition, at least the following fields are present in the manifest:
 
 - `enterStartFrame`
 - `firstVisibleFrame`
 - `settleFrame`
-- `exitStartFrame` veya `null`
-- `spring`/`easing` parametreleri
+- `exitStartFrame` or `null`
+- `spring`/`easing` parameters
 - `staggerFrames`
 - `transformOrigin`
-- loop varsa seam testi
+- seam test, if there is a loop
 
-## Kontrol
+## Check
 
-Kilit kareleri render et, ardışık kare farkını ve alfa bbox hareketini incele. Sayısal gate geçse bile okunabilirlik/estetik için insan incelemesi gerekir.
-
+Render the key frames, review the consecutive-frame difference and the alpha bbox movement. Even if the numeric gate passes, human review is required for readability/aesthetics.

@@ -1,42 +1,41 @@
 # Skill: TREND_SCAN
 
 ## Purpose
-Hedef subreddit'lerde güncel trendleri, tartışılan konuları, yorum dilini ve topluluk hassasiyetlerini taramak — içerik fikirlerini bağlama oturtmak için.
+Scan target subreddits for current trends, discussed topics, comment language and community sensitivities — to ground content ideas in context.
 
 ## Serves Goals
-- Subreddit hazırlığı (güncel ton/jargon)
-- Taslak kalitesi (bağlama uygun fikir)
+- Subreddit readiness (current tone/jargon)
+- Draft quality (context-appropriate ideas)
 
 ## Inputs
-- MEMORY.md → Subreddit Profilleri (COMMUNITY_RESEARCH çıktısı)
-- Reddit API — hot/top/rising postlar, yorumlar
-- Hedef oyun bağlamı
+- MEMORY.md → Subreddit Profilleri (subreddit profiles; COMMUNITY_RESEARCH output)
+- Reddit API — hot/top/rising posts, comments
+- Target game context
 
 ## Process
-1. Her hedef subreddit için son hot/rising postları oku.
-2. Tekrar eden temaları çıkar: güncel tartışma, şikayet, mizah, in-joke, jargon.
-3. Topluluk hassasiyetlerini işaretle (tartışmalı konu, hayal kırıklığı, beklenti).
-4. En çok etkileşim alan başlık yapılarını örnekle.
-5. İçerik fırsatlarını belirle: hangi gerçek soru/tartışma topluluğa değer katar.
-6. Jargon ve dili MEMORY.md'ye ekle.
+1. For each target subreddit, read the recent hot/rising posts.
+2. Extract recurring themes: current discussions, complaints, humor, in-jokes, jargon.
+3. Flag community sensitivities (controversial topics, disappointment, expectations).
+4. Sample the title structures that get the most engagement.
+5. Identify content opportunities: which genuine question/discussion would add value to the community.
+6. Add jargon and language to MEMORY.md.
 
 ## Outputs
-- `outputs/YYYY-MM-DD_reddit-gaming-agent_trends_[sub].md` — trend özeti + içerik fırsatları (aksiyon odaklı, kısa)
-- MEMORY.md → Jargon & Topluluk Dili + Community Signals
-- Journal entry (önemli trend/hassasiyet)
+- `outputs/YYYY-MM-DD_reddit-gaming-agent_trends_[sub].md` — trend summary + content opportunities (action-oriented, short)
+- MEMORY.md → Jargon & Topluluk Dili (jargon & community language) + Community Signals
+- Journal entry (important trend/sensitivity)
 
 ## Quality Bar
-- Trendler kaynağa bağlı (post linki/zaman). Uydurma trend yok.
-- Hassasiyetler işaretli — topluluğun sevmediği konuya körlemesine girilmez.
-- Silinmiş içerik trend olarak sayılmaz/saklanmaz.
+- Trends are tied to a source (post link/time). No made-up trends.
+- Sensitivities are flagged — do not blindly wade into a topic the community dislikes.
+- Deleted content is not counted or stored as a trend.
 
-## Tools (birincil: Chrome/Playwright MCP)
+## Tools (primary: Chrome/Playwright MCP)
 - `browser_navigate` → `/r/[sub]/hot`, `/top/?t=week`, `/rising`
-- `browser_snapshot` / `browser_evaluate` → başlık, oy, yorum sayısı, thread metni oku
-- Yavaş kullanıcı hızı: scroll + bekle
-- Opsiyonel: Reddit API çalışırsa aynı endpointler
+- `browser_snapshot` / `browser_evaluate` → read title, votes, comment count, thread text
+- Slow user pace: scroll + wait
+- Optional: if the Reddit API works, the same endpoints
 
 ## Integration
-- Çıktı → CONTENT_DRAFT fikir kaynağı.
-- Söyleşi fırsatı (ör. aktif mod yapımcısı) → OUTREACH_DRAFT.
-
+- Output → idea source for CONTENT_DRAFT.
+- Interview opportunity (e.g. an active modder) → OUTREACH_DRAFT.

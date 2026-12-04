@@ -1,42 +1,42 @@
 # Skill: SOURCE_CC0
 
 ## Purpose
-Hazır ücretsiz asset'i güvenle temin et — Creator Store + CC0 kütüphaneleri (Poly Haven, ambientCG, Kenney). Sıfır compute; zorunlu script + lisans denetimi.
+Safely source ready-made free assets — Creator Store + CC0 libraries (Poly Haven, ambientCG, Kenney). Zero compute; mandatory script + license check.
 
 ## Serves Goals
-- Talep karşılama
-- Lisans/güvenlik
+- Request fulfillment
+- License/security
 
 ## Inputs
-- `route.md` (SOURCE_CC0 seçilmiş)
-- `brief.md` — asset tipi, stil, boyut, lisans beklentisi
+- `route.md` (SOURCE_CC0 selected)
+- `brief.md` — asset type, style, size, license expectation
 
 ## Process
 
-### A. Creator Store (Roblox içi)
-1. `search_asset` — fiyat=Free, tür/etiket filtresi; Roblox/verified creator öncelik.
-2. `insert_asset` ile **karantinaya** ekle (`Workspace/QuarantineAssets/`), production'a değil.
-3. **Güvenlik taraması (zorunlu):** tüm `Script`/`LocalScript`/`ModuleScript`/`RemoteEvent`/`RemoteFunction` + olağandışı servis referansı tara. Şüpheliyi çalıştırmadan raporla/devre dışı bırak.
-4. Triangle/texture/collision/instance say.
-5. Kaynak asset ID + üretici + tarih → manifest.
+### A. Creator Store (inside Roblox)
+1. `search_asset` — price=Free, type/tag filter; Roblox/verified creator first.
+2. Add **to quarantine** with `insert_asset` (`Workspace/QuarantineAssets/`), not to production.
+3. **Security scan (mandatory):** scan all `Script`/`LocalScript`/`ModuleScript`/`RemoteEvent`/`RemoteFunction` + unusual service references. Report/disable anything suspicious without running it.
+4. Count triangles/textures/collision/instances.
+5. Source asset ID + creator + date → manifest.
 
-### B. CC0 kütüphaneleri (dış)
-- **Poly Haven** — 3D + PBR + HDRI, CC0. API özel User-Agent + kaynak gösterme ister; şart tarih/sürümünü manifeste yaz.
+### B. CC0 libraries (external)
+- **Poly Haven** — 3D + PBR + HDRI, CC0. The API requires a custom User-Agent + crediting the source; write the terms date/version to the manifest.
   `curl.exe -H "User-Agent: RobloxAssetAgent/1.0" https://api.polyhaven.com/assets`
-- **ambientCG** — CC0 PBR (color+normal+rough+displacement+AO), atıf gerekmez. Geniş materyal.
-- **Kenney** — CC0 2D/UI/ikon/sprite/basit 3D/ses; ücretsiz ayrı asset sayfalarını hedefle (All-in-1 ücretli).
-- **OpenGameArt vb.** — yalnız CC0 veya açık kabul edilen lisans; CC-BY ise `CREDITS.md` (ad+üretici+URL+lisans+değişiklik). GPL/CC-BY-SA/NC → insana sor.
+- **ambientCG** — CC0 PBR (color+normal+rough+displacement+AO), no attribution required. Wide range of materials.
+- **Kenney** — CC0 2D/UI/icons/sprites/simple 3D/sound; target the free individual asset pages (All-in-1 is paid).
+- **OpenGameArt etc.** — only CC0 or an explicitly accepted license; if CC-BY, `CREDITS.md` (name+creator+URL+license+changes). GPL/CC-BY-SA/NC → ask the human.
 
 ## Outputs
-- Karantina asset (Studio) veya indirilmiş dosya + manifest
-- `CREDITS.md` (CC-BY kullanıldıysa)
+- Quarantined asset (Studio) or downloaded file + manifest
+- `CREDITS.md` (if CC-BY was used)
 
 ## Quality Bar
-Hiçbir asset script + lisans taraması yapılmadan ilerlemez. CC0 dışı lisans insan onayı olmadan "uygun" varsayılmaz. Kaynak/lisans manifeste yazılı.
+No asset proceeds without a script + license scan. A license other than CC0 is not assumed "suitable" without human approval. Source/license written in the manifest.
 
 ## Tools
 - Roblox_Studio MCP `search_asset`, `insert_asset`, `inspect_instance`, `script_grep`, `script_search`.
 - `curl` / WebFetch (Poly Haven/ambientCG/Kenney).
 
 ## Integration
-Çıktı → VALIDATE_QA. Lisans denetimi burada başlar, QA'da manifeste kilitlenir.
+Output → VALIDATE_QA. The license check starts here and is locked into the manifest in QA.
