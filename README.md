@@ -1,167 +1,168 @@
-# AI Agent Sistemi - Sifirdan Kur
+# AI Agent System - Build It From Scratch
 
-Markdown dosyalariyla calisan, local-first bir multi-agent sistemi.
-Tek ihtiyacin: **VSCode + Claude Code**.
+A local-first multi-agent system that runs on Markdown files.
+All you need: **VSCode + Claude Code**.
 
-## Ne Bu?
+## What Is This?
 
-Her biri tek bir ise odaklanan, olculebilir hedefleri olan, zamanlanmis dongulerde calisan AI agentlari.
-Kod yok. Veritabani yok. Her sey markdown.
+AI agents that each focus on a single job, have measurable goals and run in scheduled cycles.
+No code. No database. Everything is Markdown.
 
 ```
-Sen (insan) --> Orchestrator --> Agentlar --> Ciktilar
+You (human) --> Orchestrator --> Agents --> Outputs
                                     |
                                     v
-                              Journal (paylasilan hafiza)
+                              Journal (shared memory)
                                     ^
                                     |
-                              Tum agentlar okur
+                              All agents read it
 ```
 
-## Hizli Baslangic (5 dakika)
+## Quick Start (5 minutes)
 
-### 1. Klasoru kopyala
+### 1. Copy the folder
 ```bash
-git clone <bu-repo> my-agents
+git clone <this-repo> my-agents
 cd my-agents
 code .
 ```
 
-### 2. Claude Code'u ac
-VSCode'da `Cmd+Shift+P` → "Claude Code" → Enter.
+### 2. Open Claude Code
+In VSCode, `Cmd+Shift+P` → "Claude Code" → Enter.
 
-### 3. Ilk agentini olustur
-Claude Code'a de ki:
+### 3. Create your first agent
+Tell Claude Code:
 ```
-"agents/standard-agent klasorunu kopyalayip agents/[agent-adim] olarak yeni bir agent olustur.
-Misyonum: [tek cumlede ne yapmali].
-KPI'larim: [2-3 olculebilir hedef]."
-```
-
-### 4. Heartbeat tanimla
-```
-"Bu agentin HEARTBEAT.md dosyasini doldur.
-Gunluk/haftalik calissin, her dongude [ne yapmali]."
+"Copy the agents/standard-agent folder and create a new agent as agents/[my-agent-name].
+My mission: [what it should do, in one sentence].
+My KPIs: [2-3 measurable goals]."
 ```
 
-### 5. Skill ekle
+### 4. Define the heartbeat
 ```
-"Bu agent icin bir [skill-adi] skill'i olustur.
-Amaci: [ne yapmali]. Girdisi: [ne okuyacak]. Ciktisi: [ne uretecek]."
+"Fill in this agent's HEARTBEAT.md file.
+It should run daily/weekly, and in each cycle [what it should do]."
 ```
 
-Bitti. Artik agentin var.
+### 5. Add a skill
+```
+"Create a [skill-name] skill for this agent.
+Purpose: [what it should do]. Input: [what it will read]. Output: [what it will produce]."
+```
+
+Done. You now have an agent.
 
 ---
 
-## Mimarinin 4 Sutunu
+## The 4 Pillars of the Architecture
 
-### 1. Belirli Hedefler
-Her agentin olculebilir KPI'lari var. "Icerik uret" degil — "haftalik 3 post, engagement rate >5%".
+### 1. Specific Goals
+Every agent has measurable KPIs. Not "produce content" — "3 posts per week, engagement rate >5%".
 
-### 2. Odakli Skill'ler
-Her skill bir hedefe hizmet eder. Hedefe hizmet etmeyen skill silinir.
+### 2. Focused Skills
+Every skill serves a goal. A skill that does not serve a goal is deleted.
 
-### 3. Heartbeat (Zamanlanmis Dongu)
-Agentlar sadece istendiginde degil, zamanlanmis dongulerde calisir. Her dongu: oku → degerlendir → uret → logla.
+### 3. Heartbeat (Scheduled Cycle)
+Agents do not run only when asked; they run in scheduled cycles. Each cycle: read → assess → produce → log.
 
-### 4. Paylasilan Hafiza (Journal)
-Agentlar birbirleriyle dogrudan konusmaz. Journal'a yazar, journal'dan okur. Bu paylasilan hafiza katmani.
+### 4. Shared Memory (Journal)
+Agents do not talk to each other directly. They write to the journal and read from the journal. This is the shared memory layer.
 
 ---
 
-## Klasor Yapisi
+## Folder Structure
 
 ```
 my-agents/
-├── CLAUDE.md              ← Claude Code'un okudugu ana dosya
-├── CONVENTIONS.md         ← Isimlendirme ve yapi kurallari
-├── AGENT_REGISTRY.md      ← Tum agentlarin listesi
-├── NEW_AGENT_BOOTSTRAP.md ← Yeni agent olusturma rehberi
+├── CLAUDE.md              ← Main file that Claude Code reads
+├── CONVENTIONS.md         ← Naming and structure rules
+├── AGENT_REGISTRY.md      ← List of all agents
+├── NEW_AGENT_BOOTSTRAP.md ← Guide to creating a new agent
 │
-├── agents/                ← Her agent kendi klasorunde
-│   └── standard-agent/    ← Sablondan kopyala
-│       ├── AGENT.md       ← Misyon, hedefler, KPI'lar
-│       ├── HEARTBEAT.md   ← Dongu zamanlama ve adimlar
-│       ├── MEMORY.md      ← Agent'in kendi ogrenimleri
-│       ├── RULES.md       ← Sinirlar ve devir kurallari
-│       ├── skills/        ← Her skill ayri dosya
-│       ├── data/imports/  ← Insan'in biraktigi veri
-│       ├── outputs/       ← Agent ciktilari
-│       └── scripts/       ← Otomasyon script'leri
+├── agents/                ← Each agent in its own folder
+│   └── standard-agent/    ← Copy from the template
+│       ├── AGENT.md       ← Mission, goals, KPIs
+│       ├── HEARTBEAT.md   ← Cycle schedule and steps
+│       ├── MEMORY.md      ← The agent's own learnings
+│       ├── RULES.md       ← Boundaries and hand-off rules
+│       ├── skills/        ← Each skill in a separate file
+│       ├── data/imports/  ← Data dropped in by the human
+│       ├── outputs/       ← Agent outputs
+│       └── scripts/       ← Automation scripts
 │
-├── knowledge/             ← Statik referans (marka, strateji, hedef kitle)
-├── journal/               ← Yasayan hafiza (olaylar, kararlar)
-├── templates/             ← Yeniden kullanilabilir formatlar
-├── orchestrator/          ← Koordinasyon katmani
-├── outputs/               ← Tarihli ciktilar
+├── knowledge/             ← Static reference (brand, strategy, target audience)
+├── journal/               ← Living memory (events, decisions)
+├── templates/             ← Reusable formats
+├── orchestrator/          ← Coordination layer
+├── outputs/               ← Dated outputs
 │
-└── examples/              ← Ornek agent (podcast-agent)
+└── examples/              ← Example agent (podcast-agent)
 ```
 
 ---
 
-## Agent Nasil Calisir?
+## How Does an Agent Work?
 
 ```
-Her Dongu (gunluk/haftalik):
-┌──────────────────────────┐
-│  1. CONTEXT OKU           │
-│     - journal/ kontrol et │
-│     - knowledge/ oku      │
-│     - MEMORY.md oku       │
-├──────────────────────────┤
-│  2. DURUM DEGERLENDIR     │
-│     - En degerli aksiyon? │
-│     - Hangi skill calissin│
-├──────────────────────────┤
-│  3. SKILL CALISTIR        │
-│     - Girdi → Islem → Cikti│
-├──────────────────────────┤
-│  4. LOGLA                 │
-│     - journal/ yaz        │
-│     - MEMORY.md guncelle  │
-│     - outputs/ kaydet     │
-└──────────────────────────┘
+Each Cycle (daily/weekly):
+┌───────────────────────────┐
+│  1. READ CONTEXT          │
+│     - check journal/      │
+│     - read knowledge/     │
+│     - read MEMORY.md      │
+├───────────────────────────┤
+│  2. ASSESS SITUATION      │
+│     - Most valuable action│
+│     - Which skill to run  │
+├───────────────────────────┤
+│  3. RUN SKILL             │
+│     - Input → Process →   │
+│       Output              │
+├───────────────────────────┤
+│  4. LOG                   │
+│     - write to journal/   │
+│     - update MEMORY.md    │
+│     - save to outputs/    │
+└───────────────────────────┘
 ```
 
 ---
 
-## Ornek Agent: Podcast Agent
+## Example Agent: Podcast Agent
 
-`examples/podcast-agent/` klasorunde tamamlanmis bir ornek var.
-Inceleyerek kendi agentini nasil olusturacagini gorebilirsin.
+There is a completed example in the `examples/podcast-agent/` folder.
+Study it to see how to create your own agent.
 
 ---
 
-## Neden Bu Yapi?
+## Why This Structure?
 
-| Avantaj | Aciklama |
+| Advantage | Description |
 |---------|----------|
-| Kopyalanabilir | YouTube agenti → TikTok agentine kucuk degisikliklerle |
-| Anlasilabilir | Az dosya, net amac |
-| Olculebilir | KPI'lara karsi pass/fail |
-| Otonom | Heartbeat ile zamanlanmis donguler |
-| Paylasimli hafiza | Journal uzerinden agentlar arasi bilgi akisi |
-| Sifir bagimlillik | Markdown + Claude Code, baska bir sey yok |
+| Copyable | YouTube agent → TikTok agent with small changes |
+| Understandable | Few files, clear purpose |
+| Measurable | Pass/fail against KPIs |
+| Autonomous | Scheduled cycles via heartbeat |
+| Shared memory | Information flows between agents through the journal |
+| Zero dependencies | Markdown + Claude Code, nothing else |
 
 ---
 
-## Ipuclari
+## Tips
 
-- **Basit basla.** Tek hedef, tek skill, haftalik dongu. Sonra buyut.
-- **KPI koymazsan olcemezsin.** Her agentin en az 2 olculebilir hedefi olmali.
-- **Memory bos baslar.** Ogrenmeler gercek veriden gelir, varsayimdan degil.
-- **Hedefe hizmet etmeyen skill'i sil.** Gereksiz karmasiklik dusman.
-- **Haftalik review yapmazsan agent ogrenemez.** En onemli adim bu.
+- **Start simple.** One goal, one skill, weekly cycle. Then grow.
+- **If you don't set KPIs, you can't measure.** Every agent should have at least 2 measurable goals.
+- **Memory starts empty.** Learnings come from real data, not assumptions.
+- **Delete any skill that doesn't serve a goal.** Unnecessary complexity is the enemy.
+- **Without a weekly review, the agent can't learn.** This is the most important step.
 
 ---
 
-## Sorular?
+## Questions?
 
-Claude Code'a sor:
+Ask Claude Code:
 ```
-"Bu projenin yapisini anlat ve benim icin bir [X] agenti olustur."
+"Explain the structure of this project and create an [X] agent for me."
 ```
 
-Claude Code CLAUDE.md dosyasini okuyacak ve tum yapiya hakim olacak.
+Claude Code will read the CLAUDE.md file and understand the whole structure.
